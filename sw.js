@@ -4,10 +4,15 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
   let d={};try{d=event.data?event.data.json():{};}catch(_){d={title:'പുതിയ ബിൽ',body:event.data?event.data.text():''};}
   const title=d.title||'പുതിയ ബിൽ';
-  event.waitUntil(self.registration.showNotification(title,{
-    body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',
-    tag:d.tag||'new-bill',renotify:true,vibrate:[200,100,200,100,200],requireInteraction:false,data:{url:'./'}
-  }));
+  const login=d.kind==='staff-login';
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title,{
+      body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',
+      tag:d.tag||'new-bill',renotify:true,vibrate:login?[80,60,80,60,400]:[200,100,200,100,200],requireInteraction:false,data:{url:'./'}
+    }),
+    // V139: an open app plays its own staff-login sound
+    login?self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>list.forEach(c=>c.postMessage({type:'staff-login',title,body:d.body||''}))):null
+  ]));
 });
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
