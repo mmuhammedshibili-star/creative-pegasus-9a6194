@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V141 Diary add and WhatsApp copy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V142 Investigations JPEG</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5548,7 +5548,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='141';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='142';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6140,6 +6140,102 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
  },true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  window.v142WaText=waText;
+})();
+</script>
+<style>
+/* V142 Investigations required → JPEG */
+#v142Inv{margin-top:18px;border-top:1px solid var(--line,#dfe9e3);padding-top:14px}
+#v142Inv h3{margin:0 0 6px}
+#v142Inv textarea{width:100%;min-height:120px;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.45}
+#v142Inv .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+#v142Inv .chips button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#v142Inv .chips button:hover{background:#eef5f0}
+#v142Inv .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#v142Inv .acts .btn{flex:1;min-width:120px}
+#v142Inv .wa{background:#25d366!important;border-color:#25d366!important;color:#fff!important}
+#v142Inv img{max-width:100%;border:1px solid #dfe9e3;border-radius:10px;margin-top:10px;display:none}
+</style>
+<script>
+/* V142: "Investigations required" sheet in the clinic bill style → JPEG to download, share, or send to the doctor's WhatsApp. Uses the patient details typed in Billing. Nothing is sent to Supabase. */
+(function(){
+ const WA_NO='917034474650';
+ const TESTS=['CBC','ESR','FBS','PPBS','HbA1c','Lipid profile','LFT','RFT','Serum creatinine','Uric acid','TSH','T3, T4, TSH','Vitamin D','Vitamin B12','Urine R/E','Stool R/E','CRP','RA factor','HB','USG Abdomen','USG KUB','X-ray','ECG','Semen analysis','PSA'];
+ const v=id=>String((document.getElementById(id)||{}).value||'').trim();
+ function S(){let s={};try{s=(typeof data!=='undefined'&&data.settings)||{};}catch(_){}return {clinic:s.clinic||'MISRIYYA HEALTH CARE',doctor:s.doctor||'Dr. Muhammad Shibili BHMS PGDGC',address:s.address||'Pookkottur, Malappuram',phone:s.phone||'7034474650'};}
+ function card(){
+  const right=document.querySelector('#bill .grid > :nth-child(2)');if(!right||document.getElementById('v142Inv'))return;
+  right.insertAdjacentHTML('beforeend','<div id="v142Inv"><h3>🧪 Investigations required</h3><div class="muted" style="font-size:12.5px">രോഗിയുടെ പേര്, വയസ്സ്, Reg, ഫോൺ ഇടത് വശത്തെ Billing ഫോമിൽ നിന്ന് എടുക്കും. ഓരോ വരിയിലും ഒരു ടെസ്റ്റ് / സ്കാൻ.</div>'+
+   '<div class="chips">'+TESTS.map(t=>'<button type="button" data-v142t="'+t.replace(/"/g,'&quot;')+'">+ '+t+'</button>').join('')+'</div>'+
+   '<textarea id="v142Tests" placeholder="CBC&#10;Lipid profile&#10;USG Abdomen"></textarea>'+
+   '<input id="v142Note" placeholder="Note (optional) — ഉദാ: fasting ആയി വരണം" style="width:100%;margin-top:6px">'+
+   '<div class="acts"><button type="button" class="btn primary" id="v142Dl">⬇ Download JPEG</button><button type="button" class="btn" id="v142Share">📤 Share</button><button type="button" class="btn wa" id="v142Wa">WhatsApp (7034474650)</button><button type="button" class="btn" id="v142Clr">Clear</button></div>'+
+   '<img id="v142Prev" alt="Investigations preview"></div>');
+ }
+ let logoImg=null;
+ function logo(){return new Promise(res=>{if(logoImg)return res(logoImg);try{const i=new Image();i.onload=()=>{logoImg=i;res(i);};i.onerror=()=>res(null);i.src=typeof LOGO!=='undefined'?LOGO:'';}catch(_){res(null);}});}
+ function wrap(ctx,text,maxW){const words=String(text).split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines.length?lines:[''];}
+ async function render(){
+  const tests=v('v142Tests').split('\n').map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()).filter(Boolean);
+  if(!tests.length){alert('ടെസ്റ്റുകൾ / സ്കാനുകൾ എഴുതുക.');document.getElementById('v142Tests').focus();return null;}
+  const st=S(),W=1240,P=80,img=await logo();
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=4000;
+  x.fillStyle='#fff';x.fillRect(0,0,W,c.height);
+  let y=P;
+  // header (same style as the bill)
+  if(img){const h=130,w=img.width*h/img.height;x.drawImage(img,P,y,w,h);}
+  const hx=P+(img?170:0);
+  x.fillStyle='#0b3d27';x.font='800 50px Arial, sans-serif';x.fillText(st.clinic,hx,y+56);
+  x.fillStyle='#344054';x.font='500 30px Arial, sans-serif';x.fillText(st.doctor,hx,y+98);
+  x.fillStyle='#667085';x.font='400 26px Arial, sans-serif';x.fillText(st.address+(st.phone?'  •  '+st.phone:''),hx,y+134);
+  y+=165;x.fillStyle='#0b5d3b';x.fillRect(P,y,W-2*P,5);y+=50;
+  // patient block
+  const name=v('bName'),age=v('bAge'),reg=v('bReg'),phone=v('bPhone'),date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  x.font='700 30px Arial, sans-serif';x.fillStyle='#101828';
+  const row=(label,val,px,py)=>{x.font='700 30px Arial, sans-serif';x.fillStyle='#101828';x.fillText(label,px,py);const lw=x.measureText(label).width;x.font='400 30px Arial, sans-serif';x.fillText(val||'—',px+lw+10,py);};
+  row('Patient:',name,P,y);row('Date:',date,W-P-330,y);y+=46;
+  row('Age:',age,P,y);row('Reg:',reg,P+260,y);y+=46;
+  row('Phone:',phone,P,y);y+=40;
+  x.fillStyle='#dfe9e3';x.fillRect(P,y,W-2*P,2);y+=70;
+  // heading
+  x.fillStyle='#0b5d3b';x.font='800 42px Arial, sans-serif';x.fillText('INVESTIGATIONS REQUIRED',P,y);y+=20;x.fillRect(P,y,520,4);y+=60;
+  // list
+  x.fillStyle='#101828';
+  tests.forEach((t,i)=>{x.font='700 34px Arial, sans-serif';const n=(i+1)+'.';x.fillText(n,P+10,y);x.font='400 34px Arial, sans-serif';const lines=wrap(x,t,W-2*P-80);lines.forEach((l,j)=>{x.fillText(l,P+70,y);y+=j<lines.length-1?44:0;});y+=58;});
+  const note=v('v142Note');
+  if(note){y+=10;x.font='italic 400 28px Arial, sans-serif';x.fillStyle='#475467';wrap(x,'Note: '+note,W-2*P).forEach(l=>{x.fillText(l,P,y);y+=40;});}
+  // signature
+  y=Math.max(y+120,1500);
+  x.font='600 28px Arial, sans-serif';const sw=Math.max(380,x.measureText(st.doctor).width);
+  x.fillStyle='#98a2b3';x.fillRect(W-P-sw,y,sw,2);x.fillStyle='#344054';x.textAlign='right';x.fillText(st.doctor,W-P,y+40);x.textAlign='left';
+  y+=90;
+  const out=document.createElement('canvas');out.width=W;out.height=Math.max(y+10,1754);const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,W,out.height);o.drawImage(c,0,0,W,y,0,0,W,y);
+  o.fillStyle='#0b5d3b';o.fillRect(0,out.height-10,W,10);
+  const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',0.92));
+  const prev=document.getElementById('v142Prev');if(prev){if(prev.dataset.url)URL.revokeObjectURL(prev.dataset.url);const u=URL.createObjectURL(blob);prev.src=u;prev.dataset.url=u;prev.style.display='block';}
+  const fname='Investigations_'+(name||'patient').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'_'+new Date().toISOString().slice(0,10)+'.jpg';
+  return {blob,out,fname,text:'🧪 Investigations required\n'+[name,age?age+' വയസ്സ്':'',reg,phone].filter(Boolean).join(' · ')+'\n'+tests.map((t,i)=>(i+1)+'. '+t).join('\n')+(note?'\nNote: '+note:'')};
+ }
+ function download(r){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+ function note(t){try{toast(t,'ok');}catch(_){alert(t);}}
+ async function share(r){const f=new File([r.blob],r.fname,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Investigations required'});return true;}catch(e){if(e&&e.name==='AbortError')return true;}}return false;}
+ document.addEventListener('click',async e=>{
+  const ch=e.target.closest('[data-v142t]');if(ch){const ta=document.getElementById('v142Tests');const cur=ta.value.replace(/\s+$/,'');const t=ch.getAttribute('data-v142t');if(!cur.split('\n').map(s=>s.trim().toLowerCase()).includes(t.toLowerCase()))ta.value=(cur?cur+'\n':'')+t;ta.focus();return;}
+  const id=e.target&&e.target.id;if(!/^v142(Dl|Share|Wa|Clr)$/.test(id||''))return;
+  if(id==='v142Clr'){document.getElementById('v142Tests').value='';document.getElementById('v142Note').value='';const p=document.getElementById('v142Prev');if(p)p.style.display='none';return;}
+  const r=await render();if(!r)return;
+  if(id==='v142Dl'){download(r);note('⬇ JPEG download ചെയ്തു');return;}
+  if(id==='v142Share'){if(!(await share(r))){download(r);note('ഈ ഉപകരണത്തിൽ നേരിട്ട് share പറ്റില്ല — JPEG download ചെയ്തു');}return;}
+  if(id==='v142Wa'){
+   const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+   if(mobile&&await share(r)){note('WhatsApp തിരഞ്ഞെടുത്ത് 7034474650-ലേക്ക് അയക്കൂ');return;}
+   let copied=false;try{const png=await new Promise(res=>r.out.toBlob(res,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);copied=true;}catch(_){}
+   if(!copied)download(r);
+   window.open('https://wa.me/'+WA_NO,'_blank','noopener');
+   note(copied?'📋 Image copy ആയി — WhatsApp chat-ൽ Ctrl+V അമർത്തി അയക്കൂ':'⬇ JPEG download ആയി — WhatsApp chat-ൽ 📎 വഴി attach ചെയ്യൂ');
+  }
+ });
+ setTimeout(card,1500);setInterval(card,5000);
+ window.v142Render=render;
 })();
 </script>
 </body></html>
