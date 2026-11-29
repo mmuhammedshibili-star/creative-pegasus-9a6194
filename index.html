@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V144 Diary edit, Bill sent on top</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V145 Outside punch alert</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2489,7 +2489,10 @@ updateDash();
       if(!loc.ok){alert(loc.msg);return;}
       const CL={lat:11.096319,lng:76.065942},R=6371000,rad=x=>x*Math.PI/180;
       const dLa=rad(loc.lat-CL.lat),dLo=rad(loc.lng-CL.lng),h=Math.sin(dLa/2)**2+Math.cos(rad(CL.lat))*Math.cos(rad(loc.lat))*Math.sin(dLo/2)**2,dist=Math.round(2*R*Math.asin(Math.sqrt(h)));
-      if(Math.max(0,dist-Math.min(loc.acc||0,50))>100){alert('📍 നിങ്ങൾ ഇപ്പോൾ ക്ലിനിക്കിൽ അല്ല (ഏകദേശം '+(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')+' അകലെ).\n\nക്ലിനിക്കിന് അകത്ത് പ്രവേശിച്ചിട്ട് Punch '+(kind==='in'?'In':'Out')+' ചെയ്യൂ.');return;}
+      if(Math.max(0,dist-Math.min(loc.acc||0,50))>100){
+        // V145: tell the Owner, then tell the staff that the Owner was told
+        let told=false;try{if(window.v145OutsidePunch){if(btn)btn.textContent='Owner-നെ അറിയിക്കുന്നു…';const r=await window.v145OutsidePunch({kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});told=!!(r&&r.ok&&Number(r.sent||0)>0);}}catch(_){}
+        alert('📍 നിങ്ങൾ ഇപ്പോൾ ക്ലിനിക്കിൽ അല്ല (ഏകദേശം '+(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')+' അകലെ).\n\nക്ലിനിക്കിന് അകത്ത് പ്രവേശിച്ചിട്ട് Punch '+(kind==='in'?'In':'Out')+' ചെയ്യൂ.'+(told?'\n\n🔔 ക്ലിനിക്കിന് പുറത്ത് നിന്ന് Punch ചെയ്യാൻ ശ്രമിച്ച വിവരം (ദൂരം സഹിതം) Owner-നെ അറിയിച്ചിട്ടുണ്ട്.':''));return;}
       const result=await cloudApi({action:'punch',kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});const row=result.record||{};const time=kind==='in'?row.punch_in_at:row.punch_out_at;
       if(kind==='in' && result.is_late){
         if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.');}
@@ -3524,6 +3527,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   },2000);
   setTimeout(()=>{if((window.misriyyaRole==='staff'||window.misriyyaRole==='owner')&&pushSupported()&&Notification.permission==='granted')enablePush(true);},9000);
   // V139: tell the Owner's phone when a staff member signs in
+  window.v145OutsidePunch=function(d){return pushCall(Object.assign({action:'outside_punch'},d)).catch(e=>({ok:false,error:e&&e.message}));};
   window.v139StaffLogin=function(){try{if(window.misriyyaRole==='staff')pushCall({action:'staff_login'}).catch(e=>console.warn('staff login push',e&&e.message));}catch(_){}};
   window.afterBillSavedToDispenser=async function(bill,opts){
     const retry=()=>window.afterBillSavedToDispenser(bill,opts);
@@ -5549,7 +5553,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='144';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='145';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5696,7 +5700,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   el.innerHTML='<h3>🎯 '+E(month)+(target>0?' Target':' Incentive')+'</h3>'+
    (target>0?'<div class="v123-big">'+r.units+' <span style="font-size:18px;color:#5b6b64">/ '+target+'</span></div><div class="v123-bar'+(done?' done':'')+'"><span style="width:'+pct+'%"></span></div><div class="v123-sub">'+(done?'🎉 Target പൂർത്തിയായി!':'ഇനി '+(target-r.units)+' എണ്ണം കൂടി')+' · '+pct+'%</div>'
     :(r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':(fuRow?'':'<div class="v123-sub">Incentive products ഇതുവരെ സെറ്റ് ചെയ്തിട്ടില്ല.</div>')))+
-   (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+(x.qty?' <span class="v123-sub">@ ₹'+x.rate+'</span>':'')+'</span><b>'+rs(x.amt)+'</b></div>'+(x.next?'<div class="v123-bar" style="height:12px;margin:6px 0 2px"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.goal+' എത്തിയാൽ ₹'+x.next.rate+' rate</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>'
+   (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+(x.qty?' <span class="v123-sub">@ ₹'+x.rate+'</span>':'')+'</span><b>'+rs(x.amt)+'</b></div>'+(x.next?'<div class="v123-bar" style="height:12px;margin:6px 0 2px"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">ഇനി '+x.next.need+' എണ്ണം കൂടി വിറ്റാൽ ₹'+x.next.rate+' rate</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>'
    :''))).join('')+'</div>':'')+(fuRow?'<div style="margin-top:6px">'+fuRow+'</div>':'')+
    '<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+r.incentive)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+' + Incentive '+rs(r.incentive)+'</div></div>';
  }
