@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V140 Online follow-up incentive</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V141 Diary add and WhatsApp copy</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -851,7 +851,7 @@ function generateDailyBookingCopy(){
  if(!date){if(status)status.textContent='Please choose a booking date first.';return;}
  // V139: include New case bookings too (same list as the Diary)
  const rows=(typeof window.v113Entries==='function'?window.v113Entries().filter(e=>e.date===date&&e.status!=='cancelled').map(e=>({patient:{name:e.name,reg:e.reg,phone:e.phone},time:e.time,kind:e.kind,_src:e.src})):(Array.isArray(data.appointments)?data.appointments:[]).filter(a=>String(a.date||'')===date&&a.status!=='cancelled')).sort((a,b)=>(a._src==='nc'?0:1)-(b._src==='nc'?0:1)||String(a.time||'').localeCompare(String(b.time||'')));
- try{const v=document.getElementById('v139DayCards');if(v&&typeof window.v113Entries==='function'){const list=window.v113Entries().filter(e=>e.date===date);v.innerHTML=window.v113DayList(list);}}catch(_){}
+ try{const v=document.getElementById('v139DayCards');if(v&&typeof window.v113Entries==='function'){const list=window.v113Entries().filter(e=>e.date===date);v.innerHTML=window.v113DayList(list,date);}}catch(_){}
  if(!rows.length){out.value='No bookings found for '+date+'.';if(status)status.textContent='No appointments are saved for the selected date.';return;}
  const text=rows.map((a,i)=>{
   const p=a.patient||{};
@@ -5146,6 +5146,7 @@ details.v140-hist li{margin-bottom:6px}
  }
  setInterval(flush,15000);setTimeout(flush,4000);
  const refreshList=()=>{try{const o=document.getElementById('dailyBookingOutput');if(o&&o.value&&typeof generateDailyBookingCopy==='function')generateDailyBookingCopy();}catch(_){}};
+ window.v151Enqueue=function(a){a.staffCreatedBy=(window.misriyyaStaff&&window.misriyyaStaff.name)||'';q.push({k:'add',a:JSON.parse(JSON.stringify(a))});persist();flush();refreshList();};
  const addA=window.addAppointment;
  if(typeof addA==='function')window.addAppointment=function(){
   if(!isStaff())return addA.apply(this,arguments);
@@ -5454,14 +5455,17 @@ details.v140-hist li{margin-bottom:6px}
   for(const b of newCases())out.push({src:'nc',id:b.id,date:String(b.apptDate),time:String(b.apptTime||''),name:b.name||'',reg:b.reg||'',phone:b.phone||'',place:b.place||'',kind:'New case',notes:b.age?b.age+' വയസ്സ്':'',status:'pending',needsTime:!String(b.apptTime||'').trim()});
   return out;
  }
- function dayList(list){
-  const ncs=list.filter(e=>e.src==='nc').sort((a,b)=>tmin(a.time)-tmin(b.time)),fus=list.filter(e=>e.src==='appt').sort((a,b)=>tmin(a.time)-tmin(b.time));
-  if(!list.length)return '<div class="muted" style="padding:6px 2px 8px">ഈ ദിവസം appointment ഒന്നുമില്ല.</div>';
+ const isNew=e=>e.src==='nc'||/^(new|online consultation|offline consultation)/i.test(String(e.kind||''));
+ function dayList(list,day){
+  const ncs=list.filter(isNew).sort((a,b)=>tmin(a.time)-tmin(b.time)),fus=list.filter(e=>!isNew(e)).sort((a,b)=>tmin(a.time)-tmin(b.time));
+  const btns=day?'<div class="v142-actions"><button type="button" class="btn primary" data-v142add="'+E(day)+'">＋ Add</button><button type="button" class="btn" data-v142wa="'+E(day)+'">📋 WhatsApp copy</button></div>':'';
+  if(!list.length)return '<div class="muted" style="padding:6px 2px 8px">ഈ ദിവസം appointment ഒന്നുമില്ല.</div>'+btns;
   return '<div class="v113-sec" style="margin-top:4px">🆕 New cases ('+ncs.length+')</div>'+(ncs.length?ncs.map(card).join(''):'<div class="muted" style="padding:0 2px 6px">ഇല്ല</div>')+
-   '<div class="v113-sec">🔁 Follow-ups ('+fus.length+')</div>'+(fus.length?fus.map(card).join(''):'<div class="muted" style="padding:0 2px 6px">ഇല്ല</div>');
+   '<div class="v113-sec">🔁 Follow-ups ('+fus.length+')</div>'+(fus.length?fus.map(card).join(''):'<div class="muted" style="padding:0 2px 6px">ഇല്ല</div>')+btns;
  }
+ window.v142IsNew=isNew;
  window.v113Entries=entries;window.v113DayList=dayList;
- function counts(list){const a=list.filter(e=>e.status!=='cancelled');return {nc:a.filter(e=>e.src==='nc').length,fu:a.filter(e=>e.src==='appt').length};}
+ function counts(list){const a=list.filter(e=>e.status!=='cancelled');return {nc:a.filter(isNew).length,fu:a.filter(e=>!isNew(e)).length};}
  function box(k,list,today){
   const d=dOf(k),c=counts(list),empty=!c.nc&&!c.fu;
   const wd=k===today?'ഇന്ന് · ':(k===addDays(today,1)?'നാളെ · ':'');
@@ -5512,7 +5516,7 @@ details.v140-hist li{margin-bottom:6px}
   for(let d=1;d<=last;d++)ks.push(vm.y+'-'+String(vm.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'));
   host.innerHTML='<div class="v114-yr"><button type="button" class="btn" data-v114y="-1">‹</button><span>'+vm.y+'</span><button type="button" class="btn" data-v114y="1">›</button></div>'+
    '<div class="v114-months">'+months+'</div>'+
-   '<div class="v113-grid">'+ks.map(k=>{let h=box(k,byDay.get(k)||[],today);if(k===openDay){h=h.replace('class="v113-box','class="v113-box open');h+='<div class="v113-day">'+dayList(byDay.get(k)||[])+'</div>';}return h;}).join('')+'</div>';
+   '<div class="v113-grid">'+ks.map(k=>{let h=box(k,byDay.get(k)||[],today);if(k===openDay){h=h.replace('class="v113-box','class="v113-box open');h+='<div class="v113-day">'+dayList(byDay.get(k)||[],k)+'</div>';}return h;}).join('')+'</div>';
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-v113]');if(b){const k=b.getAttribute('data-v113');openDay=openDay===k?null:k;window.renderAppointments();const nb=document.querySelector('[data-v113="'+k+'"]');if(nb&&openDay)nb.scrollIntoView({block:'nearest'});return;}
@@ -5544,7 +5548,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='140';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='141';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6050,6 +6054,92 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
    ov.remove();try{if(typeof save==='function')save();if(window.pushClinicNow)await window.pushClinicNow();}catch(_){}
    try{window.v123Refresh&&window.v123Refresh();}catch(_){}};
  },true);
+})();
+</script>
+<style>
+/* V141 diary: Add + WhatsApp copy */
+.v142-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.v142-actions .btn{flex:1;min-width:130px}
+#v142Modal{position:fixed;inset:0;z-index:99998;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px;overflow:auto}
+#v142Modal .box{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:16px;box-shadow:0 20px 60px #0004}
+#v142Modal .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v142Modal label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+#v142Modal input,#v142Modal select,#v142Modal textarea{width:100%;box-sizing:border-box}
+#v142Modal .kinds{display:flex;flex-wrap:wrap;gap:6px}
+#v142Modal .kinds button{border:2px solid #cfdcd5;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+#v142Modal .kinds button.on{background:#0b5d3b;border-color:#0b5d3b;color:#fff}
+#v142Hits{border:1px solid #dfe9e3;border-radius:10px;margin-top:4px;max-height:180px;overflow:auto;display:none}
+#v142Hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2f0;background:#fff;padding:8px 10px;font:inherit;cursor:pointer}
+</style>
+<script>
+/* V141: Diary day → "＋ Add" (staff/owner add a booking: New consultation / Follow-up / Review / Doubts) and "📋 WhatsApp copy" of that day. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const KINDS=['New consultation','Follow-up','Review','Doubts'];
+ const t12=t=>{if(!t)return '';try{return formatAppointmentTime(t);}catch(_){return t;}};
+ const dLabel=d=>{const x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' ('+x.toLocaleDateString('en-IN',{weekday:'long'})+')';};
+ function dayEntries(day){return (window.v113Entries?window.v113Entries():[]).filter(e=>e.date===day&&e.status!=='cancelled');}
+ function waText(day){
+  const list=dayEntries(day),isNew=window.v142IsNew||(e=>e.src==='nc');const tm=e=>{const m=/^(\d\d):(\d\d)/.exec(e.time||'');return m?Number(m[1])*60+Number(m[2]):9999;};
+  const ncs=list.filter(isNew).sort((a,b)=>tm(a)-tm(b)),fus=list.filter(e=>!isNew(e)).sort((a,b)=>tm(a)-tm(b));
+  const line=(e,i)=>(i+1)+'. '+[e.name,e.reg,e.place,e.phone,e.time?t12(e.time):'സമയം ഇല്ല',(!isNew(e)&&e.kind&&e.kind!=='Follow-up')?e.kind:''].filter(Boolean).join(' · ');
+  return '📅 '+dLabel(day)+'\n\n🆕 New cases ('+ncs.length+')\n'+(ncs.length?ncs.map(line).join('\n'):'—')+'\n\n🔁 Follow-ups ('+fus.length+')\n'+(fus.length?fus.map(line).join('\n'):'—');
+ }
+ async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true;}catch(_){}
+  try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(_){return false;}
+ }
+ function toastMsg(t){try{toast(t,'ok');}catch(_){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#0b5d35;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700';document.body.appendChild(d);setTimeout(()=>d.remove(),2500);}}
+ function patients(){
+  const src=[...(window.misriyyaRole==='owner'?[]:((window.dispenserRemoteBills&&window.dispenserRemoteBills())||[])),...(Array.isArray(window.__sideBills)?window.__sideBills:[]),...((typeof data!=='undefined'&&data.bills)||[])];
+  const m=new Map();for(const b of src){if(!b||!b.name)continue;const k=String(b.reg||'').trim().toUpperCase()||('N:'+String(b.name).toUpperCase()+String(b.phone||''));const o=m.get(k);if(!o||String(b.date||'')>String(o.date||''))m.set(k,b);}
+  return [...m.values()];
+ }
+ const placeFor=b=>{try{return b.place||(window.registrationInfo?'':'');}catch(_){return '';}};
+ function open(day){
+  close();let kind='Follow-up';
+  document.body.insertAdjacentHTML('beforeend','<div id="v142Modal" role="dialog" aria-modal="true"><div class="box">'+
+   '<h3 style="margin:0 0 6px">＋ Add · '+E(dLabel(day))+'</h3>'+
+   '<label>ഏത് തരം</label><div class="kinds">'+KINDS.map(k=>'<button type="button" data-k="'+E(k)+'"'+(k===kind?' class="on"':'')+'>'+E(k)+'</button>').join('')+'</div>'+
+   '<label for="v142Reg">Reg. No. <span class="muted" style="font-weight:500">(ഉണ്ടെങ്കിൽ — പേര്/നമ്പർ ടൈപ്പ് ചെയ്താൽ പഴയ രോഗിയെ കാണിക്കും)</span></label><input id="v142Reg" autocomplete="off" placeholder="A1234 / B1234"><div id="v142Hits"></div>'+
+   '<label for="v142Name">പേര് *</label><input id="v142Name" autocomplete="off">'+
+   '<div class="g2"><div><label for="v142Age">വയസ്സ്</label><input id="v142Age" type="number" min="0" max="120" inputmode="numeric"></div><div><label for="v142Phone">ഫോൺ</label><input id="v142Phone" type="tel" inputmode="tel" autocomplete="off"></div></div>'+
+   '<div class="g2"><div><label for="v142Place">സ്ഥലം</label><input id="v142Place" autocomplete="off"></div><div><label for="v142Ct">Online / Offline</label><select id="v142Ct"><option value="offline">Offline</option><option value="online">Online</option></select></div></div>'+
+   '<div class="g2"><div><label for="v142Date">തീയതി</label><input id="v142Date" type="date" value="'+E(day)+'"></div><div><label for="v142Time">സമയം <span class="muted" style="font-weight:500">(അറിയില്ലെങ്കിൽ ഒഴിച്ചിടാം)</span></label><input id="v142Time" type="time"></div></div>'+
+   '<label for="v142Notes">Notes</label><input id="v142Notes" autocomplete="off" placeholder="ഉദാ: reports കൊണ്ടുവരും">'+
+   '<div class="actions" style="margin-top:14px"><button type="button" class="btn primary" id="v142Save">Save</button><button type="button" class="btn" id="v142Cancel">Cancel</button></div></div></div>');
+  const $=id=>document.getElementById(id),M=$('v142Modal');
+  M.querySelectorAll('.kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;M.querySelectorAll('.kinds button').forEach(x=>x.classList.toggle('on',x===b));});
+  $('v142Cancel').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close();});
+  const setCt=()=>{try{const t=registrationInfo($('v142Reg').value).type;if(t==='online'||t==='offline')$('v142Ct').value=t;}catch(_){}};
+  const search=()=>{const q=($('v142Reg').value||'').trim().toUpperCase(),nq=($('v142Name').value||'').trim().toUpperCase(),h=$('v142Hits');const term=q||nq;
+   if(term.length<2){h.style.display='none';h.innerHTML='';return;}
+   const hits=patients().filter(b=>String(b.reg||'').toUpperCase().includes(term)||String(b.name||'').toUpperCase().includes(term)||String(b.phone||'').includes(term)).slice(0,8);
+   h.innerHTML=hits.map((b,i)=>'<button type="button" data-i="'+i+'"><b>'+E(b.name)+'</b> · '+E(b.reg||'—')+' · '+E(b.phone||'')+'</button>').join('');h.style.display=hits.length?'block':'none';
+   h.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const b=hits[Number(btn.dataset.i)];$('v142Reg').value=b.reg||'';$('v142Name').value=b.name||'';$('v142Age').value=b.age||'';$('v142Phone').value=b.phone||'';if(b.place)$('v142Place').value=b.place;setCt();h.style.display='none';});
+  };
+  $('v142Reg').addEventListener('input',()=>{setCt();search();});$('v142Name').addEventListener('input',search);
+  $('v142Save').onclick=()=>{
+   const name=$('v142Name').value.trim(),date=$('v142Date').value,time=$('v142Time').value;
+   if(!name){alert('പേര് നൽകുക.');$('v142Name').focus();return;}
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('തീയതി തിരഞ്ഞെടുക്കുക.');return;}
+   const place=$('v142Place').value.trim(),notes=$('v142Notes').value.trim();
+   const rec={id:'AP'+Date.now(),createdAt:new Date().toISOString(),patient:{name,reg:$('v142Reg').value.trim().toUpperCase(),phone:$('v142Phone').value.trim(),age:$('v142Age').value.trim(),place,caseType:$('v142Ct').value},
+    date,time:time||'',displayTime:time?t12(time):'',kind,notes,status:'pending',needsTime:!time};
+   data.appointments=Array.isArray(data.appointments)?data.appointments:[];data.appointments.push(rec);
+   try{if(window.misriyyaRole==='staff'){if(window.v151Enqueue)window.v151Enqueue(rec);}else if(typeof save==='function')save();}catch(_){}
+   close();try{window.renderAppointments&&window.renderAppointments();}catch(_){}try{if(document.getElementById('dailyBookingOutput'))generateDailyBookingCopy();}catch(_){}
+   toastMsg('✓ '+name+' ചേർത്തു ('+kind+')');
+  };
+  setTimeout(()=>$('v142Reg').focus(),50);
+ }
+ function close(){const m=document.getElementById('v142Modal');if(m)m.remove();}
+ document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-v142add]');if(a){e.preventDefault();e.stopPropagation();open(a.getAttribute('data-v142add'));return;}
+  const w=e.target.closest('[data-v142wa]');if(w){e.preventDefault();e.stopPropagation();const t=waText(w.getAttribute('data-v142wa'));const ok=await copy(t);if(ok)toastMsg('📋 Copy ചെയ്തു — WhatsApp-ൽ paste ചെയ്യൂ');else window.prompt('Copy ചെയ്യൂ:',t);}
+ },true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ window.v142WaText=waText;
 })();
 </script>
 </body></html>
