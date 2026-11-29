@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V145 Outside punch alert</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V146 Punch info to Admin</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2491,13 +2491,15 @@ updateDash();
       const dLa=rad(loc.lat-CL.lat),dLo=rad(loc.lng-CL.lng),h=Math.sin(dLa/2)**2+Math.cos(rad(CL.lat))*Math.cos(rad(loc.lat))*Math.sin(dLo/2)**2,dist=Math.round(2*R*Math.asin(Math.sqrt(h)));
       if(Math.max(0,dist-Math.min(loc.acc||0,50))>100){
         // V145: tell the Owner, then tell the staff that the Owner was told
-        let told=false;try{if(window.v145OutsidePunch){if(btn)btn.textContent='Owner-നെ അറിയിക്കുന്നു…';const r=await window.v145OutsidePunch({kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});told=!!(r&&r.ok&&Number(r.sent||0)>0);}}catch(_){}
-        alert('📍 നിങ്ങൾ ഇപ്പോൾ ക്ലിനിക്കിൽ അല്ല (ഏകദേശം '+(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')+' അകലെ).\n\nക്ലിനിക്കിന് അകത്ത് പ്രവേശിച്ചിട്ട് Punch '+(kind==='in'?'In':'Out')+' ചെയ്യൂ.'+(told?'\n\n🔔 ക്ലിനിക്കിന് പുറത്ത് നിന്ന് Punch ചെയ്യാൻ ശ്രമിച്ച വിവരം (ദൂരം സഹിതം) Owner-നെ അറിയിച്ചിട്ടുണ്ട്.':''));return;}
+        try{if(window.v145OutsidePunch)window.v145OutsidePunch({kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});}catch(_){}
+        alert('📍 നിങ്ങൾ ഇപ്പോൾ ക്ലിനിക്കിൽ അല്ല (ഏകദേശം '+(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')+' അകലെ).\n\nക്ലിനിക്കിന് അകത്ത് പ്രവേശിച്ചിട്ട് Punch '+(kind==='in'?'In':'Out')+' ചെയ്യൂ.');return;}
       const result=await cloudApi({action:'punch',kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});const row=result.record||{};const time=kind==='in'?row.punch_in_at:row.punch_out_at;
+      try{if(window.v146PunchDone)window.v146PunchDone({kind,late:!!result.is_late,lateMin:result.late_minutes||0});}catch(_){}
+      const adm='\n\n✓ Punch '+(kind==='in'?'In':'Out')+' വിവരം Admin-ന് കൈമാറി.';
       if(kind==='in' && result.is_late){
-        if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.');}
-        else{alert('Punch In recorded at '+stamp(time)+'.\n\nLATE ARRIVAL WARNING: You are '+result.late_minutes+' minutes late. Punch In is accepted, but if you are late for 3 consecutive attendance days, it will trigger a half-day leave review notification.');}
-      }else{showAttendanceSuccess('Congratulations!',kind==='in'?'✓ You have punched in at the correct time. Time: '+stamp(time):'✓ You have punched out successfully. Time: '+stamp(time));}
+        if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.'+adm);}
+        else{alert('Punch In recorded at '+stamp(time)+'.\n\nLATE ARRIVAL WARNING: You are '+result.late_minutes+' minutes late. Punch In is accepted, but if you are late for 3 consecutive attendance days, it will trigger a half-day leave review notification.'+adm);}
+      }else{showAttendanceSuccess('Congratulations!',kind==='in'?'✓ You have punched in at the correct time. Time: '+stamp(time)+adm:'✓ You have punched out successfully. Time: '+stamp(time)+adm);}
     }catch(e){alert(e.message||String(e));}
     finally{if(btn){btn.disabled=false;btn.textContent=kind==='in'?'Punch In':'Punch Out';}await window.renderAttendance();}
   };
@@ -3527,6 +3529,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   },2000);
   setTimeout(()=>{if((window.misriyyaRole==='staff'||window.misriyyaRole==='owner')&&pushSupported()&&Notification.permission==='granted')enablePush(true);},9000);
   // V139: tell the Owner's phone when a staff member signs in
+  window.v146PunchDone=function(d){return pushCall(Object.assign({action:'punch_done'},d)).catch(()=>null);};
   window.v145OutsidePunch=function(d){return pushCall(Object.assign({action:'outside_punch'},d)).catch(e=>({ok:false,error:e&&e.message}));};
   window.v139StaffLogin=function(){try{if(window.misriyyaRole==='staff')pushCall({action:'staff_login'}).catch(e=>console.warn('staff login push',e&&e.message));}catch(_){}};
   window.afterBillSavedToDispenser=async function(bill,opts){
@@ -5553,7 +5556,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='145';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='146';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6311,4 +6314,5 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
 .dispenser-card-head .v144-sent .online-toggle small{display:block;font-size:10.5px;font-weight:600}
 .dispenser-card-head .v144-sent ~ details.kebab{margin-left:6px!important}
 </style>
+<style>#attendanceSuccessMessage{white-space:pre-line}</style>
 </body></html>
