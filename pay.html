@@ -20,6 +20,7 @@
  .pay{background:#0b5d3b;color:#fff}
  .copy{background:#eef5f0;color:#0b3d27}
  .upi{font-weight:800;font-size:16px;margin-top:8px;word-break:break-all}
+ .other{display:block;margin-top:10px;font-size:14px;color:#0b5d3b;font-weight:700}
  .note{font-size:14px;margin-top:16px;line-height:1.5}
 </style>
 </head>
@@ -28,7 +29,8 @@
  <h1>MISRIYYA HEALTH CARE</h1>
  <div class="muted" id="ref"></div>
  <div class="amt" id="amt"></div>
- <a class="btn pay" id="pay" href="#">📲 UPI app-ൽ Pay ചെയ്യുക</a>
+ <a class="btn pay" id="pay" href="#">📲 GPay-യിൽ Pay ചെയ്യുക</a>
+ <a class="other" id="other" href="#">മറ്റ് UPI app (PhonePe / Paytm) ഉപയോഗിക്കാൻ ഇവിടെ തൊടുക</a>
  <div class="card">
   <img src="upi-qr.png" alt="UPI QR code — MUHAMMEDSHIBILI M">
   <div class="upi">UPI ID: mmuhammedshibili@okhdfcbank</div>
@@ -41,7 +43,11 @@
  const UPI='mmuhammedshibili@okhdfcbank',PN='MUHAMMEDSHIBILI M';
  if(a>0)document.getElementById('amt').textContent='₹'+a.toLocaleString('en-IN');
  if(r)document.getElementById('ref').textContent='Reg: '+r;
- document.getElementById('pay').href='upi://pay?pa='+encodeURIComponent(UPI)+'&pn='+encodeURIComponent(PN)+(a>0?'&am='+a.toFixed(2):'')+'&cu=INR&tn='+encodeURIComponent('Misriyya '+(r||'bill'));
+ const qs='pa='+encodeURIComponent(UPI)+'&pn='+encodeURIComponent(PN)+(a>0?'&am='+a.toFixed(2):'')+'&cu=INR&tn='+encodeURIComponent('Misriyya '+(r||'bill'));
+ const android=/Android/i.test(navigator.userAgent);
+ // Google Pay directly (Android intent → GPay app; iPhone → gpay://)
+ document.getElementById('pay').href=android?'intent://pay?'+qs+'#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end':'gpay://upi/pay?'+qs;
+ document.getElementById('other').href='upi://pay?'+qs;
  document.getElementById('cp').onclick=async function(){try{await navigator.clipboard.writeText(UPI);this.textContent='✓ Copied';}catch(_){prompt('UPI ID',UPI);}};
 </script>
 </body>
