@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V148 Missed punch out, discount %</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V149 Earnings hidden behind tap</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5556,7 +5556,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='148';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='149';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5696,16 +5696,21 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const st=window.misriyyaStaff,salary=N(st.salary),uname=String(st.username||'').toLowerCase();
   const r=window.v123Calc(st.name,null,uname),target=0;
   const fuRow=(r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups × '+r.fuCount+(r.fuRate?' <span class="v123-sub">@ ₹'+r.fuRate+'</span>':'')+'</span><b>'+rs(r.fuAmt)+'</b></div>':'';
-  if(cfg().off.includes(uname)){el.innerHTML=(fuRow?'<h3>🎯 '+E(new Date().toLocaleDateString('en-IN',{month:'long'}))+' Incentive</h3>'+fuRow:'')+'<div class="v123-earn"'+(fuRow?'':' style="margin-top:0"')+'><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+r.fuAmt)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(r.fuAmt?' + Follow-up '+rs(r.fuAmt):'')+'</div></div>';return;}
-  const prodInc=r.incentive;r.incentive=prodInc+r.fuAmt;
-  const pct=target>0?Math.min(100,Math.round(r.units/target*100)):0,done=target>0&&r.units>=target;
+  // V149: progress is always visible; ₹ amounts only inside the tap-to-open "Salary & Incentive" box
   const month=new Date().toLocaleDateString('en-IN',{month:'long'});
-  el.innerHTML='<h3>🎯 '+E(month)+(target>0?' Target':' Incentive')+'</h3>'+
-   (target>0?'<div class="v123-big">'+r.units+' <span style="font-size:18px;color:#5b6b64">/ '+target+'</span></div><div class="v123-bar'+(done?' done':'')+'"><span style="width:'+pct+'%"></span></div><div class="v123-sub">'+(done?'🎉 Target പൂർത്തിയായി!':'ഇനി '+(target-r.units)+' എണ്ണം കൂടി')+' · '+pct+'%</div>'
-    :(r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':(fuRow?'':'<div class="v123-sub">Incentive products ഇതുവരെ സെറ്റ് ചെയ്തിട്ടില്ല.</div>')))+
-   (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+(x.qty?' <span class="v123-sub">@ ₹'+x.rate+'</span>':'')+'</span><b>'+rs(x.amt)+'</b></div>'+(x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>'
-   :''))).join('')+'</div>':'')+(fuRow?'<div style="margin-top:6px">'+fuRow+'</div>':'')+
-   '<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+r.incentive)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+' + Incentive '+rs(r.incentive)+'</div></div>';
+  const isOff=cfg().off.includes(uname);
+  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt;
+  const fuPlain=(r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups</span><b>'+r.fuCount+'</b></div>':'';
+  const bar=x=>x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>':'');
+  const progress=isOff?'':((r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':'')+
+   (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+'</span><b>'+x.qty+'</b></div>'+bar(x)).join('')+'</div>':''));
+  const money=(isOff?'':r.rows.filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(x.amt)+'</b></div>').join(''))+
+   ((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups × '+r.fuCount+(r.fuRate?' <span class="v123-sub">@ ₹'+r.fuRate+'</span>':'')+'</span><b>'+rs(r.fuAmt)+'</b></div>':'')+
+   '<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+'</div></div>';
+  const open=!!window.__v149open;
+  el.innerHTML=(progress||fuPlain?'<h3>🎯 '+E(month)+' Progress</h3>'+progress+(fuPlain?'<div style="margin-top:6px">'+fuPlain+'</div>':''):'')+
+   '<details class="v149-earn"'+(open?' open':'')+'><summary>💰 '+E(month)+' Salary &amp; Incentive</summary><div class="v149-body">'+money+'</div></details>';
+  const d=el.querySelector('details.v149-earn');if(d)d.addEventListener('toggle',()=>{window.__v149open=d.open;});
  }
 
  // ---------- Owner: Staff Accounts → Targets & Incentive ----------
@@ -6345,4 +6350,13 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
  setInterval(hint,1500);
 })();
 </script>
+<style>
+.v149-earn{margin-top:12px;border:1px solid #d6e4dc;border-radius:14px;background:#fbfdfc;overflow:hidden}
+.v149-earn>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:800;font-size:15px;color:#0b5d3b;display:flex;justify-content:space-between;align-items:center}
+.v149-earn>summary::-webkit-details-marker{display:none}
+.v149-earn>summary::after{content:'▼';font-size:13px;color:#667085;margin-left:10px;white-space:nowrap}
+.v149-earn[open]>summary::after{content:'▲'}
+.v149-earn .v149-body{padding:0 14px 14px}
+.v149-earn .v123-earn{margin-top:10px}
+</style>
 </body></html>
