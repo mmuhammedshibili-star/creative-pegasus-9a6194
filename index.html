@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V153 New case incentive</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V154 Late cut</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2494,11 +2494,13 @@ updateDash();
         try{if(window.v145OutsidePunch)window.v145OutsidePunch({kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});}catch(_){}
         alert('📍 നിങ്ങൾ ഇപ്പോൾ ക്ലിനിക്കിൽ അല്ല (ഏകദേശം '+(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')+' അകലെ).\n\nക്ലിനിക്കിന് അകത്ത് പ്രവേശിച്ചിട്ട് Punch '+(kind==='in'?'In':'Out')+' ചെയ്യൂ.');return;}
       const result=await cloudApi({action:'punch',kind,lat:loc.lat,lng:loc.lng,acc:loc.acc});const row=result.record||{};const time=kind==='in'?row.punch_in_at:row.punch_out_at;
+      try{if(window.v154Store)window.v154Store(result);}catch(_){}
       try{if(window.v146PunchDone)window.v146PunchDone({kind,late:!!result.is_late,lateMin:result.late_minutes||0,missed:Array.isArray(result.missed_out)?result.missed_out:[]});}catch(_){}
       const adm='\n\n✓ Punch '+(kind==='in'?'In':'Out')+' വിവരം Admin-ന് കൈമാറി.'+(Array.isArray(result.missed_out)&&result.missed_out.length?'\n\n⚠ '+result.missed_out.map(d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})).join(', ')+' — Punch Out ചെയ്യാൻ മറന്നു. Punch Out സമയം രേഖപ്പെടുത്താൻ Owner-നോട് ആവശ്യപ്പെടുക.':'');
       if(kind==='in' && result.is_late){
-        if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.'+adm);}
-        else{alert('Punch In recorded at '+stamp(time)+'.\n\nLATE ARRIVAL WARNING: You are '+result.late_minutes+' minutes late. Punch In is accepted, but if you are late for 3 consecutive attendance days, it will trigger a half-day leave review notification.'+adm);}
+        const __lc=window.v154LateLine?window.v154LateLine(result):'';
+        if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.'+__lc+'\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.'+adm);}
+        else{alert('Punch In recorded at '+stamp(time)+'.'+__lc+'\n\nLATE ARRIVAL WARNING: You are '+result.late_minutes+' minutes late. Punch In is accepted, but if you are late for 3 consecutive attendance days, it will trigger a half-day leave review notification.'+adm);}
       }else{showAttendanceSuccess('Congratulations!',kind==='in'?'✓ You have punched in at the correct time. Time: '+stamp(time)+adm:'✓ You have punched out successfully. Time: '+stamp(time)+adm);}
     }catch(e){alert(e.message||String(e));}
     finally{if(btn){btn.disabled=false;btn.textContent=kind==='in'?'Punch In':'Punch Out';}await window.renderAttendance();}
@@ -5559,7 +5561,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='153';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='154';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5705,7 +5707,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   // V149: progress is always visible; ₹ amounts only inside the tap-to-open "Salary & Incentive" box
   const month=new Date().toLocaleDateString('en-IN',{month:'long'});
   const isOff=cfg().off.includes(uname);
-  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt;
+  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt,lc=window.v154Cut?window.v154Cut():{n:0,cut:0};
   const fuPlain=((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups</span><b>'+r.fuCount+'</b></div>':'')+((r.ncRate>0)?'<div class="v123-row"><span>🆕 New cases</span><b>'+r.ncCount+'</b></div>':'');
   const bar=x=>x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>':'');
   const progress=isOff?'':((r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':'')+
@@ -5713,7 +5715,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const money=(isOff?'':r.rows.filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(x.amt)+'</b></div>').join(''))+
    ((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups × '+r.fuCount+(r.fuRate?' <span class="v123-sub">@ ₹'+r.fuRate+'</span>':'')+'</span><b>'+rs(r.fuAmt)+'</b></div>':'')+
    (r.ncRate>0?'<div class="v123-row"><span>🆕 New cases × '+r.ncCount+' <span class="v123-sub">@ ₹'+r.ncRate+'</span></span><b>'+rs(r.ncAmt)+'</b></div>':'')+
-   '<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+'</div></div>';
+   (lc.n?'<div class="v123-row" style="color:#b42318"><span>⏰ Late × '+lc.n+' <span class="v123-sub">(3 late = −₹100)</span></span><b>−'+rs(lc.cut)+'</b></div>':'')+'<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc-lc.cut)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+(lc.cut?' − Late '+rs(lc.cut):'')+'</div></div>';
   const open=!!window.__v149open;
   el.innerHTML=(progress||fuPlain?'<h3>🎯 '+E(month)+' Progress</h3>'+progress+(fuPlain?'<div style="margin-top:6px">'+fuPlain+'</div>':''):'')+
    '<details class="v149-earn"'+(open?' open':'')+'><summary>💰 '+E(month)+' Salary &amp; Incentive</summary><div class="v149-body">'+money+'</div></details>';
@@ -5936,10 +5938,10 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
      if(x.hol)return '<i class="H" title="'+x.ds+' · '+E(x.why)+'">'+x.d+'</i>';
      if(x.today)return '<i class="F" title="'+x.ds+' · ഇന്ന്">'+x.d+'</i>';
      A++;return '<i class="A" title="'+x.ds+' · absent">'+x.d+'</i>';}).join('');
-    return '<tr><td><b>'+E(s.display_name)+'</b><div class="dots">'+dots+'</div></td><td class="p">'+P+'</td><td class="a">'+A+'</td><td>'+L+'</td></tr>';}).join('');
+    return '<tr><td><b>'+E(s.display_name)+'</b><div class="dots">'+dots+'</div></td><td class="p">'+P+'</td><td class="a">'+A+'</td><td>'+L+'</td><td class="a">'+(Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td></tr>';}).join('');
    out.innerHTML='<div class="muted" style="margin-bottom:8px">Working days: <b>'+work.length+'</b> · Holidays: <b>'+hols+'</b> (Sunday, ചേർത്ത holiday, ആരും punch ചെയ്യാത്ത ദിവസം)</div>'+
-    '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
-    '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday</div>';
+    '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th><th>Late cut</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
+    '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday · ഓരോ 3 Late-നും ₹100 സാലറിയിൽ നിന്ന് കട്ട്</div>';
   }catch(e){out.innerHTML='<span style="color:#b42318">'+E(e.message||String(e))+'</span>';}
  }
  document.addEventListener('click',e=>{if(e.target.closest('#v137Go'))load();if(e.target.closest('button[data-tab="attendance"]'))setTimeout(panel,300);});
@@ -6447,6 +6449,18 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
  document.addEventListener('input',e=>{if(e.target&&/^(msCCharge|msRecv)$/.test(e.target.id))setTimeout(tick,20);});
  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#msCourierBtn,#msCourierPanel button,#msRows'))setTimeout(tick,60);});
  setInterval(tick,800);
+})();
+</script>
+<script>
+/* V154: every 3 late punches in a month = ₹100 salary cut. The count comes with the Punch In reply (no extra request). */
+(function(){
+ const mk=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1);};
+ window.v154Store=function(res){try{if(res&&res.month_late!=null)localStorage.setItem('v154late',JSON.stringify({m:mk(),n:Number(res.month_late)||0}));}catch(_){}};
+ window.v154Cut=function(){try{const o=JSON.parse(localStorage.getItem('v154late')||'null');if(!o||o.m!==mk())return {n:0,cut:0};const n=Number(o.n)||0;return {n,cut:Math.floor(n/3)*100};}catch(_){return {n:0,cut:0};}};
+ window.v154LateLine=function(res){
+  if(!res||res.month_late==null)return '';const n=Number(res.month_late)||0,r=n%3,cut=Math.floor(n/3)*100;
+  return '\n\n⏰ ഈ മാസം Late: '+n+'\n'+(r===0?'⚠ ₹100 സാലറിയിൽ നിന്ന് കട്ടായി.':'⚠ ഇനി '+(3-r)+' Late കൂടി ആയാൽ ₹100 സാലറിയിൽ നിന്ന് കട്ടാവും.')+(cut?'\nഈ മാസം ആകെ കട്ട്: ₹'+cut:'')+'\n(ഓരോ 3 Late-നും ₹100 കട്ട്)';
+ };
 })();
 </script>
 </body></html>
