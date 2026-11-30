@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V152 Courier sale total</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V153 New case incentive</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5559,7 +5559,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='152';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='153';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5657,7 +5657,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   if(window.misriyyaRole==='owner')c=data&&data.settings&&data.settings.incentives;
   else{try{c=window.dispenserClinicSettings&&window.dispenserClinicSettings().incentives;}catch(_){}}
   c=(c&&typeof c==='object')?c:{};
-  return {products:Array.isArray(c.products)?c.products.filter(p=>p&&p.name).map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:(Array.isArray(p.slabs)?p.slabs:[]).map(x=>({above:N(x&&x.above),rate:N(x&&x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)})):[],targets:(c.targets&&typeof c.targets==='object')?c.targets:{},off:Array.isArray(c.off)?c.off.map(x=>String(x).toLowerCase()):[],fu:(()=>{const f=(c.fu&&typeof c.fu==='object')?c.fu:{};const rates={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);return {def:String(f.def==null?'ajila06':f.def).toLowerCase(),rates,names:(f.names&&typeof f.names==='object')?f.names:{}};})()};
+  return {products:Array.isArray(c.products)?c.products.filter(p=>p&&p.name).map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:(Array.isArray(p.slabs)?p.slabs:[]).map(x=>({above:N(x&&x.above),rate:N(x&&x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)})):[],targets:(c.targets&&typeof c.targets==='object')?c.targets:{},off:Array.isArray(c.off)?c.off.map(x=>String(x).toLowerCase()):[],fu:(()=>{const f=(c.fu&&typeof c.fu==='object')?c.fu:{};const rates={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);return {def:String(f.def==null?'ajila06':f.def).toLowerCase(),rates,names:(f.names&&typeof f.names==='object')?f.names:{}};})(),nc:(()=>{const f=(c.nc&&typeof c.nc==='object')?c.nc:{};const rates={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);return {rates};})()};
  }
  // staff: Medicine Sale bills are kept apart from case bills in window.__sideBills (see keepCases)
  function bills(){if(window.misriyyaRole==='owner')return data.bills||[];const seen=new Set(),out=[];for(const b of [...((window.dispenserRemoteBills&&window.dispenserRemoteBills())||[]),...(Array.isArray(window.__sideBills)?window.__sideBills:[])]){const k=String(b&&b.id);if(!b||seen.has(k))continue;seen.add(k);out.push(b);}return out;}
@@ -5686,7 +5686,10 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    if((u&&fu===u)||(!fu&&key(f.name)===who)||(u===''&&key(f.name)===who))fuCount++;
   }
   const fuRate=N(c.fu.rates[u]||0);
-  return {units:rows.reduce((s,r)=>s+r.qty,0),incentive:rows.reduce((s,r)=>s+r.amt,0),rows,cfg:c,fuCount,fuRate,fuAmt:fuCount*fuRate};
+  // V153: new (online) cases booked by this staff — "New case" fee bills (bookedBy = staff name)
+  let ncCount=0;{const seen=new Set();for(const b of [...bills(),...((typeof data!=='undefined'&&data.bills)||[])]){if(!b||!b.newCase||seen.has(String(b.id)))continue;seen.add(String(b.id));if(monthKey(b.date)!==mk)continue;if(key(b.bookedBy||b.createdBy)===who)ncCount++;}}
+  const ncRate=N(c.nc.rates[u]||0);
+  return {units:rows.reduce((s,r)=>s+r.qty,0),incentive:rows.reduce((s,r)=>s+r.amt,0),rows,cfg:c,fuCount,fuRate,fuAmt:fuCount*fuRate,ncCount,ncRate,ncAmt:ncCount*ncRate};
  };
 
  // ---------- Staff dashboard ----------
@@ -5702,13 +5705,14 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   // V149: progress is always visible; ₹ amounts only inside the tap-to-open "Salary & Incentive" box
   const month=new Date().toLocaleDateString('en-IN',{month:'long'});
   const isOff=cfg().off.includes(uname);
-  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt;
-  const fuPlain=(r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups</span><b>'+r.fuCount+'</b></div>':'';
+  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt;
+  const fuPlain=((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups</span><b>'+r.fuCount+'</b></div>':'')+((r.ncRate>0)?'<div class="v123-row"><span>🆕 New cases</span><b>'+r.ncCount+'</b></div>':'');
   const bar=x=>x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>':'');
   const progress=isOff?'':((r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':'')+
    (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+'</span><b>'+x.qty+'</b></div>'+bar(x)).join('')+'</div>':''));
   const money=(isOff?'':r.rows.filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(x.amt)+'</b></div>').join(''))+
    ((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups × '+r.fuCount+(r.fuRate?' <span class="v123-sub">@ ₹'+r.fuRate+'</span>':'')+'</span><b>'+rs(r.fuAmt)+'</b></div>':'')+
+   (r.ncRate>0?'<div class="v123-row"><span>🆕 New cases × '+r.ncCount+' <span class="v123-sub">@ ₹'+r.ncRate+'</span></span><b>'+rs(r.ncAmt)+'</b></div>':'')+
    '<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+'</div></div>';
   const open=!!window.__v149open;
   el.innerHTML=(progress||fuPlain?'<h3>🎯 '+E(month)+' Progress</h3>'+progress+(fuPlain?'<div style="margin-top:6px">'+fuPlain+'</div>':''):'')+
@@ -5723,7 +5727,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const sec=$('staffaccounts');if(!sec)return;
   let el=$('v123Owner');
   if(!el){el=document.createElement('div');el.id='v123Owner';el.className='card';el.style.marginTop='16px';(sec.querySelector('.grid')||sec).appendChild(el);}
-  if(!draft){const c=cfg();draft={products:c.products.map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:p.slabs.map(x=>({...x}))})),targets:{...c.targets},off:[...c.off],fu:{def:c.fu.def,rates:{...c.fu.rates}}};}
+  if(!draft){const c=cfg();draft={products:c.products.map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:p.slabs.map(x=>({...x}))})),targets:{...c.targets},off:[...c.off],fu:{def:c.fu.def,rates:{...c.fu.rates}},nc:{rates:{...c.nc.rates}}};}
   const meds=[...new Set((data.meds||[]).map(m=>String(m&&m.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const opt=sel=>'<option value="">— product —</option>'+meds.map(n=>'<option'+(key(n)===key(sel)?' selected':'')+'>'+E(n)+'</option>').join('')+(sel&&!meds.some(n=>key(n)===key(sel))?'<option selected>'+E(sel)+'</option>':'');
   const staff=(window.v123StaffList||[]).filter(s=>s&&s.is_active!==false&&s.role!=='owner'&&N(s.monthly_salary)>0);
@@ -5734,8 +5738,8 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
     '<button type="button" class="btn" style="font-size:12px;padding:6px 10px" data-v123sadd="'+i+'">+ Slab</button></div>').join('')+
    '<button type="button" class="btn" id="v123Add">+ Product ചേർക്കുക</button>'+
    '<h3 style="margin:16px 0 4px;font-size:15px">ഈ മാസം ഓരോ സ്റ്റാഫും</h3><div class="v123-sub" style="margin-bottom:8px">☑ ടിക്ക് ഉള്ള സ്റ്റാഫിന് മാത്രം incentive. ടിക്ക് മാറ്റി Save ചെയ്യുക.</div>'+
-   (staff.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>Staff</th><th>Sold</th><th>Online follow-up<div style="font-size:10px;font-weight:600;color:#5b6b64">എണ്ണം · ₹ ഒന്നിന്</div></th><th style="text-align:right">Incentive</th><th style="text-align:right">Salary + Incentive</th></tr></thead><tbody>'+
-    staff.map(s=>{const u=key(s.username),r=window.v123Calc(s.display_name,null,u),on=!draft.off.includes(u),fr=N(draft.fu.rates[u]||0),fa=r.fuCount*fr,inc=(on?r.incentive:0)+fa;return '<tr'+(on?'':' style="opacity:.6"')+'><td><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-v132on="'+E(u)+'"'+(on?' checked':'')+' style="width:20px;height:20px;margin-top:2px;flex:none"><span><b>'+E(s.display_name)+'</b><div class="muted" style="font-size:11px">@'+E(s.username)+(on?'':' · incentive ഇല്ല')+'</div></span></label></td><td>'+r.units+'</td><td style="white-space:nowrap"><b>'+r.fuCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v141rate="'+E(u)+'" value="'+(fr||'')+'" placeholder="₹" style="width:70px"></td><td style="text-align:right;white-space:nowrap">'+(on||fa?rs(inc):'—')+'</td><td style="text-align:right;white-space:nowrap"><b>'+rs(N(s.monthly_salary)+inc)+'</b></td></tr>';}).join('')+'</tbody></table></div>'
+   (staff.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>Staff</th><th>Sold</th><th>Online follow-up<div style="font-size:10px;font-weight:600;color:#5b6b64">എണ്ണം · ₹ ഒന്നിന്</div></th><th>New case<div style="font-size:10px;font-weight:600;color:#5b6b64">എണ്ണം · ₹ ഒന്നിന്</div></th><th style="text-align:right">Incentive</th><th style="text-align:right">Salary + Incentive</th></tr></thead><tbody>'+
+    staff.map(s=>{const u=key(s.username),r=window.v123Calc(s.display_name,null,u),on=!draft.off.includes(u),fr=N(draft.fu.rates[u]||0),fa=r.fuCount*fr,nr=N(draft.nc.rates[u]||0),na=r.ncCount*nr,inc=(on?r.incentive:0)+fa+na;return '<tr'+(on?'':' style="opacity:.6"')+'><td><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-v132on="'+E(u)+'"'+(on?' checked':'')+' style="width:20px;height:20px;margin-top:2px;flex:none"><span><b>'+E(s.display_name)+'</b><div class="muted" style="font-size:11px">@'+E(s.username)+(on?'':' · incentive ഇല്ല')+'</div></span></label></td><td>'+r.units+'</td><td style="white-space:nowrap"><b>'+r.fuCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v141rate="'+E(u)+'" value="'+(fr||'')+'" placeholder="₹" style="width:70px"></td><td style="white-space:nowrap"><b>'+r.ncCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v153nc="'+E(u)+'" value="'+(nr||'')+'" placeholder="₹" style="width:70px"></td><td style="text-align:right;white-space:nowrap">'+(on||fa||na?rs(inc):'—')+'</td><td style="text-align:right;white-space:nowrap"><b>'+rs(N(s.monthly_salary)+inc)+'</b></td></tr>';}).join('')+'</tbody></table></div>'
     :'<div class="muted">Staff ലിസ്റ്റ് ലോഡ് ആകുന്നു…</div>')+
    (staff.length?'<div style="margin-top:12px"><label for="v141Def" style="font-weight:700">Online bill-ൽ "Follow-up by" default</label><select id="v141Def" style="max-width:280px"><option value="">— ആരുമില്ല —</option>'+staff.map(s=>'<option value="'+E(key(s.username))+'"'+(key(s.username)===draft.fu.def?' selected':'')+'>'+E(s.display_name)+'</option>').join('')+'</select><div class="v123-sub">Online ബിൽ അടിക്കുമ്പോൾ ഈ സ്റ്റാഫ് തനിയെ തിരഞ്ഞെടുക്കപ്പെടും. ബില്ലിൽ മാറ്റാം.</div></div>':'')+
    '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" id="v123Save">Save</button><span id="v123Msg" style="font-weight:700;margin-left:8px"></span></div>';
@@ -5745,6 +5749,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   document.querySelectorAll('[data-v123p]').forEach(i=>{const p=draft.products[Number(i.dataset.v123p)];if(p)p.name=i.value;});
   document.querySelectorAll('[data-v123r]').forEach(i=>{const p=draft.products[Number(i.dataset.v123r)];if(p)p.perUnit=N(i.value);});
   document.querySelectorAll('[data-v141rate]').forEach(i=>{const v=N(i.value);if(v>0)draft.fu.rates[i.dataset.v141rate]=v;else delete draft.fu.rates[i.dataset.v141rate];});
+  document.querySelectorAll('[data-v153nc]').forEach(i=>{const v=N(i.value);if(v>0)draft.nc.rates[i.dataset.v153nc]=v;else delete draft.nc.rates[i.dataset.v153nc];});
   {const d=document.getElementById('v141Def');if(d)draft.fu.def=d.value;}
   document.querySelectorAll('[data-v123sa],[data-v123sr]').forEach(i=>{const [a,b]=(i.dataset.v123sa||i.dataset.v123sr).split('_').map(Number);const x=draft.products[a]&&draft.products[a].slabs[b];if(!x)return;if(i.dataset.v123sa!=null)x.above=Math.round(N(i.value));else x.rate=N(i.value);});
  }
@@ -5766,7 +5771,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    const products=draft.products.filter(p=>p.name&&N(p.perUnit)>0).map(p=>({name:String(p.name).trim(),perUnit:N(p.perUnit),slabs:(p.slabs||[]).map(x=>({above:Math.round(N(x.above)),rate:N(x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)}));
    const seen=new Set();for(const p of products){if(seen.has(key(p.name))){alert(p.name+' രണ്ടുതവണ ചേർത്തിട്ടുണ്ട്.');return;}seen.add(key(p.name));}
    data.settings=data.settings||{};const names={};for(const s of (window.v123StaffList||[]))if(s&&s.username)names[key(s.username)]=s.display_name||s.username;
-   data.settings.incentives={products,targets:{...draft.targets},off:[...draft.off],fu:{def:draft.fu.def,rates:{...draft.fu.rates},names},updatedAt:new Date().toISOString()};
+   data.settings.incentives={products,targets:{...draft.targets},off:[...draft.off],fu:{def:draft.fu.def,rates:{...draft.fu.rates},names},nc:{rates:{...draft.nc.rates}},updatedAt:new Date().toISOString()};
    draft=null;ownerCard();const msg=t=>{const m=$('v123Msg');if(m)m.textContent=t;};msg('Saving…');
    try{if(typeof save==='function')save();const r=window.pushClinicNow?await window.pushClinicNow():{ok:true};msg(r&&r.ok===false?('ഈ ഫോണിൽ സേവ് ആയി; Cloud: '+(r.reason||'later')):'✓ Saved · staff ഫോണുകളിൽ ഉടനെ കാണാം');}catch(err){msg('Cloud sync പിന്നീട്: '+(err.message||''));}
   }
