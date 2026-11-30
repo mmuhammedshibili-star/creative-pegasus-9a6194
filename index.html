@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V150 Send bill on WhatsApp</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V151 Pay link wording</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5557,7 +5557,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='150';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='151';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6388,8 +6388,9 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
    'Courier = '+(v.courier?r0(v.courier):'')+'\n'+
    '.....................\n'+
    '*Total = ₹'+total+'*\n\n'+
-   '💳 UPI: '+UPI+'\n'+
-   '👉 QR / Pay: '+PAY+'?a='+total+(v.reg?'&r='+encodeURIComponent(v.reg):'')+'\n\n'+
+   PAY+'?a='+total+(v.reg?'&r='+encodeURIComponent(v.reg):'')+'\n'+
+   '☝ *Payment ചെയ്യാൻ മേലെ കാണുന്ന ലിങ്കിൽ ക്ലിക്ക് ചെയ്യുക*\n'+
+   '(UPI ID: '+UPI+')\n\n'+
    'Payment ചെയ്താൽ സ്ക്രീൻഷോട്ട് അയക്കുക 😊\n\n'+
    '🛑 വിദേശത്തേക്ക് കൊണ്ട് പോകാനുള്ളതാണെങ്കിൽ പ്രത്യേകം അറിയിക്കണം.';
  }
