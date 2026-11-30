@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V151 Pay link wording</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V152 Courier sale total</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3708,6 +3708,8 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  }
  window.msaleSave=function(){
   if(editId)return msaleUpdate();
+  // V152: courier panel open → this is a courier sale; check the amount against total + courier charge
+  if(!window.__msCourier){const cp=$('msCourierPanel');if(cp&&cp.style.display!=='none'&&typeof window.msCourierSubmit==='function')return window.msCourierSubmit();}
   if(!rows.length){alert('ആദ്യം മരുന്ന് Add ചെയ്യുക.');return}
   if(rows.some(r=>!(r.qty>0)||r.price<0)){alert('എണ്ണവും Rate-ഉം ഒന്ന് പരിശോധിക്കുക.');return}
   const cr0=window.__msCourier;const chg=cr0&&cr0.address?Math.max(0,Number(cr0.charge)||0):0;
@@ -5557,7 +5559,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='151';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='152';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6421,6 +6423,25 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
    if(!already){try{await mark(true);}catch(_){}}
   };
  };
+})();
+</script>
+<script>
+/* V152: Medicine Sale — when Send courier is open, show Total + courier and use it as the amount received */
+(function(){
+ const $=id=>document.getElementById(id);
+ const num=t=>Number(String(t||'').replace(/[^0-9.]/g,''))||0;
+ function tick(){
+  const p=$('msCourierPanel'),tot=$('msTotal');if(!p||!tot)return;
+  let line=$('v152CTot');
+  const open=p.style.display!=='none',ch=Math.max(0,Number(($('msCCharge')||{}).value)||0),base=num(tot.textContent);
+  if(!line){line=document.createElement('div');line.id='v152CTot';line.style.cssText='display:flex;justify-content:space-between;margin:-4px 2px 8px;font-size:15px;font-weight:800;color:#b45309';tot.parentElement.insertAdjacentElement('afterend',line);}
+  if(open&&ch>0&&base>0){line.style.display='flex';line.innerHTML='<span>Courier +₹'+ch.toLocaleString('en-IN')+' ചേർത്ത് ആകെ</span><span>₹'+(base+ch).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
+   if(!window.__msRecvTouched){const r=$('msRecv');if(r&&Number(r.value)!==base+ch)r.value=base+ch;}}
+  else{line.style.display='none';if(!window.__msRecvTouched&&!open){const r=$('msRecv');if(r&&base>0&&Number(r.value)!==base)r.value=base;}}
+ }
+ document.addEventListener('input',e=>{if(e.target&&/^(msCCharge|msRecv)$/.test(e.target.id))setTimeout(tick,20);});
+ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#msCourierBtn,#msCourierPanel button,#msRows'))setTimeout(tick,60);});
+ setInterval(tick,800);
 })();
 </script>
 </body></html>
