@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MISRIYYA HEALTH CARE — Payment</title>
+<meta property="og:title" content="MISRIYYA HEALTH CARE — Payment">
+<meta property="og:description" content="Scan the QR or tap Pay to pay with any UPI app">
+<meta property="og:image" content="https://mmuhammedshibili-star.github.io/creative-pegasus-9a6194/upi-qr.png">
+<meta property="og:type" content="website">
+<style>
+ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Malayalam",sans-serif;background:#f1f5f3;color:#101828}
+ .wrap{max-width:420px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+ h1{font-size:20px;margin:6px 0 2px;color:#0b3d27}
+ .muted{color:#667085;font-size:14px}
+ .amt{font-size:40px;font-weight:900;color:#0b5d3b;margin:14px 0 4px}
+ .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 24px #0001;margin-top:14px}
+ img{width:100%;max-width:340px;border-radius:14px}
+ .btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;margin-top:12px;text-decoration:none;cursor:pointer}
+ .pay{background:#0b5d3b;color:#fff}
+ .copy{background:#eef5f0;color:#0b3d27}
+ .upi{font-weight:800;font-size:16px;margin-top:8px;word-break:break-all}
+ .note{font-size:14px;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>MISRIYYA HEALTH CARE</h1>
+ <div class="muted" id="ref"></div>
+ <div class="amt" id="amt"></div>
+ <a class="btn pay" id="pay" href="#">📲 UPI app-ൽ Pay ചെയ്യുക</a>
+ <div class="card">
+  <img src="upi-qr.png" alt="UPI QR code — MUHAMMEDSHIBILI M">
+  <div class="upi">UPI ID: mmuhammedshibili@okhdfcbank</div>
+  <button class="btn copy" id="cp" type="button">UPI ID copy ചെയ്യുക</button>
+ </div>
+ <div class="note">മറ്റൊരു ഫോൺ ഉപയോഗിച്ച് QR scan ചെയ്യാം, അല്ലെങ്കിൽ QR-ന്റെ screenshot എടുത്ത് GPay / PhonePe-യിൽ upload ചെയ്യാം.<br><br>Payment ചെയ്താൽ സ്ക്രീൻഷോട്ട് WhatsApp-ൽ അയക്കുക 😊</div>
+</div>
+<script>
+ const q=new URLSearchParams(location.search),a=Number(q.get('a')||0),r=(q.get('r')||'').replace(/[^A-Za-z0-9 -]/g,'').slice(0,30);
+ const UPI='mmuhammedshibili@okhdfcbank',PN='MUHAMMEDSHIBILI M';
+ if(a>0)document.getElementById('amt').textContent='₹'+a.toLocaleString('en-IN');
+ if(r)document.getElementById('ref').textContent='Reg: '+r;
+ document.getElementById('pay').href='upi://pay?pa='+encodeURIComponent(UPI)+'&pn='+encodeURIComponent(PN)+(a>0?'&am='+a.toFixed(2):'')+'&cu=INR&tn='+encodeURIComponent('Misriyya '+(r||'bill'));
+ document.getElementById('cp').onclick=async function(){try{await navigator.clipboard.writeText(UPI);this.textContent='✓ Copied';}catch(_){prompt('UPI ID',UPI);}};
+</script>
+</body>
+</html>
