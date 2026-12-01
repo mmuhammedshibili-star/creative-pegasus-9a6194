@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V163 To Call notes + remove</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V164 Tabs keep state + monthly pay</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -4144,7 +4144,7 @@ window.addFeeRecord=function(info){
     bar.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(b)window.apptView(b.getAttribute('data-av'));});
     let saved='today';try{saved=localStorage.getItem('misriyya_apptview')||'today';}catch(_){}
     window.apptView(saved);
-    const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='scheduler'){let v='today';try{v=localStorage.getItem('misriyya_apptview')||'today';}catch(_){}window.apptView(v);}return r;};
+    const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='scheduler'){let v='today';try{v=localStorage.getItem('misriyya_apptview')||'today';}catch(_){}window.__apptFromTab=true;try{window.apptView(v);}finally{window.__apptFromTab=false;}}return r;};
   }
 
   // ---- Collapsible patient cards (Dispenser / Online / Packaging)
@@ -5550,7 +5550,7 @@ details.v140-hist li{margin-bottom:6px}
   const yr=e.target.closest('[data-v114y]');if(yr){vm.y+=Number(yr.getAttribute('data-v114y'));window.renderAppointments();return;}
  });
  // reopening the Diary tab starts at the date list
- const av=window.apptView;if(typeof av==='function')window.apptView=function(v){if(v==='all'){openDay=null;vm=null;}return av.apply(this,arguments);};
+ const av=window.apptView;if(typeof av==='function')window.apptView=function(v){if(v==='all'&&!window.__apptFromTab){openDay=null;vm=null;}return av.apply(this,arguments);};
  try{const c=$('apptAllCard');if(c&&getComputedStyle(c).display!=='none')window.renderAppointments();}catch(_){}
 })();
 </script>
@@ -5573,7 +5573,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='163';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='164';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6885,7 +6885,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
   const td=dk(new Date()),bills=allBills().filter(b=>b&&!b.saleOnly&&!b.newCase&&!b.courierSale);
   const latest=new Map();for(const b of bills){const k=pkey(b);const o=latest.get(k);if(!o||new Date(b.date)>new Date(o.date))latest.set(k,b);}
   const out=[];
-  for(const b of latest.values()){if(!online(b))continue;const n=days(b);if(!n)continue;const due=addD(dk(b.date),n);
+  for(const b of latest.values()){if(!online(b))continue;if(!(b.online&&(b.online.courierSent||b.online.packed)))continue;const n=days(b);if(!n)continue;const due=addD(dk(b.date),n);
    if(due>td||due<addD(td,-15))continue;const o=b.online||{};out.push({b,n,due,called:!!o.called,calledBy:o.calledBy||'',calledAt:o.calledAt||'',note:o.callNote||'',removed:!!o.callRemoved});}
   out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.b.name).localeCompare(String(y.b.name)));
   return {td,today:out.filter(x=>x.due===td&&!x.called),late:out.filter(x=>x.due<td&&!x.called),done:out.filter(x=>x.called)};
@@ -6993,6 +6993,66 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:b.dataset.v161edit,monthly_salary:Number(sal),shift_start:ss,shift_end:se});ov.remove();try{await window.renderStaffAccounts();}catch(_){}}
    catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
  });
+})();
+</script>
+<script>
+/* V164: tabs keep their state.
+   - each tab remembers its scroll position and opened <details> sections
+   - Staff Accounts / Attendance are not fetched again from Cloud on every tab open (only if older than 3 min) → less egress */
+(function(){
+ const scroll={},detOpen={};let cur=null;
+ const keyOf=d=>{const sec=d.closest('section.tab');if(!sec)return null;const sm=d.querySelector(':scope>summary');const t=(sm?sm.textContent:'').replace(/\s+/g,' ').trim().slice(0,60);
+  const host=d.closest('[data-v113],[data-dispenser-card],[data-online-card],[data-pkg-card],[data-ap],tr,[id]');const hid=host?(host.id||host.getAttribute('data-dispenser-card')||host.getAttribute('data-online-card')||host.getAttribute('data-pkg-card')||host.getAttribute('data-ap')||(host.tagName==='TR'?(host.textContent||'').trim().slice(0,30):'')):'';
+  return sec.id+'|'+hid+'|'+t;};
+ document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||d.classList.contains('kebab'))return;const k=keyOf(d);if(k)detOpen[k]=d.open;},true);
+ function reapply(root){try{(root||document).querySelectorAll('section.tab details:not(.kebab)').forEach(d=>{const k=keyOf(d);if(k&&k in detOpen&&d.open!==detOpen[k])d.open=detOpen[k];});}catch(_){}}
+ let t=null;try{new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>reapply(),60);}).observe(document.body,{childList:true,subtree:true});}catch(_){}
+ const last={};
+ const wrapFetch=name=>{const f=window[name];if(typeof f!=='function')return;window[name]=function(){if(window.__v164tab&&last[name]&&Date.now()-last[name]<180000)return Promise.resolve();last[name]=Date.now();return f.apply(this,arguments);};};
+ wrapFetch('renderStaffAccounts');wrapFetch('renderAttendance');
+ const sh=window.showTab;
+ if(typeof sh==='function')window.showTab=function(id){
+  const a=document.querySelector('section.tab.active');if(a)scroll[a.id]=window.scrollY;
+  window.__v164tab=true;let r;try{r=sh.apply(this,arguments);}finally{window.__v164tab=false;}
+  cur=id;const y=scroll[id];if(y!=null)setTimeout(()=>{try{window.scrollTo({top:y});}catch(_){}},80);
+  setTimeout(()=>reapply(),120);
+  return r;
+ };
+})();
+/* V164: Staff Management → month-wise Salary + Incentive + Late cut + Total */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const rs=v=>'₹'+N(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+ function ensure(){
+  if(window.misriyyaRole!=='owner')return;const sec=document.getElementById('staffaccounts');if(!sec||document.getElementById('v164Pay'))return;
+  const card=document.createElement('div');card.className='card';card.id='v164Pay';card.style.marginTop='14px';
+  const now=new Date(),m=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  card.innerHTML='<h2 style="margin-top:0">💰 മാസ ശമ്പളം &amp; Incentive</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="month" id="v164M" value="'+m+'" style="max-width:200px"><button type="button" class="btn primary" id="v164Go">കാണിക്കുക</button></div><div id="v164Out" style="margin-top:10px"><div class="muted">മാസം തിരഞ്ഞെടുത്ത് "കാണിക്കുക" അമർത്തുക.</div></div>';
+  (sec.querySelector('.grid')||sec).insertAdjacentElement('afterend',card);
+ }
+ async function show(){
+  const out=document.getElementById('v164Out'),m=document.getElementById('v164M').value;if(!m)return;
+  out.innerHTML='<div class="muted">Loading…</div>';
+  try{
+   const r=await window.misriyyaAttendanceApi({action:'month_summary',month:m});
+   const staff=(r.staff||[]).filter(s=>s&&!s.is_doctor&&(s.is_active!==false||N(s.monthly_salary)>0));
+   const lateBy={};for(const x of (r.records||[]))if(x.is_late)lateBy[x.staff_id]=(lateBy[x.staff_id]||0)+1;
+   const list=(window.v123StaffList||[]);const when=new Date(m+'-15T12:00:00');
+   const inc=(data.settings&&data.settings.incentives)||{};const off=Array.isArray(inc.off)?inc.off.map(x=>String(x).toLowerCase()):[];
+   let T={sal:0,pr:0,fu:0,nc:0,cut:0,tot:0};
+   const rows=staff.map(s=>{const full=list.find(x=>x.user_id===s.user_id)||s;const u=String(full.username||'').toLowerCase();
+    let c={incentive:0,fuAmt:0,ncAmt:0,units:0,fuCount:0,ncCount:0};try{c=window.v123Calc(s.display_name,when,u)||c;}catch(_){}
+    const pr=off.includes(u)?0:N(c.incentive),fu=N(c.fuAmt),nc=N(c.ncAmt),L=lateBy[s.user_id]||0,cut=Math.floor(L/3)*100,sal=N(s.monthly_salary),tot=sal+pr+fu+nc-cut;
+    T.sal+=sal;T.pr+=pr;T.fu+=fu;T.nc+=nc;T.cut+=cut;T.tot+=tot;
+    return '<tr><td><b>'+E(s.display_name)+'</b>'+(s.is_active===false?' <small class="muted">(Disabled)</small>':'')+'</td><td>'+rs(sal)+'</td><td>'+rs(pr)+(c.units?'<div class="muted" style="font-size:11px">'+c.units+' units</div>':'')+'</td><td>'+rs(fu)+(c.fuCount?'<div class="muted" style="font-size:11px">'+c.fuCount+' follow-up</div>':'')+'</td><td>'+rs(nc)+(c.ncCount?'<div class="muted" style="font-size:11px">'+c.ncCount+' new case</div>':'')+'</td><td style="color:#b42318">'+(cut?'−'+rs(cut):'—')+'<div class="muted" style="font-size:11px">'+L+' late</div></td><td><b style="font-size:16px">'+rs(tot)+'</b></td></tr>';}).join('');
+   out.innerHTML='<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Salary</th><th>Product incentive</th><th>Follow-up</th><th>New case</th><th>Late cut</th><th>ആകെ കൊടുക്കേണ്ടത്</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">Staff ഇല്ല</td></tr>')+
+    '</tbody><tfoot><tr style="font-weight:900;background:#f4f8f6"><td>ആകെ</td><td>'+rs(T.sal)+'</td><td>'+rs(T.pr)+'</td><td>'+rs(T.fu)+'</td><td>'+rs(T.nc)+'</td><td style="color:#b42318">'+(T.cut?'−'+rs(T.cut):'—')+'</td><td style="font-size:17px">'+rs(T.tot)+'</td></tr></tfoot></table></div>'+
+    '<div class="muted" style="font-size:12px;margin-top:6px">Incentive ഈ ഫോണിലെ ബില്ലുകളിൽ നിന്ന് കണക്കാക്കുന്നു. Late cut: ഓരോ 3 Late-നും ₹100. Doctors ഈ ലിസ്റ്റിൽ ഇല്ല (Attendance-ൽ മണിക്കൂർ കാണാം).</div>';
+  }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v164Go'))show();});
+ setInterval(ensure,1500);
 })();
 </script>
 </body></html>
