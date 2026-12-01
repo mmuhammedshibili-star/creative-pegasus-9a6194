@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V155 Doctor portal</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V156 Doctor hours</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2503,7 +2503,7 @@ updateDash();
         const __lc=window.v154LateLine?window.v154LateLine(result):'';
         if(result.half_day_notice){alert('Punch In recorded at '+stamp(time)+'.'+__lc+'\n\nNOTICE: You have punched in late for 3 consecutive attendance days. As per clinic policy, today will be marked for half-day leave review. Please contact Owner/Admin.'+adm);}
         else{alert('Punch In recorded at '+stamp(time)+'.'+__lc+'\n\nLATE ARRIVAL WARNING: You are '+result.late_minutes+' minutes late. Punch In is accepted, but if you are late for 3 consecutive attendance days, it will trigger a half-day leave review notification.'+adm);}
-      }else{showAttendanceSuccess('Congratulations!',kind==='in'?'✓ You have punched in at the correct time. Time: '+stamp(time)+adm:'✓ You have punched out successfully. Time: '+stamp(time)+adm);}
+      }else{showAttendanceSuccess(window.misriyyaDoctor?'✓ Punch '+(kind==='in'?'In':'Out'):'Congratulations!',kind==='in'?(window.misriyyaDoctor?'✓ Punch In ചെയ്തു. സമയം: ':'✓ You have punched in at the correct time. Time: ')+stamp(time)+adm:'✓ You have punched out successfully. Time: '+stamp(time)+adm);}
     }catch(e){alert(e.message||String(e));}
     finally{if(btn){btn.disabled=false;btn.textContent=kind==='in'?'Punch In':'Punch Out';}await window.renderAttendance();}
   };
@@ -5563,7 +5563,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='155';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='156';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5935,14 +5935,19 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
     const isToday=ds===today;days.push({ds,d,hol:(sun||extra.has(ds)||(nobody&&!isToday)),today:isToday,why:sun?'Sunday':extra.has(ds)?'Holiday':'ആരും വന്നില്ല'});}
    const work=days.filter(x=>!x.hol),hols=days.filter(x=>x.hol).length;
    const staff=(r.staff||[]).filter(s=>s.is_active!==false||recs.some(x=>x.staff_id===s.user_id));
-   const rows=staff.map(s=>{let P=0,A=0,L=0;const dots=days.map(x=>{const rec=byDay.get(x.ds)&&byDay.get(x.ds).get(s.user_id);
-     if(rec){if(!x.hol)P++;if(rec.is_late)L++;return '<i class="'+(rec.is_late?'L':'P')+'" title="'+x.ds+(rec.is_late?' late':'')+'">'+x.d+'</i>';}
+   // V156: hours present (all punch pairs of the day). Doctors: no fixed time, no late, no absent — hours only.
+   const nowMs=Date.now(),fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
+   const hoursOf=uid=>{const per={};let tot=0,open=0;for(const x of recs){if(x.staff_id!==uid)continue;const a=Date.parse(x.punch_in_at),b=x.punch_out_at?Date.parse(x.punch_out_at):(String(x.work_date)===today?nowMs:NaN);if(!isFinite(a)||!isFinite(b)){open++;continue;}const h=Math.max(0,(b-a)/3600000),d=String(x.work_date);per[d]=(per[d]||0)+h;tot+=h;}return {per,tot,open};};
+   const rows=staff.map(s=>{let P=0,A=0,L=0;const doc=!!s.is_doctor,HR=hoursOf(s.user_id);const dots=days.map(x=>{const rec=byDay.get(x.ds)&&byDay.get(x.ds).get(s.user_id);const hh=HR.per[x.ds];
+     if(rec){if(!x.hol||doc)P++;const late=!doc&&rec.is_late;if(late)L++;return '<i class="'+(late?'L':'P')+'" title="'+x.ds+(late?' late':'')+(hh?' · '+fmtH(hh):'')+'">'+x.d+'</i>';}
      if(x.hol)return '<i class="H" title="'+x.ds+' · '+E(x.why)+'">'+x.d+'</i>';
-     if(x.today)return '<i class="F" title="'+x.ds+' · ഇന്ന്">'+x.d+'</i>';
+     if(x.today||doc)return '<i class="F" title="'+x.ds+(x.today?' · ഇന്ന്':'')+'">'+x.d+'</i>';
      A++;return '<i class="A" title="'+x.ds+' · absent">'+x.d+'</i>';}).join('');
-    return '<tr><td><b>'+E(s.display_name)+'</b><div class="dots">'+dots+'</div></td><td class="p">'+P+'</td><td class="a">'+A+'</td><td>'+L+'</td><td class="a">'+(Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td></tr>';}).join('');
+    const perDay=doc&&Object.keys(HR.per).length?'<details style="margin-top:4px;font-size:12.5px"><summary style="cursor:pointer;color:#0b5d3b;font-weight:700">ദിവസം തിരിച്ചുള്ള മണിക്കൂർ</summary>'+Object.keys(HR.per).sort().map(d=>'<div>'+E(new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+' — <b>'+fmtH(HR.per[d])+'</b></div>').join('')+'</details>':'';
+    const hrs='<td style="white-space:nowrap"><b>'+fmtH(HR.tot)+'</b>'+(HR.open?'<div style="font-size:11px;color:#b45309">'+HR.open+' Punch Out ഇല്ല</div>':'')+'</td>';
+    return '<tr><td><b>'+E(s.display_name)+'</b>'+(doc?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:1px 7px">🩺 Doctor</span>':'')+'<div class="dots">'+dots+'</div>'+perDay+'</td><td class="p">'+P+'</td><td class="a">'+(doc?'—':A)+'</td><td>'+(doc?'—':L)+'</td><td class="a">'+(!doc&&Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td>'+hrs+'</tr>';}).join('');
    out.innerHTML='<div class="muted" style="margin-bottom:8px">Working days: <b>'+work.length+'</b> · Holidays: <b>'+hols+'</b> (Sunday, ചേർത്ത holiday, ആരും punch ചെയ്യാത്ത ദിവസം)</div>'+
-    '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th><th>Late cut</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
+    '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th><th>Late cut</th><th>Hours</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
     '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday · ഓരോ 3 Late-നും ₹100 സാലറിയിൽ നിന്ന് കട്ട്</div>';
   }catch(e){out.innerHTML='<span style="color:#b42318">'+E(e.message||String(e))+'</span>';}
  }
