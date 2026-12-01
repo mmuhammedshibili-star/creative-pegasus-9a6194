@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V160 To Call appointment</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V161 Staff edit + Packed & Sent</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2379,7 +2379,7 @@ updateDash();
     try{
       const res=await cloudApi({action:'list_staff'}); cloudStaffCache=res.staff||[];window.v123StaffList=cloudStaffCache;setTimeout(()=>{try{window.v123Refresh&&window.v123Refresh();}catch(_){}},50);
       if(!cloudStaffCache.length){el.innerHTML='<p class="muted">No cloud staff accounts yet. Add the first staff member using the form.</p>';return;}
-      el.innerHTML='<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Monthly salary</th><th>Shift</th><th>Status</th><th>Action</th></tr></thead><tbody>'+cloudStaffCache.map(x=>`<tr><td>${esc(x.display_name)}${x.is_doctor?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:2px 8px">🩺 Doctor · '+esc(x.doctor_code||'')+'</span><div style="font-size:12px;color:#5b6b64">'+esc(x.doctor_degree||'Degree ഇല്ല')+' <button type="button" class="btn" style="padding:2px 8px;font-size:11px" data-v157deg="'+esc(x.user_id)+'" data-cur="'+esc(x.doctor_degree||'')+'">✏ Degree</button></div>':''}</td><td>${esc(x.username)}</td><td>${money(x.monthly_salary||0)}</td><td>${esc(String(x.shift_start||'').slice(0,5))}–${esc(String(x.shift_end||'').slice(0,5))}</td><td>${x.is_active?'Active':'Disabled'}</td><td><button class="btn" onclick="toggleStaffAccount('${esc(x.user_id)}')">${x.is_active?'Disable':'Enable'}</button> <button class="btn" onclick="resetStaffPassword('${esc(x.user_id)}')">പാസ്‌വേഡ് മാറ്റുക</button></td></tr>`).join('')+'</tbody></table></div>';
+      el.innerHTML='<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Monthly salary</th><th>Shift</th><th>Status</th><th>Action</th></tr></thead><tbody>'+cloudStaffCache.map(x=>`<tr><td>${esc(x.display_name)}${x.is_doctor?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:2px 8px">🩺 Doctor · '+esc(x.doctor_code||'')+'</span><div style="font-size:12px;color:#5b6b64">'+esc(x.doctor_degree||'Degree ഇല്ല')+' <button type="button" class="btn" style="padding:2px 8px;font-size:11px" data-v157deg="'+esc(x.user_id)+'" data-cur="'+esc(x.doctor_degree||'')+'">✏ Degree</button></div>':''}</td><td>${esc(x.username)}</td><td>${money(x.monthly_salary||0)}</td><td>${esc(String(x.shift_start||'').slice(0,5))}–${esc(String(x.shift_end||'').slice(0,5))}</td><td>${x.is_active?'Active':'Disabled'}</td><td><button type="button" class="btn" data-v161edit="${esc(x.user_id)}" data-name="${esc(x.display_name)}" data-sal="${esc(x.monthly_salary)}" data-ss="${esc(String(x.shift_start||'').slice(0,5))}" data-se="${esc(String(x.shift_end||'').slice(0,5))}">✏ Edit</button> <button class="btn" onclick="toggleStaffAccount('${esc(x.user_id)}')">${x.is_active?'Disable':'Enable'}</button> <button class="btn" onclick="resetStaffPassword('${esc(x.user_id)}')">പാസ്‌വേഡ് മാറ്റുക</button></td></tr>`).join('')+'</tbody></table></div>';
     }catch(e){el.innerHTML='<p class="muted">Could not load cloud staff: '+esc(e.message||String(e))+'</p>';}
   };
   window.saveStaffAccount=async function(){
@@ -3272,7 +3272,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
         '<pre class="wa-rx">'+de(pkgRxText(b))+'</pre><hr class="wa-sep">'+amt+(window.v140PkgCourier?window.v140PkgCourier(b,idA):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
         addrBlock+ptBlock+
         '<div class="wa-meta">'+(window.v140EditBadge?window.v140EditBadge(b):'')+de(t)+' '+tick+'</div>'+
-        '<div class="wa-actions">'+pb(!!o.packed,'Packed','packed')+pb(!!o.courierSent,'Sent','sent')+menu('bill','Bill')+menu('rx','Rx')+'</div><div class="wa-actions v152-act"><button type="button" class="pkg-b" data-pkg="editpt" data-bill-id="'+idA+'">✎ Edit</button><button type="button" class="pkg-b v152-del" data-pkg="delbill" data-bill-id="'+idA+'">🗑 Delete</button></div>'+
+        '<div class="wa-actions">'+pb(!!o.packed&&!!o.courierSent,'Packed & Sent','packsent')+menu('bill','Bill')+menu('rx','Rx')+'</div><div class="wa-actions v152-act"><button type="button" class="pkg-b" data-pkg="editpt" data-bill-id="'+idA+'">✎ Edit</button><button type="button" class="pkg-b v152-del" data-pkg="delbill" data-bill-id="'+idA+'">🗑 Delete</button></div>'+
       '</article>';
     }).join('');
   };
@@ -3379,6 +3379,15 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
         return;
       }
       const o=onlineState(b);
+      if(a==='packsent'){
+        // V161: one tick = Packed + Sent
+        const on=!!o.packed&&!!o.courierSent;
+        if(on){if(!confirm('Packed & Sent ടിക്ക് മാറ്റണോ?'))return;await setOnlineStatus(id,'courier',false);await setOnlineStatus(id,'packed',false);return;}
+        if(!String(o.address||'').trim()&&!confirm('അഡ്രസ്സ് ചേർത്തിട്ടില്ല. എന്നാലും Packed & Sent ആക്കട്ടെ?'))return;
+        if(!o.packed)await setOnlineStatus(id,'packed',true);
+        if(!o.courierSent)await setOnlineStatus(id,'courier',true);
+        return;
+      }
       if(a==='packed'||a==='sent'){
         const field=a==='packed'?'packed':'courier';const on=a==='packed'?!!o.packed:!!o.courierSent;
         if(on&&!confirm((a==='packed'?'Packed':'Sent')+' ടിക്ക് മാറ്റണോ?'))return;
@@ -5564,7 +5573,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='160';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='161';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6927,6 +6936,27 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
   ov.querySelector('#v159Ok').onclick=async()=>{const tin=ov.querySelector('#v159In').value,tout=ov.querySelector('#v159Out').value,m=ov.querySelector('#v159M');
    if(!tin){m.style.color='#b42318';m.textContent='Punch In സമയം കൊടുക്കുക.';return;}m.style.color='#344054';m.textContent='Saving…';
    try{await window.misriyyaAttendanceApi({action:'edit_punch',record_id:b.dataset.v159edit,in_time:tin,out_time:tout});ov.remove();try{await window.renderAttendance();}catch(_){}}
+   catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
+ });
+})();
+</script>
+<script>
+/* V161: Owner edits a staff member's monthly salary and shift time (Registered Staff → ✏ Edit). */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-v161edit]');if(!b||window.misriyyaRole!=='owner')return;e.preventDefault();
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:18px"><h3 style="margin:0 0 10px">✏ '+E(b.dataset.name)+'</h3>'+
+   '<label style="font-weight:700">Monthly salary (₹)</label><input type="number" min="0" step="1" inputmode="decimal" id="v161Sal" value="'+E(Number(b.dataset.sal||0))+'" style="width:100%;margin-bottom:8px">'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="font-weight:700">Shift start</label><input type="time" id="v161SS" value="'+E(b.dataset.ss||'09:30')+'" style="width:100%"></div><div><label style="font-weight:700">Shift end</label><input type="time" id="v161SE" value="'+E(b.dataset.se||'19:00')+'" style="width:100%"></div></div>'+
+   '<div class="muted" style="font-size:12px;margin-top:6px">പുതിയ Shift start സമയം വെച്ചാണ് ഇനി മുതൽ Late കണക്കാക്കുക.</div>'+
+   '<div id="v161M" style="font-weight:700;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v161No">Cancel</button><button type="button" class="btn primary" id="v161Ok">Save</button></div></div>';
+  document.body.appendChild(ov);ov.querySelector('#v161No').onclick=()=>ov.remove();ov.addEventListener('click',ev=>{if(ev.target===ov)ov.remove();});
+  ov.querySelector('#v161Ok').onclick=async()=>{const m=ov.querySelector('#v161M'),sal=ov.querySelector('#v161Sal').value,ss=ov.querySelector('#v161SS').value,se=ov.querySelector('#v161SE').value;
+   if(sal===''||Number(sal)<0){m.style.color='#b42318';m.textContent='Salary കൊടുക്കുക.';return;}if(!ss||!se){m.style.color='#b42318';m.textContent='Shift സമയം കൊടുക്കുക.';return;}
+   m.style.color='#344054';m.textContent='Saving…';
+   try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:b.dataset.v161edit,monthly_salary:Number(sal),shift_start:ss,shift_end:se});ov.remove();try{await window.renderStaffAccounts();}catch(_){}}
    catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
  });
 })();
