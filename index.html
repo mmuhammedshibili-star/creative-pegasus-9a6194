@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V157 Doctor name on print</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V158 Card badge tidy</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5564,7 +5564,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='157';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='158';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6519,14 +6519,16 @@ body.doctor-mode #dispenser .dispenser-simple-payment,body.doctor-mode #online a
 .v155-save{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:18px;font-weight:900;color:#fff;background:#0b5d3b;cursor:pointer;margin-top:10px}
 .v155-msg{font-weight:800;margin-top:8px}
 /* card badges + doctor colours */
-.v155-badge{position:absolute;top:7px;right:14px;font-size:11.5px;font-weight:800;letter-spacing:.2px;opacity:.5;pointer-events:none;white-space:nowrap;color:#0b3d27}
-article.v155-b{position:relative;padding-top:30px!important}
+.v155-badge{display:block!important;text-align:right;font-size:10px;font-weight:600;line-height:1.1;letter-spacing:.2px;opacity:.2;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0b3d27;margin:-8px 0 2px}
+html body article.v155-b>span.v155-badge,html body article.v155-b.cz>span.v155-badge,html body article.v155-b.cz:not(.open)>span.v155-badge{display:block!important}
+article.v155-doc.v155-done .v155-badge{color:#fff;opacity:.45}
 article.v155-doc.v155-done .cz-sum *{color:#fff!important}
-article.v155-b.cz>.v155-badge{top:4px;right:52px}
-html body article.v155-b.cz>span.v155-badge,html body article.v155-b>span.v155-badge{display:block!important}
+/* V158: smaller amount on the collapsed patient row */
+.cz-a{font-size:17px!important}
+.cz-a.none{font-size:15px!important}
 article.v155-doc{background:#fde8e8!important;border-color:#f5a3a3!important}
 article.v155-doc.v155-done{background:#ef4444!important;border-color:#b91c1c!important}
-article.v155-doc.v155-done .v155-badge{color:#fff;opacity:.85}
+
 article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.dispenser-card-head .dispenser-patient-meta{color:#fff}
 </style>
 <script>
