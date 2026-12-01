@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V159 To Call + punch edit</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V160 To Call appointment</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5564,7 +5564,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='159';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='160';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6129,6 +6129,8 @@ document.addEventListener('click',function(e){if(e.target.closest('#v139DayCards
   return [...m.values()];
  }
  const placeFor=b=>{try{return b.place||(window.registrationInfo?'':'');}catch(_){return '';}};
+ // V160: open "＋ Add" already filled for a patient (used by 📞 To Call)
+ window.v141OpenAdd=function(day,p){open(day);const $=id=>document.getElementById(id);if(!$('v142Name')||!p)return;$('v142Reg').value=p.reg||'';$('v142Name').value=p.name||'';$('v142Age').value=p.age||'';$('v142Phone').value=p.phone||'';$('v142Place').value=p.place||'';if(p.ct)$('v142Ct').value=p.ct;if(p.notes)$('v142Notes').value=p.notes;};
  function open(day,ed){
   close();let kind=ed?ed.kind:'Follow-up';const kinds=ed&&ed.src==='nc'?['New consultation']:(ed&&!KINDS.includes(ed.kind)?[...KINDS,ed.kind]:KINDS);
   document.body.insertAdjacentHTML('beforeend','<div id="v142Modal" role="dialog" aria-modal="true"><div class="box">'+
@@ -6810,6 +6812,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
 </script>
 <style>
 /* V159 To Call */
+#v142Modal{z-index:99995!important}
 #v159Bar{display:flex;justify-content:flex-end;margin:0 0 10px}
 #v159Btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;background:#1d4ed8;color:#fff;cursor:pointer;box-shadow:0 4px 12px #1d4ed833}
 #v159Btn b{background:#fff;color:#1d4ed8;border-radius:999px;padding:0 8px;margin-left:6px}
@@ -6872,7 +6875,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    (meds(b)?'<div class="meta">💊 '+E(meds(b))+'</div>':'')+
    (x.called?'<div class="meta" style="color:#0b5d3b;font-weight:800">✓ വിളിച്ചു — '+E(x.calledBy)+(x.calledAt?' · '+E(new Date(x.calledAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'')+'</div>':'')+
    '<div class="v159-acts">'+(ph?'<a class="call" href="tel:'+E(phone10(ph))+'">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+E(waNum(ph))+'?text='+encodeURIComponent(msg)+'">💬 WhatsApp</a>':'')+
-   '<button type="button" data-v159copy="'+E(b.id)+'">📋 Copy</button>'+
+   '<button type="button" data-v159copy="'+E(b.id)+'">📋 Copy</button><button type="button" data-v160appt="'+E(b.id)+'" style="background:#eef2ff;border-color:#c7d2fe;color:#1d4ed8">📅 Appointment കൊടുക്കുക</button>'+
    '<button type="button" class="ok" data-v159done="'+E(b.id)+'" data-v="'+(x.called?'0':'1')+'">'+(x.called?'↩ വിളിച്ചില്ല':'✓ വിളിച്ചു')+'</button></div></div>';}
  let cur=null;
  function open(){
@@ -6890,6 +6893,9 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
   if(t.closest('#v159Btn')){open();return;}
   if(t.closest('#v159Close')){const o=document.getElementById('v159Ov');if(o)o.remove();return;}
   if(t.closest('#v159CopyAll')&&cur){copy(txt(cur));return;}
+  const ap=t.closest('[data-v160appt]');if(ap&&cur){const x=[...cur.today,...cur.late,...cur.done].find(y=>String(y.b.id)===ap.dataset.v160appt);if(!x)return;
+   if(typeof window.v141OpenAdd!=='function'){alert('Appointment ഫോം തുറക്കാനായില്ല. ആപ്പ് refresh ചെയ്യുക.');return;}
+   const b=x.b;window.v141OpenAdd(dk(new Date()),{name:b.name,reg:b.reg,age:b.age,phone:b.phone,place:b.place,ct:'online',notes:'To Call — '+x.n+' ദിവസം മരുന്ന് കഴിഞ്ഞു'});return;}
   const c=t.closest('[data-v159copy]');if(c&&cur){const all=[...cur.today,...cur.late,...cur.done];const i=all.findIndex(x=>String(x.b.id)===c.dataset.v159copy);if(i>=0)copy(line(all[i],0).replace(/^1\. /,''));return;}
   const d=t.closest('[data-v159done]');if(d){d.disabled=true;d.textContent='Saving…';const val=d.dataset.v==='1';
    try{const r=await window.dispenserCall({action:'update',operation:'online_status',billId:d.dataset.v159done,field:'called',value:val});if(r&&r.ok===false)throw new Error(r.error||'Error');
