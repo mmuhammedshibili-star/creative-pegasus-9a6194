@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V158 Card badge tidy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V159 To Call + punch edit</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2458,7 +2458,7 @@ updateDash();
     const el=document.getElementById('attendanceRecordsList');if(!el)return;
     el.innerHTML=list.length?'<div class="tablewrap"><table class="tbl" id="attendancePrintTable"><thead><tr><th>Staff</th><th>Shift Start</th><th>Punch In</th><th>Punch Out</th><th>Duration</th><th>Status</th></tr></thead><tbody>'+list.map(x=>{
       const mins=x.punch_out_at?Math.max(0,Math.round((Date.parse(x.punch_out_at)-Date.parse(x.punch_in_at))/60000)):null;const st=x.staff||{};
-      return `<tr><td>${esc(st.display_name||st.username||'Staff')}<br><small>${esc(st.username||'')}</small></td><td>${esc(String(st.shift_start||'—').slice(0,5))}</td><td>${esc(stamp(x.punch_in_at))}</td><td>${x.punch_out_at?esc(stamp(x.punch_out_at))+(x.punch_out_set_by_owner?'<br><small>Owner ചേർത്തു</small>':''):(window.v148Today&&x.work_date<window.v148Today()?'<b style="color:#b42318">Punch Out മറന്നു</b>':'Not punched out')}${!x.punch_out_at&&window.misriyyaRole==='owner'?'<br><button type="button" class="btn" style="padding:3px 8px;font-size:12px;margin-top:4px" data-v148out="'+esc(x.id)+'" data-v148date="'+esc(x.work_date)+'" data-v148in="'+esc(x.punch_in_at)+'">+ Punch Out ചേർക്കുക</button>':''}</td><td>${mins===null?(window.v148Today&&x.work_date<window.v148Today()?'—':'In progress'):Math.floor(mins/60)+'h '+mins%60+'m'}</td><td>${mins===null?(window.v148Today&&x.work_date<window.v148Today()?'Punch Out ഇല്ല':'On duty'):(x.half_day_notice?'Half-day review notice':(x.is_late?'Late by '+(x.late_minutes||0)+' min':'On time'))}</td></tr>`;
+      return `<tr><td>${esc(st.display_name||st.username||'Staff')}<br><small>${esc(st.username||'')}</small></td><td>${esc(String(st.shift_start||'—').slice(0,5))}</td><td>${esc(stamp(x.punch_in_at))}${x.edited_by_owner?'<br><small>Owner മാറ്റി</small>':''}${window.misriyyaRole==='owner'?'<br><button type="button" class="btn" style="padding:3px 8px;font-size:12px;margin-top:4px" data-v159edit="'+esc(x.id)+'" data-date="'+esc(x.work_date)+'" data-in="'+esc(x.punch_in_at)+'" data-out="'+esc(x.punch_out_at||'')+'">✏ സമയം മാറ്റുക</button>':''}</td><td>${x.punch_out_at?esc(stamp(x.punch_out_at))+(x.punch_out_set_by_owner?'<br><small>Owner ചേർത്തു</small>':''):(window.v148Today&&x.work_date<window.v148Today()?'<b style="color:#b42318">Punch Out മറന്നു</b>':'Not punched out')}${!x.punch_out_at&&window.misriyyaRole==='owner'?'<br><button type="button" class="btn" style="padding:3px 8px;font-size:12px;margin-top:4px" data-v148out="'+esc(x.id)+'" data-v148date="'+esc(x.work_date)+'" data-v148in="'+esc(x.punch_in_at)+'">+ Punch Out ചേർക്കുക</button>':''}</td><td>${mins===null?(window.v148Today&&x.work_date<window.v148Today()?'—':'In progress'):Math.floor(mins/60)+'h '+mins%60+'m'}</td><td>${mins===null?(window.v148Today&&x.work_date<window.v148Today()?'Punch Out ഇല്ല':'On duty'):(x.half_day_notice?'Half-day review notice':(x.is_late?'Late by '+(x.late_minutes||0)+' min':'On time'))}</td></tr>`;
     }).join('')+'</tbody></table></div>':'<p class="muted">No attendance records for this filter.</p>';
   }
   function csvDownload(filename, rows){const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();URL.revokeObjectURL(a.href);}
@@ -5564,7 +5564,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='158';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='159';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6805,6 +6805,123 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
  document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-v157deg]');if(!b)return;
   const v=prompt('Degree (ഉദാ: BUMS)',b.dataset.cur||'');if(v==null)return;
   try{await window.misriyyaAttendanceApi({action:'set_doctor_degree',user_id:b.dataset.v157deg,doctor_degree:v.trim()});alert('Degree സേവ് ചെയ്തു. ഡോക്ടർ ഒരിക്കൽ logout ചെയ്ത് login ചെയ്താൽ പുതിയ bill-ൽ വരും.');try{window.loadCloudStaff&&window.loadCloudStaff();}catch(_){}}catch(err){alert('സേവ് ആയില്ല: '+(err.message||err));}
+ });
+})();
+</script>
+<style>
+/* V159 To Call */
+#v159Bar{display:flex;justify-content:flex-end;margin:0 0 10px}
+#v159Btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;background:#1d4ed8;color:#fff;cursor:pointer;box-shadow:0 4px 12px #1d4ed833}
+#v159Btn b{background:#fff;color:#1d4ed8;border-radius:999px;padding:0 8px;margin-left:6px}
+.v159-ov{position:fixed;inset:0;z-index:99990;background:#0007;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.v159-box{background:#fff;border-radius:18px;max-width:640px;width:100%;padding:16px;margin:auto}
+.v159-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.v159-sec{font-weight:900;margin:14px 0 6px;font-size:15px}
+.v159-row{border:1px solid #e3ece7;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fbfdfc}
+.v159-row.done{opacity:.55}
+.v159-row .nm{font-weight:900;font-size:16px}
+.v159-row .meta{font-size:12.5px;color:#4b5d55;margin-top:2px}
+.v159-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.v159-acts a,.v159-acts button{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;color:#0b3d27;text-decoration:none;cursor:pointer}
+.v159-acts .call{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+.v159-acts .wa{background:#25d366;color:#fff;border-color:#25d366}
+.v159-acts .ok{background:#e8f5ee}
+</style>
+<script>
+/* V159: Appointments → "📞 To Call": online patients whose medicine course ends today (or ended in the last 15 days and
+   not yet called / not come back). Copy list, tap to Call or WhatsApp, mark "✓ വിളിച്ചു" (saved in Cloud for everyone).
+   Also: Owner can change a staff member's Punch In / Punch Out time. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const dk=d=>{const x=d instanceof Date?d:new Date(d);if(isNaN(x))return '';return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const addD=(k,n)=>{const x=new Date(k+'T12:00:00');x.setDate(x.getDate()+n);return dk(x);};
+ const nice=k=>{const x=new Date(k+'T12:00:00');return isNaN(x)?k:x.toLocaleDateString('en-IN',{day:'numeric',month:'short'});};
+ function allBills(){const m=new Map();const add=a=>{for(const b of (a||[]))if(b&&b.id!=null)m.set(String(b.id),{...(m.get(String(b.id))||{}),...b});};
+  try{add(typeof data!=='undefined'&&data.bills);}catch(_){}try{add(window.dispenserRemoteBills&&window.dispenserRemoteBills());}catch(_){}return [...m.values()];}
+ const online=b=>{try{return typeof caseTypeOf==='function'?caseTypeOf(b)==='online':String(b.caseType||'').toLowerCase()==='online';}catch(_){return false;}};
+ function days(b){
+  if(N(b.courseDays)>0)return N(b.courseDays);
+  let best=0;const rows=[...(((b.prescriptionSnapshot||{}).rows)||[]),...(b.items||[])];
+  for(const r of rows){const t=String((r&&(r.duration||r.days||r.dur))||'');let m;
+   if((m=/(\d+(?:\.\d+)?)\s*(?:week|wk|ആഴ്ച)/i.exec(t)))best=Math.max(best,N(m[1])*7);
+   else if((m=/(\d+(?:\.\d+)?)\s*(?:month|മാസം)/i.exec(t)))best=Math.max(best,N(m[1])*30);
+   else if((m=/(\d+)/.exec(t)))best=Math.max(best,N(m[1]));}
+  if(!best&&b.followupDate){const f=String(b.followupDate).slice(0,10),d=dk(b.date);if(f&&d)best=Math.round((new Date(f+'T12:00:00')-new Date(d+'T12:00:00'))/864e5);}
+  return best>0&&best<=365?best:0;
+ }
+ const pkey=b=>String(b.reg||'').toUpperCase().replace(/\s+/g,'')||('P:'+String(b.phone||'').replace(/\D/g,'').slice(-10))||('N:'+String(b.name||'').toUpperCase());
+ function list(){
+  const td=dk(new Date()),bills=allBills().filter(b=>b&&!b.saleOnly&&!b.newCase&&!b.courierSale);
+  const latest=new Map();for(const b of bills){const k=pkey(b);const o=latest.get(k);if(!o||new Date(b.date)>new Date(o.date))latest.set(k,b);}
+  const out=[];
+  for(const b of latest.values()){if(!online(b))continue;const n=days(b);if(!n)continue;const due=addD(dk(b.date),n);
+   if(due>td||due<addD(td,-15))continue;const o=b.online||{};out.push({b,n,due,called:!!o.called,calledBy:o.calledBy||'',calledAt:o.calledAt||''});}
+  out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.b.name).localeCompare(String(y.b.name)));
+  return {td,today:out.filter(x=>x.due===td&&!x.called),late:out.filter(x=>x.due<td&&!x.called),done:out.filter(x=>x.called)};
+ }
+ const phone10=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>10&&d.startsWith('91')?d.slice(-10):d.length===10?d:d;};
+ const waNum=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===10?'91'+d:d;};
+ const meds=b=>(b.items||[]).map(i=>i&&i.name).filter(Boolean).slice(0,4).join(', ');
+ function line(x,i){const b=x.b;return (i+1)+'. '+(b.name||'')+(b.reg?' ('+b.reg+')':'')+' — '+(b.phone||'നമ്പർ ഇല്ല')+'\n   '+'Consulted '+nice(dk(b.date))+' · '+x.n+' ദിവസം മരുന്ന് · Due '+nice(x.due)+(b.place?' · '+b.place:'');}
+ function txt(L){const all=[...L.today,...L.late];return '📞 To Call — '+nice(L.td)+'\n\n'+(all.length?all.map(line).join('\n'):'ഇന്ന് വിളിക്കാൻ ആരുമില്ല');}
+ function row(x){const b=x.b,ph=b.phone||'';const msg='നമസ്കാരം '+(b.name||'')+', MISRIYYA HEALTH CARE-ൽ നിന്നാണ് വിളിക്കുന്നത്. '+nice(dk(b.date))+'-ന് തന്ന '+x.n+' ദിവസത്തെ മരുന്ന് കഴിഞ്ഞിട്ടുണ്ടാകുമല്ലോ — അടുത്ത follow-up-ന് സമയമായി. ഡോക്ടറെ കാണാൻ സൗകര്യമുള്ള സമയം അറിയിക്കാമോ?';
+  return '<div class="v159-row'+(x.called?' done':'')+'"><div class="nm">'+E(b.name||'')+(b.reg?' <span style="font-weight:700;color:#5b6b64;font-size:13px">'+E(b.reg)+'</span>':'')+'</div>'+
+   '<div class="meta">📱 <b>'+E(ph||'നമ്പർ ഇല്ല')+'</b>'+(b.age?' · '+E(b.age)+' വയസ്സ്':'')+(b.place?' · '+E(b.place):'')+'</div>'+
+   '<div class="meta">Consulted <b>'+E(nice(dk(b.date)))+'</b> · '+x.n+' ദിവസം മരുന്ന് · Due <b>'+E(nice(x.due))+'</b>'+(b.followUpBy?' · Follow-up: '+E(b.followUpBy):'')+(b.doctorName?' · '+E(b.doctorName):'')+'</div>'+
+   (meds(b)?'<div class="meta">💊 '+E(meds(b))+'</div>':'')+
+   (x.called?'<div class="meta" style="color:#0b5d3b;font-weight:800">✓ വിളിച്ചു — '+E(x.calledBy)+(x.calledAt?' · '+E(new Date(x.calledAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'')+'</div>':'')+
+   '<div class="v159-acts">'+(ph?'<a class="call" href="tel:'+E(phone10(ph))+'">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+E(waNum(ph))+'?text='+encodeURIComponent(msg)+'">💬 WhatsApp</a>':'')+
+   '<button type="button" data-v159copy="'+E(b.id)+'">📋 Copy</button>'+
+   '<button type="button" class="ok" data-v159done="'+E(b.id)+'" data-v="'+(x.called?'0':'1')+'">'+(x.called?'↩ വിളിച്ചില്ല':'✓ വിളിച്ചു')+'</button></div></div>';}
+ let cur=null;
+ function open(){
+  cur=list();let ov=document.getElementById('v159Ov');if(!ov){ov=document.createElement('div');ov.id='v159Ov';ov.className='v159-ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});}
+  const L=cur;
+  ov.innerHTML='<div class="v159-box"><div class="v159-head"><h2 style="margin:0">📞 To Call — '+E(nice(L.td))+'</h2><div style="display:flex;gap:6px"><button type="button" class="btn primary" id="v159CopyAll">📋 Copy list</button><button type="button" class="btn" id="v159Close">✕</button></div></div>'+
+   '<div class="muted" style="font-size:12.5px;margin-top:4px">Online രോഗികൾ — കൊടുത്ത മരുന്നിന്റെ ദിവസം കഴിഞ്ഞവർ. വിളിച്ച് അടുത്ത follow-up-ന് സമയമായി എന്ന് അറിയിക്കുക.</div>'+
+   '<div class="v159-sec">📌 ഇന്ന് വിളിക്കേണ്ടവർ ('+L.today.length+')</div>'+(L.today.length?L.today.map(row).join(''):'<div class="muted">ഇല്ല</div>')+
+   '<div class="v159-sec">⏰ മുമ്പത്തെ — ഇനിയും വിളിക്കാത്തവർ ('+L.late.length+')</div>'+(L.late.length?L.late.map(row).join(''):'<div class="muted">ഇല്ല</div>')+
+   (L.done.length?'<details style="margin-top:12px"><summary class="v159-sec" style="cursor:pointer">✓ വിളിച്ചവർ ('+L.done.length+')</summary>'+L.done.map(row).join('')+'</details>':'')+'</div>';
+ }
+ async function copy(t){try{await navigator.clipboard.writeText(t);}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(_){}a.remove();}try{toast('📋 Copy ചെയ്തു','ok');}catch(_){}}
+ document.addEventListener('click',async e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('#v159Btn')){open();return;}
+  if(t.closest('#v159Close')){const o=document.getElementById('v159Ov');if(o)o.remove();return;}
+  if(t.closest('#v159CopyAll')&&cur){copy(txt(cur));return;}
+  const c=t.closest('[data-v159copy]');if(c&&cur){const all=[...cur.today,...cur.late,...cur.done];const i=all.findIndex(x=>String(x.b.id)===c.dataset.v159copy);if(i>=0)copy(line(all[i],0).replace(/^1\. /,''));return;}
+  const d=t.closest('[data-v159done]');if(d){d.disabled=true;d.textContent='Saving…';const val=d.dataset.v==='1';
+   try{const r=await window.dispenserCall({action:'update',operation:'online_status',billId:d.dataset.v159done,field:'called',value:val});if(r&&r.ok===false)throw new Error(r.error||'Error');
+    const upd=r&&r.bill;for(const arr of [(typeof data!=='undefined'&&data.bills)||[],(window.dispenserRemoteBills&&window.dispenserRemoteBills())||[]]){const b=arr.find(x=>String(x.id)===d.dataset.v159done);if(b){b.online=upd&&upd.online?upd.online:{...(b.online||{}),called:val,calledBy:val?'You':'',calledAt:val?new Date().toISOString():''};}}
+    try{typeof save==='function'&&window.misriyyaRole==='owner'&&save();}catch(_){}
+    open();bar();}catch(err){d.disabled=false;d.textContent=val?'✓ വിളിച്ചു':'↩ വിളിച്ചില്ല';alert('സേവ് ആയില്ല: '+(err.message||err));}
+  }
+ });
+ function bar(){
+  if(window.misriyyaDoctor)return;const sec=document.getElementById('scheduler');if(!sec)return;
+  let b=document.getElementById('v159Bar');if(!b){b=document.createElement('div');b.id='v159Bar';b.innerHTML='<button type="button" id="v159Btn">📞 To Call <b>0</b></button>';sec.insertBefore(b,sec.firstChild);}
+  try{const L=list();b.querySelector('b').textContent=L.today.length+L.late.length;}catch(_){}
+ }
+ setTimeout(bar,2000);setInterval(()=>{const s=document.getElementById('scheduler');if(s&&s.classList.contains('active'))bar();},10000);
+ const sh=window.showTab;if(typeof sh==='function')window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='scheduler')setTimeout(bar,300);return r;};
+ window.v159List=list;window.v159Open=open;
+
+ // ---------- Owner: change Punch In / Punch Out time ----------
+ const hm=iso=>{if(!iso)return '';const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const g=k=>(p.find(x=>x.type===k)||{}).value||'00';return g('hour')+':'+g('minute');};
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-v159edit]');if(!b||window.misriyyaRole!=='owner')return;e.preventDefault();
+  const ov=document.createElement('div');ov.className='v159-ov';
+  ov.innerHTML='<div class="v159-box" style="max-width:380px"><h3 style="margin:0 0 4px">Punch സമയം മാറ്റുക</h3><div class="muted" style="margin-bottom:10px">'+E(b.dataset.date)+'</div>'+
+   '<label style="font-weight:700">Punch In</label><input type="time" id="v159In" value="'+E(hm(b.dataset.in))+'" style="width:100%;margin-bottom:8px">'+
+   '<label style="font-weight:700">Punch Out</label><input type="time" id="v159Out" value="'+E(hm(b.dataset.out))+'" style="width:100%">'+
+   '<div class="muted" style="font-size:12px;margin-top:6px">Punch In മാറ്റിയാൽ Late വീണ്ടും കണക്കാക്കും (shift സമയം + 10 മിനിറ്റ്).</div>'+
+   '<div id="v159M" style="font-weight:700;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v159No">Cancel</button><button type="button" class="btn primary" id="v159Ok">Save</button></div></div>';
+  document.body.appendChild(ov);ov.querySelector('#v159No').onclick=()=>ov.remove();
+  ov.querySelector('#v159Ok').onclick=async()=>{const tin=ov.querySelector('#v159In').value,tout=ov.querySelector('#v159Out').value,m=ov.querySelector('#v159M');
+   if(!tin){m.style.color='#b42318';m.textContent='Punch In സമയം കൊടുക്കുക.';return;}m.style.color='#344054';m.textContent='Saving…';
+   try{await window.misriyyaAttendanceApi({action:'edit_punch',record_id:b.dataset.v159edit,in_time:tin,out_time:tout});ov.remove();try{await window.renderAttendance();}catch(_){}}
+   catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
  });
 })();
 </script>
