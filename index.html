@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V162 Attendance day blocks</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V163 To Call notes + remove</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5573,7 +5573,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='162';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='163';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6886,7 +6886,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
   const latest=new Map();for(const b of bills){const k=pkey(b);const o=latest.get(k);if(!o||new Date(b.date)>new Date(o.date))latest.set(k,b);}
   const out=[];
   for(const b of latest.values()){if(!online(b))continue;const n=days(b);if(!n)continue;const due=addD(dk(b.date),n);
-   if(due>td||due<addD(td,-15))continue;const o=b.online||{};out.push({b,n,due,called:!!o.called,calledBy:o.calledBy||'',calledAt:o.calledAt||''});}
+   if(due>td||due<addD(td,-15))continue;const o=b.online||{};out.push({b,n,due,called:!!o.called,calledBy:o.calledBy||'',calledAt:o.calledAt||'',note:o.callNote||'',removed:!!o.callRemoved});}
   out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.b.name).localeCompare(String(y.b.name)));
   return {td,today:out.filter(x=>x.due===td&&!x.called),late:out.filter(x=>x.due<td&&!x.called),done:out.filter(x=>x.called)};
  }
@@ -6900,10 +6900,10 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    '<div class="meta">📱 <b>'+E(ph||'നമ്പർ ഇല്ല')+'</b>'+(b.age?' · '+E(b.age)+' വയസ്സ്':'')+(b.place?' · '+E(b.place):'')+'</div>'+
    '<div class="meta">Consulted <b>'+E(nice(dk(b.date)))+'</b> · '+x.n+' ദിവസം മരുന്ന് · Due <b>'+E(nice(x.due))+'</b>'+(b.followUpBy?' · Follow-up: '+E(b.followUpBy):'')+(b.doctorName?' · '+E(b.doctorName):'')+'</div>'+
    (meds(b)?'<div class="meta">💊 '+E(meds(b))+'</div>':'')+
-   (x.called?'<div class="meta" style="color:#0b5d3b;font-weight:800">✓ വിളിച്ചു — '+E(x.calledBy)+(x.calledAt?' · '+E(new Date(x.calledAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'')+'</div>':'')+
+   (x.called?'<div class="meta" style="color:'+(x.removed?'#b42318':'#0b5d3b')+';font-weight:800">'+(x.removed?'🗑 ലിസ്റ്റിൽ നിന്ന് മാറ്റി':'✓ വിളിച്ചു')+' — '+E(x.calledBy)+(x.calledAt?' · '+E(new Date(x.calledAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):'')+'</div>'+(x.note?'<div class="meta" style="background:#fff8e6;border-radius:8px;padding:5px 8px;margin-top:4px">📝 '+E(x.note)+'</div>':''):'')+
    '<div class="v159-acts">'+(ph?'<a class="call" href="tel:'+E(phone10(ph))+'">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+E(waNum(ph))+'?text='+encodeURIComponent(msg)+'">💬 WhatsApp</a>':'')+
    '<button type="button" data-v159copy="'+E(b.id)+'">📋 Copy</button><button type="button" data-v160appt="'+E(b.id)+'" style="background:#eef2ff;border-color:#c7d2fe;color:#1d4ed8">📅 Appointment കൊടുക്കുക</button>'+
-   '<button type="button" class="ok" data-v159done="'+E(b.id)+'" data-v="'+(x.called?'0':'1')+'">'+(x.called?'↩ വിളിച്ചില്ല':'✓ വിളിച്ചു')+'</button></div></div>';}
+   '<button type="button" class="ok" data-v159done="'+E(b.id)+'" data-v="'+(x.called?'0':'1')+'">'+(x.called?'↩ തിരികെ ലിസ്റ്റിലേക്ക്':'✓ വിളിച്ചു')+'</button>'+(x.called?'':'<button type="button" data-v162rm="'+E(b.id)+'" style="color:#b42318;border-color:#f5c2c2">🗑 ലിസ്റ്റിൽ നിന്ന് മാറ്റുക</button>')+'</div></div>';}
  let cur=null;
  function open(){
   cur=list();let ov=document.getElementById('v159Ov');if(!ov){ov=document.createElement('div');ov.id='v159Ov';ov.className='v159-ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});}
@@ -6912,7 +6912,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    '<div class="muted" style="font-size:12.5px;margin-top:4px">Online രോഗികൾ — കൊടുത്ത മരുന്നിന്റെ ദിവസം കഴിഞ്ഞവർ. വിളിച്ച് അടുത്ത follow-up-ന് സമയമായി എന്ന് അറിയിക്കുക.</div>'+
    '<div class="v159-sec">📌 ഇന്ന് വിളിക്കേണ്ടവർ ('+L.today.length+')</div>'+(L.today.length?L.today.map(row).join(''):'<div class="muted">ഇല്ല</div>')+
    '<div class="v159-sec">⏰ മുമ്പത്തെ — ഇനിയും വിളിക്കാത്തവർ ('+L.late.length+')</div>'+(L.late.length?L.late.map(row).join(''):'<div class="muted">ഇല്ല</div>')+
-   (L.done.length?'<details style="margin-top:12px"><summary class="v159-sec" style="cursor:pointer">✓ വിളിച്ചവർ ('+L.done.length+')</summary>'+L.done.map(row).join('')+'</details>':'')+'</div>';
+   (L.done.length?'<details style="margin-top:12px"><summary class="v159-sec" style="cursor:pointer">✓ വിളിച്ചവർ / മാറ്റിയവർ ('+L.done.length+')</summary>'+L.done.map(row).join('')+'</details>':'')+'</div>';
  }
  async function copy(t){try{await navigator.clipboard.writeText(t);}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(_){}a.remove();}try{toast('📋 Copy ചെയ്തു','ok');}catch(_){}}
  document.addEventListener('click',async e=>{
@@ -6924,13 +6924,29 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    if(typeof window.v141OpenAdd!=='function'){alert('Appointment ഫോം തുറക്കാനായില്ല. ആപ്പ് refresh ചെയ്യുക.');return;}
    const b=x.b;window.v141OpenAdd(dk(new Date()),{name:b.name,reg:b.reg,age:b.age,phone:b.phone,place:b.place,ct:'online',notes:'To Call — '+x.n+' ദിവസം മരുന്ന് കഴിഞ്ഞു'});return;}
   const c=t.closest('[data-v159copy]');if(c&&cur){const all=[...cur.today,...cur.late,...cur.done];const i=all.findIndex(x=>String(x.b.id)===c.dataset.v159copy);if(i>=0)copy(line(all[i],0).replace(/^1\. /,''));return;}
-  const d=t.closest('[data-v159done]');if(d){d.disabled=true;d.textContent='Saving…';const val=d.dataset.v==='1';
-   try{const r=await window.dispenserCall({action:'update',operation:'online_status',billId:d.dataset.v159done,field:'called',value:val});if(r&&r.ok===false)throw new Error(r.error||'Error');
-    const upd=r&&r.bill;for(const arr of [(typeof data!=='undefined'&&data.bills)||[],(window.dispenserRemoteBills&&window.dispenserRemoteBills())||[]]){const b=arr.find(x=>String(x.id)===d.dataset.v159done);if(b){b.online=upd&&upd.online?upd.online:{...(b.online||{}),called:val,calledBy:val?'You':'',calledAt:val?new Date().toISOString():''};}}
-    try{typeof save==='function'&&window.misriyyaRole==='owner'&&save();}catch(_){}
-    open();bar();}catch(err){d.disabled=false;d.textContent=val?'✓ വിളിച്ചു':'↩ വിളിച്ചില്ല';alert('സേവ് ആയില്ല: '+(err.message||err));}
-  }
+  const d=t.closest('[data-v159done]');if(d){const val=d.dataset.v==='1';if(val)noteBox(d.dataset.v159done,false);else saveCall(d.dataset.v159done,false,'',false);return;}
+  const rm=t.closest('[data-v162rm]');if(rm){noteBox(rm.dataset.v162rm,true);return;}
  });
+ // V162: notes when marking "called"; remove a patient from the list (with reason)
+ function noteBox(id,removed){
+  const x=cur&&[...cur.today,...cur.late,...cur.done].find(y=>String(y.b.id)===String(id));const nm=x?x.b.name:'';
+  const ov=document.createElement('div');ov.className='v159-ov';ov.style.zIndex='99996';
+  ov.innerHTML='<div class="v159-box" style="max-width:420px"><h3 style="margin:0 0 6px">'+(removed?'🗑 ലിസ്റ്റിൽ നിന്ന് മാറ്റുക':'✓ വിളിച്ചു')+' — '+E(nm)+'</h3>'+
+   '<label style="font-weight:700">'+(removed?'കാരണം (ഉദാ: മരുന്ന് നിർത്തി, വേറെ ഡോക്ടറെ കാണുന്നു, നമ്പർ തെറ്റ്)':'Notes — അവർ എന്ത് പറഞ്ഞു (ഇല്ലെങ്കിൽ ഒഴിച്ചിടാം)')+'</label>'+
+   '<textarea id="v162Note" rows="3" style="width:100%;box-sizing:border-box" placeholder="'+(removed?'കാരണം':'ഉദാ: അടുത്ത ആഴ്ച വരാമെന്ന് പറഞ്ഞു / ഫോൺ എടുത്തില്ല')+'"></textarea>'+
+   '<div id="v162M" style="font-weight:700;margin-top:6px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v162No">Cancel</button><button type="button" class="btn primary" id="v162Ok">Save</button></div></div>';
+  document.body.appendChild(ov);const ta=ov.querySelector('#v162Note');setTimeout(()=>ta.focus(),50);
+  ov.querySelector('#v162No').onclick=()=>ov.remove();
+  ov.querySelector('#v162Ok').onclick=async()=>{const btn=ov.querySelector('#v162Ok');btn.disabled=true;btn.textContent='Saving…';
+   const ok=await saveCall(id,true,ta.value.trim(),removed);if(ok)ov.remove();else{btn.disabled=false;btn.textContent='Save';}};
+ }
+ async function saveCall(id,val,note,removed){
+  try{const r=await window.dispenserCall({action:'update',operation:'online_status',billId:id,field:'called',value:val,note,removed});if(r&&r.ok===false)throw new Error(r.error||'Error');
+   const upd=r&&r.bill;for(const arr of [(typeof data!=='undefined'&&data.bills)||[],(window.dispenserRemoteBills&&window.dispenserRemoteBills())||[]]){const b=arr.find(x=>String(x.id)===String(id));if(b){b.online=upd&&upd.online?upd.online:{...(b.online||{}),called:val,calledBy:val?'You':'',calledAt:val?new Date().toISOString():'',callNote:val?note:'',callRemoved:val&&removed};}}
+   try{typeof save==='function'&&window.misriyyaRole==='owner'&&save();}catch(_){}
+   if(document.getElementById('v159Ov'))open();bar();return true;
+  }catch(err){alert('സേവ് ആയില്ല: '+(err.message||err));return false;}
+ }
  function bar(){
   if(window.misriyyaDoctor)return;const sec=document.getElementById('scheduler');if(!sec)return;
   let b=document.getElementById('v159Bar');if(!b){b=document.createElement('div');b.id='v159Bar';b.innerHTML='<button type="button" id="v159Btn">📞 To Call <b>0</b></button>';sec.insertBefore(b,sec.firstChild);}
