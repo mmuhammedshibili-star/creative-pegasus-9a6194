@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V161 Staff edit + Packed & Sent</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V162 Attendance day blocks</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5573,7 +5573,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='161';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='162';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5919,6 +5919,11 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
 #v137Month .dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start;margin-top:4px}
 #v137Month .dots i{width:18px;height:18px;border-radius:5px;font-style:normal;font-size:10px;line-height:18px;text-align:center;color:#fff}
 #v137Month .dots i.P{background:#16834a}#v137Month .dots i.L{background:#d97706}#v137Month .dots i.A{background:#dc2626}#v137Month .dots i.H{background:#cbd5d0;color:#374151}#v137Month .dots i.F{background:#f1f5f3;color:#9ca3af}
+.dots i.U{background:#fff;color:#c4ccc8;border:1px dashed #d6dfda;box-sizing:border-box;line-height:16px}
+.v162t td,.v162t th{padding:4px 5px!important;vertical-align:top}
+.v162b{border-radius:8px;padding:5px 7px;font-size:12px;font-weight:700;line-height:1.3;color:#fff;text-align:center;min-width:84px}
+.v162b small{display:block;font-weight:600;font-size:10.5px;opacity:.9}
+.v162b.P{background:#16834a}.v162b.L{background:#d97706}.v162b.A{background:#dc2626}.v162b.H{background:#e5ebe8;color:#4b5563}.v162b.F{background:#f1f5f3;color:#9ca3af}
 </style>
 <script>
 /* V137: Owner monthly attendance — Present / Absent / Holiday per staff.
@@ -5941,14 +5946,14 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
    const today=String(r.today||''),[y,mo]=m.split('-').map(Number),last=new Date(y,mo,0).getDate();
    const recs=r.records||[],byDay=new Map();recs.forEach(x=>{const d=String(x.work_date);if(!byDay.has(d))byDay.set(d,new Map());const k=byDay.get(d);if(!k.has(x.staff_id))k.set(x.staff_id,x);});
    const extra=holidaySet(),days=[];
-   for(let d=1;d<=last;d++){const ds=m+'-'+String(d).padStart(2,'0');if(today&&ds>today)break;const sun=new Date(ds+'T12:00:00').getDay()===0,nobody=!byDay.has(ds);
+   for(let d=1;d<=last;d++){const ds=m+'-'+String(d).padStart(2,'0');if(today&&ds>today){days.push({ds,d,fut:true});continue;}const sun=new Date(ds+'T12:00:00').getDay()===0,nobody=!byDay.has(ds);
     const isToday=ds===today;days.push({ds,d,hol:(sun||extra.has(ds)||(nobody&&!isToday)),today:isToday,why:sun?'Sunday':extra.has(ds)?'Holiday':'ആരും വന്നില്ല'});}
-   const work=days.filter(x=>!x.hol),hols=days.filter(x=>x.hol).length;
+   const work=days.filter(x=>!x.hol&&!x.fut),hols=days.filter(x=>x.hol&&!x.fut).length;
    const staff=(r.staff||[]).filter(s=>s.is_active!==false||recs.some(x=>x.staff_id===s.user_id));
    // V156: hours present (all punch pairs of the day). Doctors: no fixed time, no late, no absent — hours only.
    const nowMs=Date.now(),fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
    const hoursOf=uid=>{const per={};let tot=0,open=0;for(const x of recs){if(x.staff_id!==uid)continue;const a=Date.parse(x.punch_in_at),b=x.punch_out_at?Date.parse(x.punch_out_at):(String(x.work_date)===today?nowMs:NaN);if(!isFinite(a)||!isFinite(b)){open++;continue;}const h=Math.max(0,(b-a)/3600000),d=String(x.work_date);per[d]=(per[d]||0)+h;tot+=h;}return {per,tot,open};};
-   const rows=staff.map(s=>{let P=0,A=0,L=0;const doc=!!s.is_doctor,HR=hoursOf(s.user_id);const dots=days.map(x=>{const rec=byDay.get(x.ds)&&byDay.get(x.ds).get(s.user_id);const hh=HR.per[x.ds];
+   const rows=staff.map(s=>{let P=0,A=0,L=0;const doc=!!s.is_doctor,HR=hoursOf(s.user_id);const dots=days.map(x=>{if(x.fut)return '<i class="U" title="'+x.ds+'">'+x.d+'</i>';const rec=byDay.get(x.ds)&&byDay.get(x.ds).get(s.user_id);const hh=HR.per[x.ds];
      if(rec){if(!x.hol||doc)P++;const late=!doc&&rec.is_late;if(late)L++;return '<i class="'+(late?'L':'P')+'" title="'+x.ds+(late?' late':'')+(hh?' · '+fmtH(hh):'')+'">'+x.d+'</i>';}
      if(x.hol)return '<i class="H" title="'+x.ds+' · '+E(x.why)+'">'+x.d+'</i>';
      if(x.today||doc)return '<i class="F" title="'+x.ds+(x.today?' · ഇന്ന്':'')+'">'+x.d+'</i>';
@@ -5958,7 +5963,20 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
     return '<tr><td><b>'+E(s.display_name)+'</b>'+(doc?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:1px 7px">🩺 Doctor</span>':'')+'<div class="dots">'+dots+'</div>'+perDay+'</td><td class="p">'+P+'</td><td class="a">'+(doc?'—':A)+'</td><td>'+(doc?'—':L)+'</td><td class="a">'+(!doc&&Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td>'+hrs+'</tr>';}).join('');
    out.innerHTML='<div class="muted" style="margin-bottom:8px">Working days: <b>'+work.length+'</b> · Holidays: <b>'+hols+'</b> (Sunday, ചേർത്ത holiday, ആരും punch ചെയ്യാത്ത ദിവസം)</div>'+
     '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th><th>Late cut</th><th>Hours</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
-    '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday · ഓരോ 3 Late-നും ₹100 സാലറിയിൽ നിന്ന് കട്ട്</div>';
+    '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday · ▫ വരാനുള്ള ദിവസം · ഓരോ 3 Late-നും ₹100 സാലറിയിൽ നിന്ന് കട്ട്</div>'+dayGrid();
+   // V162: day-wise blocks — one row per day, one coloured box per staff with In–Out time
+   function dayGrid(){
+    const tm=iso=>iso?new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).replace(' ',''):'';
+    const past=days.filter(x=>!x.fut).slice().reverse();if(!past.length)return '';
+    const head='<tr><th>ദിവസം</th>'+staff.map(s=>'<th style="min-width:96px">'+E(String(s.display_name||'').split(' ')[0])+'</th>').join('')+'</tr>';
+    const body=past.map(x=>{const dl=new Date(x.ds+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
+     return '<tr><td style="white-space:nowrap"><b>'+E(dl)+'</b>'+(x.hol?'<div style="font-size:11px;color:#6b7280">'+E(x.why)+'</div>':'')+'</td>'+staff.map(s=>{
+      const rs=recs.filter(r=>r.staff_id===s.user_id&&String(r.work_date)===x.ds);const doc=!!s.is_doctor;
+      if(!rs.length){const cls=x.hol?'H':(x.today||doc)?'F':'A';return '<td><div class="v162b '+cls+'">'+(cls==='A'?'Absent':cls==='H'?'Holiday':'—')+'</div></td>';}
+      const late=!doc&&rs.some(r=>r.is_late);const h=(()=>{let t=0;for(const r of rs){const a=Date.parse(r.punch_in_at),b=r.punch_out_at?Date.parse(r.punch_out_at):NaN;if(isFinite(a)&&isFinite(b))t+=(b-a)/36e5;}return t;})();
+      return '<td><div class="v162b '+(late?'L':'P')+'">'+rs.map(r=>tm(r.punch_in_at)+'–'+(r.punch_out_at?tm(r.punch_out_at):'?')).join('<br>')+(h?'<small>'+Math.floor(h)+'h '+String(Math.round(h*60)%60).padStart(2,'0')+'m'+(late?' · Late':'')+'</small>':(late?'<small>Late</small>':''))+'</div></td>';}).join('')+'</tr>';}).join('');
+    return '<details class="v162" open style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:15px">📅 ദിവസം തിരിച്ച് (ഓരോ ദിവസവും ഓരോ ബോക്സ്)</summary><div class="tablewrap" style="margin-top:8px"><table class="v162t"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></details>';
+   }
   }catch(e){out.innerHTML='<span style="color:#b42318">'+E(e.message||String(e))+'</span>';}
  }
  document.addEventListener('click',e=>{if(e.target.closest('#v137Go'))load();if(e.target.closest('button[data-tab="attendance"]'))setTimeout(panel,300);});
