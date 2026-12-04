@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V171 Loose stock 50%</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V172 Add Stock</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5581,7 +5581,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='171';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='172';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7487,6 +7487,121 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   const d=t.closest('[data-v171del]');if(d){if(!confirm('ഈ entry ഡിലീറ്റ് ചെയ്യണോ?'))return;try{const r=await window.dispenserCall({action:'update',operation:'sik_loose_del',id:d.dataset.v171del,month:dk().slice(0,7)});if(r&&r.ok===false)throw new Error(r.error);list=r.loose||[];draw();}catch(x){alert(x&&x.message||x);}}
  });
  const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='msale')setTimeout(()=>{const c=card();if(c&&!document.getElementById('v171D'))draw();},80);return r;};
+})();
+</script>
+<script>
+/* V172: "📦 Add Stock" on the home page (Owner). One receipt = date, supplier, invoice no + many medicine rows
+   (qty, free qty, purchase cost, MRP/selling price, batch, expiry). Updates stock, cost, price, expiry and the stock ledger;
+   keeps a short receipt history (last 200) that can be undone. Medicine Master "Add stock" opens the same form. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const rs=v=>'₹'+(Math.round(N(v)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const today=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const nm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+ const findMed=name=>(data.meds||[]).find(m=>nm(m.name)===nm(name));
+ const stk=m=>m&&m.stockQty!=null&&m.stockQty!==''?N(m.stockQty)+' '+(m.unit||''):'—';
+ const css=document.createElement('style');css.textContent=`
+#v172Btn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:16px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 18px #0b5d3b33;text-align:left}
+#v172Btn small{display:block;font-weight:600;font-size:12px;opacity:.85}
+#v172Ov{position:fixed;inset:0;background:#0007;z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 8px}
+#v172Box{background:#fff;border-radius:16px;max-width:980px;width:100%;padding:16px;box-shadow:0 20px 50px #0005}
+#v172Box h2{margin:0;font-size:19px}
+.v172-h{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.v172-row{border:1px solid #d6e2da;border-radius:12px;padding:10px;margin:0 0 10px;background:#f8fbf9;position:relative}
+.v172-g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px}
+.v172-g2{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:8px;margin-top:8px}
+.v172-row label{font-size:11px;margin-bottom:3px}
+.v172-info{font-size:12px;color:#475467;margin-top:6px}
+.v172-x{position:absolute;top:6px;right:8px;border:0;background:none;color:#b42318;font-size:18px;cursor:pointer}
+.v172-tabs{display:flex;gap:8px;margin:10px 0}.v172-tabs button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}.v172-tabs button.on{background:#0b5d3b;color:#fff}
+@media(max-width:700px){.v172-h{grid-template-columns:1fr 1fr}.v172-g{grid-template-columns:1fr 1fr}.v172-g>div:first-child{grid-column:1/-1}.v172-g2{grid-template-columns:1fr 1fr}.v172-g2>div:last-child{grid-column:1/-1}}`;document.head.appendChild(css);
+ let rows=[],head={date:today(),supplier:'',inv:''},view='add';
+ const blank=m=>({name:m?m.name:'',qty:'',free:'',cost:m&&m.purchasePrice!=null?m.purchasePrice:'',price:m?m.price:'',unit:m?m.unit||'':'',batch:'',exp:''});
+ function suppliers(){return [...new Set((data.stockReceipts||[]).map(r=>r.supplier).filter(Boolean))];}
+ function rowHtml(r,i){const m=findMed(r.name);
+  return '<div class="v172-row" data-i="'+i+'">'+(rows.length>1?'<button type="button" class="v172-x" data-v172x="'+i+'">✕</button>':'')+
+  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>Free</label><input data-f="free" type="number" inputmode="decimal" value="'+E(r.free)+'"></div><div><label>വാങ്ങിയ വില (ഒന്നിന്)</label><input data-f="cost" type="number" inputmode="decimal" value="'+E(r.cost)+'"></div><div><label>വിൽക്കുന്ന വില / MRP</label><input data-f="price" type="number" inputmode="decimal" value="'+E(r.price)+'"></div></div>'+
+  '<div class="v172-g2"><div><label>Unit</label><input data-f="unit" value="'+E(r.unit)+'" placeholder="bottle / tab"></div><div><label>Batch no.</label><input data-f="batch" value="'+E(r.batch)+'"></div><div><label>Expiry</label><input data-f="exp" type="date" value="'+E(r.exp)+'"></div><div class="v172-info" data-info>'+info(r,m)+'</div></div></div>';}
+ function info(r,m){if(!r.name)return '';if(!m)return '<b style="color:#b45309">🆕 പുതിയ മരുന്ന് — Medicine Master-ൽ ചേർക്കും (Unit, വില കൊടുക്കുക)</b>';
+  const add=N(r.qty)+N(r.free);return 'ഇപ്പോൾ stock: <b>'+E(stk(m))+'</b>'+(add?' → ശേഷം: <b>'+((m.stockQty==null||m.stockQty===''?0:N(m.stockQty))+add)+' '+E(m.unit||'')+'</b>':'')+(N(r.qty)&&N(r.cost)?' · ആകെ വാങ്ങിയ വില '+rs(N(r.qty)*N(r.cost)):'');}
+ function totals(){let q=0,v=0;for(const r of rows){q+=N(r.qty)+N(r.free);v+=N(r.qty)*N(r.cost);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)+N(r.free)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ വാങ്ങിയ വില: <b>'+rs(v)+'</b>';}
+ function draw(){
+  const box=document.getElementById('v172Box');if(!box)return;
+  const tabs='<div class="v172-tabs"><button type="button" data-v172v="add" class="'+(view==='add'?'on':'')+'">➕ Stock ചേർക്കുക</button><button type="button" data-v172v="hist" class="'+(view==='hist'?'on':'')+'">🕘 മുമ്പ് ചേർത്തത്</button><button type="button" data-v172v="low" class="'+(view==='low'?'on':'')+'">⚠️ കുറവുള്ളവ</button></div>';
+  let body='';
+  if(view==='add'){
+   body='<div class="v172-h"><div><label>തീയതി</label><input id="v172Date" type="date" value="'+E(head.date)+'"></div><div><label>Supplier / കമ്പനി</label><input id="v172Sup" list="v172Sups" value="'+E(head.supplier)+'"><datalist id="v172Sups">'+suppliers().map(s=>'<option value="'+E(s)+'">').join('')+'</datalist></div><div><label>Invoice / Bill no.</label><input id="v172Inv" value="'+E(head.inv)+'"></div></div>'+
+    '<datalist id="v172Meds">'+(data.meds||[]).map(m=>'<option value="'+E(m.name)+'">').join('')+'</datalist>'+
+    rows.map(rowHtml).join('')+
+    '<button type="button" class="btn" id="v172AddRow" style="width:100%;margin-bottom:10px">+ വേറെ മരുന്ന് ചേർക്കുക</button>'+
+    '<div id="v172Tot" style="padding:10px;border-radius:10px;background:#ecfdf3;margin-bottom:10px">'+totals()+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="v172Save" style="flex:1;padding:13px;font-size:16px">✅ Stock സേവ് ചെയ്യുക</button><button type="button" class="btn" data-v172close>Cancel</button></div>';
+  }else if(view==='hist'){
+   const list=(data.stockReceipts||[]).slice().reverse();
+   body=list.length?list.map(r=>'<details class="v172-row"><summary style="cursor:pointer"><b>'+E(r.date)+'</b> · '+E(r.supplier||'—')+(r.inv?' · #'+E(r.inv):'')+' · '+r.items.length+' മരുന്ന് · <b>'+rs(r.value)+'</b>'+(r.undone?' <span style="color:#b42318">(Undo ചെയ്തു)</span>':'')+'</summary><div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>മരുന്ന്</th><th class="right">എണ്ണം</th><th class="right">Free</th><th class="right">വാങ്ങിയ വില</th><th class="right">MRP</th><th>Batch</th><th>Expiry</th></tr></thead><tbody>'+
+    r.items.map(x=>'<tr><td>'+E(x.name)+(x.isNew?' 🆕':'')+'</td><td class="right">'+E(x.qty)+'</td><td class="right">'+E(x.free||'')+'</td><td class="right">'+(x.cost!==''&&x.cost!=null?rs(x.cost):'—')+'</td><td class="right">'+(x.price!==''&&x.price!=null?rs(x.price):'—')+'</td><td>'+E(x.batch||'')+'</td><td>'+E(x.exp||'')+'</td></tr>').join('')+'</tbody></table></div>'+
+    (r.undone?'':'<button type="button" class="btn" data-v172undo="'+E(r.id)+'" style="color:#b42318;margin-top:6px">↩️ ഈ entry Undo ചെയ്യുക (stock കുറയ്ക്കും)</button>')+'</details>').join(''):'<div class="muted">ഇതുവരെ ഇല്ല</div>';
+  }else{
+   const low=(data.meds||[]).filter(m=>m.stockQty!=null&&m.stockQty!==''&&N(m.stockQty)<=N(m.lowStockLevel!=null&&m.lowStockLevel!==''?m.lowStockLevel:5)).sort((a,b)=>N(a.stockQty)-N(b.stockQty));
+   body=low.length?'<div class="muted" style="margin-bottom:6px">Stock കുറഞ്ഞവ — ➕ അമർത്തിയാൽ ഫോമിൽ ചേരും</div>'+low.map(m=>'<div class="v172-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+E(m.name)+'</b><br><small style="color:'+(N(m.stockQty)<=0?'#b42318':'#b45309')+'">'+E(stk(m))+' ബാക്കി</small></span><button type="button" class="btn primary" data-v172pick="'+E(m.id)+'">➕</button></div>').join(''):'<div class="muted">എല്ലാം ആവശ്യത്തിന് ഉണ്ട് ✓</div>';
+  }
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>📦 Add Stock</h2><button type="button" class="btn" data-v172close>✕</button></div>'+tabs+body;
+ }
+ function open(m){
+  if(window.misriyyaRole!=='owner')return alert('Owner login-ൽ മാത്രം.');
+  if(!rows.length||(m&&!rows.some(r=>r.name)))rows=[blank(m)];else if(m&&!rows.some(r=>nm(r.name)===nm(m.name)))rows.push(blank(m));
+  view='add';let ov=document.getElementById('v172Ov');
+  if(!ov){ov=document.createElement('div');ov.id='v172Ov';ov.innerHTML='<div id="v172Box"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)close();});}
+  draw();
+ }
+ function close(){const ov=document.getElementById('v172Ov');if(ov)ov.remove();}
+ window.v172Open=open;
+ window.restockMedicine=function(id){open((data.meds||[]).find(x=>String(x.id)===String(id)));};
+ document.addEventListener('input',e=>{const t=e.target;const rw=t.closest&&t.closest('#v172Box .v172-row[data-i]');
+  if(t.id==='v172Date')head.date=t.value;else if(t.id==='v172Sup')head.supplier=t.value;else if(t.id==='v172Inv')head.inv=t.value;
+  if(!rw||!t.dataset.f)return;const r=rows[Number(rw.dataset.i)];if(!r)return;r[t.dataset.f]=t.value;
+  if(t.dataset.f==='name'){const m=findMed(t.value);if(m){const q=f=>rw.querySelector('[data-f="'+f+'"]');if(!q('price').value){r.price=m.price;q('price').value=m.price;}if(!q('cost').value&&m.purchasePrice!=null){r.cost=m.purchasePrice;q('cost').value=m.purchasePrice;}if(!q('unit').value){r.unit=m.unit||'';q('unit').value=m.unit||'';}}}
+  const inf=rw.querySelector('[data-info]');if(inf)inf.innerHTML=info(r,findMed(r.name));const tot=document.getElementById('v172Tot');if(tot)tot.innerHTML=totals();});
+ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('#v172Btn')){open();return;}
+  if(t.closest('[data-v172close]')){close();return;}
+  const v=t.closest('[data-v172v]');if(v){view=v.dataset.v172v;draw();return;}
+  if(t.closest('#v172AddRow')){rows.push(blank());draw();const all=document.querySelectorAll('#v172Box [data-f="name"]');all[all.length-1]?.focus();return;}
+  const x=t.closest('[data-v172x]');if(x){rows.splice(Number(x.dataset.v172x),1);draw();return;}
+  const pk=t.closest('[data-v172pick]');if(pk){const m=(data.meds||[]).find(z=>String(z.id)===pk.dataset.v172pick);rows=rows.filter(r=>r.name);rows.push(blank(m));view='add';draw();return;}
+  const un=t.closest('[data-v172undo]');if(un){const rc=(data.stockReceipts||[]).find(r=>String(r.id)===un.dataset.v172undo);if(!rc||rc.undone)return;if(!confirm('ഈ stock entry Undo ചെയ്യണോ? ചേർത്ത എണ്ണം stock-ൽ നിന്ന് കുറയ്ക്കും.'))return;
+   const now=new Date().toISOString();for(const it of rc.items){const m=(data.meds||[]).find(z=>String(z.id)===String(it.medId));if(!m)continue;const add=N(it.qty)+N(it.free);m.stockQty=N(m.stockQty)-add;data.inventoryMovements.push({date:now,medicineId:m.id,medicineName:m.name,change:-add,unit:m.unit||'',reason:'Stock received (undo)',note:'Receipt '+rc.id});}
+   rc.undone=now;save();try{window.pushClinicNow&&await window.pushClinicNow();}catch(_){}draw();return;}
+  if(t.closest('#v172Save')){
+   const valid=rows.filter(r=>r.name.trim()&&N(r.qty)+N(r.free)>0);
+   if(!valid.length)return alert('ഒരു മരുന്നെങ്കിലും പേരും എണ്ണവും കൊടുക്കുക.');
+   if(rows.some(r=>r.name.trim()&&!(N(r.qty)+N(r.free)>0)))return alert('എണ്ണം കൊടുക്കാത്ത മരുന്ന് ഉണ്ട്.');
+   for(const r of valid){if(!findMed(r.name)&&(r.price===''||!(N(r.price)>=0)))return alert('പുതിയ മരുന്ന് "'+r.name+'" — വിൽക്കുന്ന വില കൊടുക്കുക.');}
+   const date=head.date||today(),now=new Date().toISOString(),rid='SR'+Date.now(),items=[];
+   data.inventoryMovements=data.inventoryMovements||[];
+   for(const r of valid){let m=findMed(r.name),isNew=false;
+    if(!m){m={id:Date.now()+Math.random(),name:r.name.trim(),unit:r.unit.trim(),price:N(r.price),stockQty:0,purchasePrice:r.cost===''?null:N(r.cost),lowStockLevel:null,expiryDate:''};data.meds.push(m);isNew=true;}
+    const add=N(r.qty)+N(r.free),before=m.stockQty==null||m.stockQty===''?0:N(m.stockQty);
+    m.stockQty=before+add;
+    if(r.cost!=='')m.purchasePrice=N(r.cost);if(r.price!==''&&N(r.price)>=0)m.price=N(r.price);if(r.unit.trim()&&!m.unit)m.unit=r.unit.trim();
+    if(r.exp){if(before<=0||!m.expiryDate||r.exp<m.expiryDate)m.expiryDate=r.exp;}
+    data.inventoryMovements.push({date:now,medicineId:m.id,medicineName:m.name,change:add,unit:m.unit||'',reason:'Stock received',note:[head.supplier,head.inv&&('#'+head.inv),r.batch&&('Batch '+r.batch),r.exp&&('Exp '+r.exp),N(r.free)?('Free '+N(r.free)):''].filter(Boolean).join(' · ')||'Add Stock'});
+    items.push({medId:m.id,name:m.name,qty:N(r.qty),free:N(r.free)||'',cost:r.cost===''?'':N(r.cost),price:r.price===''?'':N(r.price),batch:r.batch.trim(),exp:r.exp,isNew});}
+   data.stockReceipts=data.stockReceipts||[];data.stockReceipts.push({id:rid,date,supplier:head.supplier.trim(),inv:head.inv.trim(),at:now,items,value:items.reduce((s,x)=>s+N(x.qty)*N(x.cost),0)});
+   if(data.stockReceipts.length>200)data.stockReceipts=data.stockReceipts.slice(-200);
+   save();const b=document.getElementById('v172Save');if(b){b.disabled=true;b.textContent='Saving…';}
+   try{window.pushClinicNow&&await window.pushClinicNow();}catch(_){}
+   rows=[];head={date:today(),supplier:'',inv:''};view='hist';draw();
+   const tt=document.createElement('div');tt.textContent='✅ '+items.length+' മരുന്നിന്റെ stock ചേർത്തു';tt.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#0b5d3b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800';document.body.appendChild(tt);setTimeout(()=>tt.remove(),3000);
+   return;}
+ });
+ function btn(){const sec=document.getElementById('dashboard');if(!sec)return;let b=document.getElementById('v172Btn');
+  if(window.misriyyaRole!=='owner'){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.type='button';b.id='v172Btn';b.innerHTML='<span style="font-size:28px">📦</span><span>Add Stock<small>മരുന്ന് stock വന്നാൽ ഇവിടെ ചേർക്കുക</small></span>';sec.insertBefore(b,sec.firstChild);}
+ }
+ const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='dashboard')setTimeout(btn,30);return r;};
+ let n=0;const iv=setInterval(()=>{btn();if(++n>20)clearInterval(iv);},1500);
 })();
 </script>
 </body></html>
