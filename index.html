@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V167 Staff tabs, delete, punch details, slab save</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V168 Incentive save fix, report tabs, staff month salary</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -1952,6 +1952,8 @@ updateDash();
       merged[key]=Array.from(map.values());
     }
     merged.settings={...(local.settings||{}),...(cloud.settings||{})};
+    // V168: settings blocks with their own updatedAt (e.g. incentives) — keep the newer one, so an Owner edit is not lost when another device saved at the same time
+    for(const k of Object.keys(local.settings||{})){const L=local.settings[k],C=(cloud.settings||{})[k];if(L&&typeof L==='object'&&L.updatedAt&&(!C||typeof C!=='object'||!C.updatedAt||String(L.updatedAt)>String(C.updatedAt)))merged.settings[k]=L;}
     const gone=new Set([...(Array.isArray(local.deletedBillIds)?local.deletedBillIds:[]),...(Array.isArray(cloud.deletedBillIds)?cloud.deletedBillIds:[])].map(String));
     if(gone.size){merged.deletedBillIds=Array.from(gone);merged.bills=(merged.bills||[]).filter(b=>!gone.has(String(b&&b.id)));}
     {const dm=new Map();for(const x of [...(Array.isArray(local.deletedBills)?local.deletedBills:[]),...(Array.isArray(cloud.deletedBills)?cloud.deletedBills:[])])if(x&&x.id!=null)dm.set(String(x.id)+'|'+String(x.deletedAt||''),x);if(dm.size)merged.deletedBills=Array.from(dm.values()).slice(-200);}
@@ -5573,7 +5575,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='167';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='168';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5740,7 +5742,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    (lc.n?'<div class="v123-row" style="color:#b42318"><span>⏰ Late × '+lc.n+' <span class="v123-sub">(3 late = −₹100)</span></span><b>−'+rs(lc.cut)+'</b></div>':'')+'<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc-lc.cut)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+(lc.cut?' − Late '+rs(lc.cut):'')+'</div></div>';
   const open=!!window.__v149open;
   el.innerHTML=(progress||fuPlain?'<h3>🎯 '+E(month)+' Progress</h3>'+progress+(fuPlain?'<div style="margin-top:6px">'+fuPlain+'</div>':''):'')+
-   '<details class="v149-earn"'+(open?' open':'')+'><summary>💰 '+E(month)+' Salary &amp; Incentive</summary><div class="v149-body">'+money+'</div></details>';
+   '<details class="v149-earn"'+(open?' open':'')+'><summary>💰 '+E(month)+' Salary &amp; Incentive</summary><div class="v149-body">'+money+'<div id="v168Hist"></div></div></details>';
   const d=el.querySelector('details.v149-earn');if(d)d.addEventListener('toggle',()=>{window.__v149open=d.open;});
  }
 
@@ -7257,6 +7259,79 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
  }
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v167MGo'))myShow();});
  setInterval(myCard,1500);
+})();
+</script>
+<style>
+#v168Nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f8f6);padding:6px 0}
+#v168Nav button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}
+#v168Nav button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+#reports[data-v168p="day"] [data-v168]:not([data-v168="day"]):not([data-v168="all"]),
+#reports[data-v168p="month"] [data-v168]:not([data-v168="month"]):not([data-v168="all"]),
+#reports[data-v168p="total"] [data-v168]:not([data-v168="total"]):not([data-v168="all"]),
+#reports[data-v168p="edit"] [data-v168]:not([data-v168="edit"]):not([data-v168="all"]){display:none!important}
+#reports[data-v168p="edit"] > .card:not(#v140EditList){display:none!important}
+.v168-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v168-sal{background:#fff;border:1px dashed #cfdcd5;border-radius:12px;padding:10px;margin-top:10px}
+</style>
+<script>
+/* V168: Collection Reports in clear sub-tabs (ദിവസം · മാസം · ആകെ · Edit history) with the date / month picker first.
+         Staff: see salary of any earlier month. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const rs=v=>'₹'+Math.round(N(v)).toLocaleString('en-IN');
+ const PANES=[['day','📅 ദിവസം'],['month','🗓 മാസം'],['total','📊 ആകെ കണക്ക്'],['edit','✎ Edit history']];
+ function arrange(){
+  const sec=document.getElementById('reports');if(!sec||window.misriyyaRole!=='owner')return;
+  const main=[...sec.children].find(c=>c.classList.contains('card')&&c.querySelector('#dailyPayBreak'));if(!main)return;
+  if(!document.getElementById('v168Nav')){const nav=document.createElement('div');nav.id='v168Nav';nav.innerHTML=PANES.map(([k,l])=>'<button type="button" data-v168b="'+k+'">'+l+'</button>').join('');sec.insertBefore(nav,sec.firstChild);}
+  // group the report blocks once (and again if they were re-created)
+  if(!main.dataset.v168done||[...main.children].some(c=>!c.dataset.v168)){
+   let g='day';
+   for(const c of [...main.children]){
+    if(c.tagName==='H2'){c.dataset.v168='all';continue;}
+    if(c.querySelector&&c.querySelector('#monthlyPayBreak'))g='month';
+    if(c.tagName==='H3'&&/Payment tracking|Overall/i.test(c.textContent))g='total';
+    if(c.classList&&c.classList.contains('card')&&/Payment tracking/i.test((c.querySelector(':scope>h3')||{}).textContent||''))g='total';
+    c.dataset.v168=g;
+   }
+   // date picker first in "ദിവസം", month picker first in "മാസം"
+   const dRow=document.getElementById('reportDate')&&document.getElementById('reportDate').closest('.row');
+   const dHead=[...main.children].find(c=>c.tagName==='H3'&&/Daily billing/i.test(c.textContent));
+   if(dRow&&dHead&&dHead.nextElementSibling!==dRow)dHead.insertAdjacentElement('afterend',dRow);
+   const mInp=main.querySelector('input[type="month"]');const mRow=mInp&&mInp.closest('.row');const mHead=[...main.children].find(c=>c.tagName==='H3'&&/Monthly billed/i.test(c.textContent));
+   const mCard=[...main.children].find(c=>c.querySelector&&c.querySelector('#monthlyPayBreak'));
+   if(mHead&&mCard&&mHead.nextElementSibling!==mCard&&mRow){mCard.insertAdjacentElement('beforebegin',mHead);mHead.insertAdjacentElement('afterend',mRow);if(mRow.nextElementSibling!==mCard)mRow.insertAdjacentElement('afterend',mCard);}
+   main.dataset.v168done='1';
+  }
+  const cash=document.getElementById('v165Cash');if(cash){cash.dataset.v168='day';const dRow=document.getElementById('reportDate')&&document.getElementById('reportDate').closest('.row');if(dRow&&dRow.nextElementSibling!==cash)dRow.insertAdjacentElement('afterend',cash);}
+  const ed=document.getElementById('v140EditList');if(ed)ed.dataset.v168='edit';
+  let cur='day';try{cur=localStorage.getItem('v168pane')||'day';}catch(_){}
+  sec.dataset.v168p=cur;document.querySelectorAll('#v168Nav button').forEach(b=>b.classList.toggle('on',b.dataset.v168b===cur));
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v168b]');if(!b)return;try{localStorage.setItem('v168pane',b.dataset.v168b);}catch(_){}arrange();window.scrollTo({top:0});});
+ setInterval(arrange,800);
+ // ---- staff: salary of an earlier month ----
+ function histUI(){
+  if(window.misriyyaRole!=='staff'||window.misriyyaDoctor)return;const h=document.getElementById('v168Hist');if(!h||h.dataset.ok)return;h.dataset.ok='1';
+  const d=new Date();d.setMonth(d.getMonth()-1);const pm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  h.innerHTML='<div class="v168-sal"><b>📅 മുൻ മാസങ്ങളിലെ ശമ്പളം</b><div class="v168-h" style="margin-top:6px"><input type="month" id="v168M" value="'+pm+'" style="max-width:180px"><button type="button" class="btn primary" id="v168Go">കാണിക്കുക</button></div><div id="v168Out" style="margin-top:8px"></div></div>';
+ }
+ async function show(){
+  const out=document.getElementById('v168Out'),m=document.getElementById('v168M').value;if(!m)return;out.innerHTML='<div class="muted">Loading…</div>';
+  try{
+   const st=window.misriyyaStaff||{},u=String(st.username||(window.v127Me||{}).username||'').toLowerCase();
+   const r=window.v123Calc(st.name,new Date(m+'-15T12:00:00'),u);
+   let late=0;try{const a=await window.misriyyaAttendanceApi({action:'my_month',month:m});late=(a.records||[]).filter(x=>x.is_late).length;}catch(_){}
+   const off=(r.cfg&&r.cfg.off||[]).includes(u),pr=off?0:N(r.incentive),cut=Math.floor(late/3)*100,sal=N(st.salary),tot=sal+pr+N(r.fuAmt)+N(r.ncAmt)-cut;
+   out.innerHTML='<div class="v123-row"><span>Salary</span><b>'+rs(sal)+'</b></div>'+(r.rows||[]).filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(off?0:x.amt)+'</b></div>').join('')+
+    ((r.fuFee||r.fuMed)?'<div class="v123-row"><span>🔁 Follow-up (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+rs(r.fuAmt)+'</b></div>':'')+(r.ncCount?'<div class="v123-row"><span>🆕 New case × '+r.ncCount+'</span><b>'+rs(r.ncAmt)+'</b></div>':'')+
+    '<div class="v123-row" style="color:#b42318"><span>⏰ Late × '+late+'</span><b>'+(cut?'−'+rs(cut):'—')+'</b></div><div class="v123-row" style="border-top:1px solid #e3ece7;padding-top:6px;font-size:16px"><span><b>ആകെ</b></span><b>'+rs(tot)+'</b></div>'+
+    '<div class="muted" style="font-size:11.5px">Salary ഇപ്പോഴത്തെ മാസ ശമ്പളം വെച്ചാണ്.</div>';
+  }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v168Go'))show();});
+ setInterval(histUI,1500);
 })();
 </script>
 </body></html>
