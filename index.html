@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V177 Loose stock pop-up</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V178 Stock loaded, low alert default 15</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5590,7 +5590,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='177';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='178';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7534,7 +7534,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const findMed=name=>(data.meds||[]).find(m=>nm(m.name)===nm(name));
  const has=v=>v!=null&&v!=='';
  let levels={};   // staff: name → low-stock level (from server when the form opens)
- const lowOf=m=>{if(!m)return '';if(isOwner())return has(m.lowStockLevel)?m.lowStockLevel:'';const v=levels[nm(m.name)];return has(v)?v:'';};
+ const lowOf=m=>{if(!m)return 15;if(isOwner())return has(m.lowStockLevel)?m.lowStockLevel:15;const v=levels[nm(m.name)];return has(v)?v:15;}; // V178: default low-stock alert 15
  const css=document.createElement('style');css.textContent=`
 #v172Btn,#v174Loose{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:15px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 18px #0b5d3b33;text-align:left}
 #v172Btn small,#v174Loose small{display:block;font-weight:600;font-size:12px;opacity:.85}
