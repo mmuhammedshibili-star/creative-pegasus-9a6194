@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V173 Staff print fix</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V174 Sale discount + staff stock</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -417,7 +417,7 @@
 <div style="display:none"><input id="msDose" autocomplete="off"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label>എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div style="flex:1;min-width:110px"><label>Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div></div>
 <div class="tablewrap" id="msTableWrap" style="margin-top:12px;display:none"><table><thead><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="msRows"></tbody></table></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px;font-size:18px"><b>Total</b><b id="msTotal">₹0.00</b></div>
+<div id="msDiscRow" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 2px 0"><div style="flex:0 0 auto"><label>Discount</label><select id="msDiscType" onchange="msaleDisc()"><option value="amount">₹ തുക</option><option value="percent">% ശതമാനം</option></select></div><div style="flex:1;min-width:100px"><label>&nbsp;</label><input id="msDiscVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="msaleDisc()"></div><div id="msDiscShow" style="flex:1 1 100%;font-size:14px;color:#475467"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px;font-size:18px"><b>Total</b><b id="msTotal">₹0.00</b></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:120px"><label>വാങ്ങിയ തുക (₹)</label><input id="msRecv" type="number" min="0" step="0.01" inputmode="decimal" oninput="window.__msRecvTouched=true"></div><div style="flex:1;min-width:120px"><label>Payment</label><select id="msMode"><option value="cash">Cash</option><option value="googlepay">Google Pay</option></select></div></div>
 <div style="margin-top:8px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="msSplitOn" style="width:auto"> Cash + Google Pay രണ്ടായി വാങ്ങി</label></div>
 <div id="msSplitBox" style="display:none;gap:10px;flex-wrap:wrap;margin-top:6px"><div style="flex:1;min-width:120px"><label>Cash (₹)</label><input id="msSplitCash" type="number" min="0" step="0.01" inputmode="decimal"></div><div style="flex:1;min-width:120px"><label>Google Pay (₹)</label><input id="msSplitG" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
@@ -1940,7 +1940,7 @@ updateDash();
     const local=localState&&typeof localState==='object'?localState:{};
     const cloud=cloudState&&typeof cloudState==='object'?cloudState:{};
     const merged={...local,...cloud};
-    const keys=['meds','bills','consultations','appointments','inventoryMovements','rxRows','packingJobs'];
+    const keys=['meds','bills','consultations','appointments','inventoryMovements','rxRows','packingJobs','stockReceipts'];
     for(const key of keys){
       const localRows=Array.isArray(local[key])?local[key]:[];
       const cloudRows=Array.isArray(cloud[key])?cloud[key]:[];
@@ -3640,7 +3640,14 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
  const who=()=>window.misriyyaRole==='owner'?'Owner':((window.misriyyaStaff&&window.misriyyaStaff.name)||'Staff');
  const medByName=t=>{t=String(t||'').trim().toLowerCase();return t?(data.meds||[]).find(m=>String(m.name||'').trim().toLowerCase()===t)||null:null};
- const total=()=>rows.reduce((a,r)=>a+r.qty*r.price,0);
+ const gross=()=>rows.reduce((a,r)=>a+r.qty*r.price,0);
+ // V174: discount (fixed ₹ or %) on medicine sale
+ const dType=()=>(($('msDiscType')||{}).value==='percent'?'percent':'amount'),dVal=()=>Math.max(0,n(($('msDiscVal')||{}).value));
+ const discAmt=()=>{const g=gross(),v=dVal();const a=dType()==='percent'?g*Math.min(v,100)/100:Math.min(v,g);return Math.round(a*100)/100;};
+ const total=()=>Math.max(0,gross()-discAmt());
+ const discFields=()=>({discountType:dType(),discountValue:dVal(),discountAmount:discAmt()});
+ const discReset=()=>{if($('msDiscVal'))$('msDiscVal').value='';if($('msDiscType'))$('msDiscType').value='amount';};
+ window.msaleDisc=function(){render();};
  const msg=(t,bad)=>{const e=$('msMsg');if(e){e.textContent=t||'';e.style.color=bad?'#b42318':'#166534';}};
  function fillList(){const dl=$('msMeds');if(!dl)return;dl.innerHTML=(data.meds||[]).map(m=>'<option value="'+esc(m.name||'')+'"></option>').join('');}
  window.msalePick=function(){
@@ -3653,6 +3660,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const tb=$('msRows');const tw=$('msTableWrap');if(tw)tw.style.display=rows.length?'':'none';
   tb.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+(r.dose?'<div class="muted" style="font-size:11px">'+esc(r.dose)+'</div>':'')+'</td><td><input type="number" min="1" step="1" value="'+r.qty+'" style="width:70px" onchange="msaleEdit('+i+',\'qty\',this.value)"></td><td><input type="number" min="0" step="0.01" value="'+r.price+'" style="width:84px" onchange="msaleEdit('+i+',\'price\',this.value)"></td><td>'+money(r.qty*r.price)+'</td><td><button class="btn" type="button" onclick="msaleDel('+i+')">✕</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">ഇതുവരെ മരുന്ന് ചേർത്തിട്ടില്ല.</td></tr>';
   $('msTotal').textContent=money(total());
+  {const sh=$('msDiscShow'),d=discAmt();if(sh)sh.innerHTML=d>0?'Subtotal '+money(gross())+' − Discount'+(dType()==='percent'?' ('+dVal()+'%)':'')+' <b style="color:#b42318">'+money(d)+'</b>':'';}
   if(!window.__msRecvTouched)$('msRecv').value=rows.length?total():'';
  }
  window.msaleEdit=function(i,k,v){const x=n(v);if(k==='qty'&&x<=0){alert('എണ്ണം 0-ൽ കൂടുതൽ ആയിരിക്കണം.');render();return}if(k==='price'&&x<0){render();return}rows[i][k]=x;render();};
@@ -3671,13 +3679,14 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   $('msName').value='';$('msQty').value='';$('msRate').value='';$('msDose').value='';$('msInfo').textContent='';
   render();$('msName').focus();
  };
- window.msaleClear=function(){if(rows.length&&!confirm('ഈ ലിസ്റ്റ് മായ്ക്കട്ടെ?'))return;editId=null;editBanner();rows=[];window.__msRecvTouched=false;$('msCust').value='';$('msName').value='';$('msQty').value='';$('msRate').value='';$('msInfo').textContent='';msg('');render();};
+ window.msaleClear=function(){if(rows.length&&!confirm('ഈ ലിസ്റ്റ് മായ്ക്കട്ടെ?'))return;editId=null;editBanner();rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msName').value='';$('msQty').value='';$('msRate').value='';$('msInfo').textContent='';msg('');render();};
  function editBanner(){const b=document.getElementById('msEditBanner');if(b)b.style.display=editId?'':'none';const bt=document.getElementById('msSaveBtn');if(bt)bt.textContent=editId?'✔ Update medicine sale':'✔ Save medicine sale';}
  window.msaleEditStart=function(id){
   const b=(data.bills||[]).find(x=>String(x.id)===String(id));
   if(!b||!b.saleOnly||b.kind==='fee'||b.newCase){alert('ഈ എൻട്രി ഇവിടെ തിരുത്താൻ പറ്റില്ല.');return}
   if(rows.length&&!confirm('ഇപ്പോഴത്തെ ലിസ്റ്റ് മാറ്റി ഈ sale തിരുത്തണോ?'))return;
   rows=(b.items||[]).map(r=>({...r}));editId=b.id;
+  if($('msDiscType'))$('msDiscType').value=b.discountType==='percent'&&n(b.discountAmount)>0?'percent':'amount';if($('msDiscVal'))$('msDiscVal').value=n(b.discountAmount)>0?n(b.discountValue):'';
   $('msCust').value=b.name==='Medicine sale'?'':(b.name||'');
   const ps=Array.isArray(b.payments)?b.payments.filter(p=>p&&p.source==='sale'):[];
   $('msRecv').value=ps.reduce((t,p)=>t+n(p.amount),0);window.__msRecvTouched=true;
@@ -3685,7 +3694,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   try{window.v140Split&&window.v140Split.prefill(ps);}catch(_){}
   render();editBanner();msg('');try{window.scrollTo({top:0,behavior:'smooth'});}catch(_){}
  };
- window.msaleEditCancel=function(){editId=null;rows=[];window.__msRecvTouched=false;$('msCust').value='';$('msRecv').value='';render();editBanner();msg('');};
+ window.msaleEditCancel=function(){editId=null;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msRecv').value='';render();editBanner();msg('');};
  function msaleUpdate(){
   const b=(data.bills||[]).find(x=>String(x.id)===String(editId));
   if(!b){alert('ഈ sale കണ്ടില്ല.');editId=null;editBanner();return}
@@ -3703,7 +3712,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
    for(const x of stockPlanForItems(items)){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale edited (new)',note:b.id});}
   }
   const __v140B=window.v140Snap?window.v140Snap(b):null;
-  b.items=items;b.subtotal=tot-chg;b.total=tot;
+  b.items=items;b.subtotal=gross();Object.assign(b,discFields());b.total=tot;
   b.name=$('msCust').value.trim()||(b.courierSale?b.name:'Medicine sale');
   const keep=(Array.isArray(b.payments)?b.payments:[]).filter(p=>!(p&&p.source==='sale'));
   const old=(Array.isArray(b.payments)?b.payments:[]).find(p=>p&&p.source==='sale');
@@ -3713,7 +3722,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const __v140E=window.v140MakeEdit?window.v140MakeEdit('sale','Medicine sale തിരുത്തി',__v140B,b):null;
   if(__v140E&&window.misriyyaRole!=='staff')window.v140PushLog(b,__v140E);
   const ok=save();const id=b.id;
-  editId=null;rows=[];window.__msRecvTouched=false;$('msCust').value='';$('msRecv').value='';lastSale=b;render();renderToday();editBanner();
+  editId=null;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msRecv').value='';lastSale=b;render();renderToday();editBanner();
   if(window.misriyyaRole==='staff'&&window.dispenserSendRecord){
    window.dispenserSendRecord(b,'Sale തിരുത്തൽ',{kind:'sale',text:'Medicine sale തിരുത്തി'}).then(r=>{
     if(!(r&&r.ok))return;
@@ -3741,14 +3750,14 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(short.length&&!confirm('ചില മരുന്നുകളുടെ stock കുറവാണ്:\n'+short.map(x=>x.m.name+': stock '+x.m.stockQty+', വിൽക്കുന്നത് '+x.q).join('\n')+'\nStock പൂജ്യത്തിൽ താഴെ പോയാലും സേവ് ചെയ്യട്ടെ?'))return;
   if(window.misriyyaRole==='owner'){try{offerAddNewMeds(items);}catch(e){}}
   const now=new Date(),nowIso=now.toISOString();
-  const bill={id:'B'+Date.now(),date:nowIso,caseType:'sale',saleOnly:true,createdBy:window.misriyyaRole==='owner'?'':who(),name:$('msCust').value.trim()||'Medicine sale',age:'',reg:'',phone:'',followupDate:'',consult:0,courier:chg,subtotal:tot-chg,discountType:'percent',discountValue:0,discountAmount:0,total:tot,items,prescriptionText:'',prescriptionSnapshot:null,payments:(window.v140Split&&window.v140Split.on())?window.v140Split.payments(nowIso,who()):(recv>0?[{date:nowIso,amount:recv,method:$('msMode').value||'cash',receivedBy:who(),source:'sale'}]:[])};
+  const bill={id:'B'+Date.now(),date:nowIso,caseType:'sale',saleOnly:true,createdBy:window.misriyyaRole==='owner'?'':who(),name:$('msCust').value.trim()||'Medicine sale',age:'',reg:'',phone:'',followupDate:'',consult:0,courier:chg,subtotal:gross(),...discFields(),total:tot,items,prescriptionText:'',prescriptionSnapshot:null,payments:(window.v140Split&&window.v140Split.on())?window.v140Split.payments(nowIso,who()):(recv>0?[{date:nowIso,amount:recv,method:$('msMode').value||'cash',receivedBy:who(),source:'sale'}]:[])};
   const cr=window.__msCourier;
   if(cr&&cr.address){bill.courierSale=true;bill.courierService=String(cr.service||'').slice(0,40);bill.name=cr.name||bill.name;bill.phone=cr.phone||'';bill.online={packaging:true,packagingBy:who(),packagingAt:nowIso,address:cr.address,addressBy:who(),addressAt:nowIso};}
   data.bills.push(bill);
   data.inventoryMovements=data.inventoryMovements||[];
   for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
   const ok=save();
-  lastSale=bill;rows=[];window.__msRecvTouched=false;$('msCust').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
+  lastSale=bill;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
   if(window.misriyyaRole==='staff'&&window.dispenserSendRecord){
    const sp=window.dispenserSendRecord(bill,'Medicine sale');
    if(bill.courierSale&&sp&&sp.then)sp.then(async r=>{
@@ -3771,8 +3780,8 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
 
  // ---- printing: bill and prescription slip
  function printData(){
-  if(rows.length)return {id:'',name:$('msCust').value.trim(),date:new Date(),rows:rows.map(r=>({...r})),total:total(),received:(window.v140Split&&window.v140Split.on())?window.v140Split.sum():n($('msRecv').value)};
-  if(lastSale){const b=lastSale;return {id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),total:savedBillTotal(b),received:totalPaid(b)};}
+  if(rows.length)return {id:'',name:$('msCust').value.trim(),date:new Date(),rows:rows.map(r=>({...r})),disc:discAmt(),discLabel:dType()==='percent'?dVal()+'%':'',total:total(),received:(window.v140Split&&window.v140Split.on())?window.v140Split.sum():n($('msRecv').value)};
+  if(lastSale){const b=lastSale;return {id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),disc:n(b.discountAmount),discLabel:b.discountType==='percent'?n(b.discountValue)+'%':'',courier:n(b.courier),total:savedBillTotal(b),received:totalPaid(b)};}
   return null;
  }
  function doPrint(paperId,tabId,html){
@@ -3788,7 +3797,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const bal=Math.max(0,d.total-d.received);
   return head('bill-head')+'<div style="display:flex;justify-content:space-between;margin:18px 0"><div><b>Customer:</b> '+esc(d.name||'—')+'</div><div>'+(d.id?'<b>Bill:</b> '+esc(d.id)+'<br>':'')+'<b>Date:</b> '+esc(d.date.toLocaleDateString('en-IN'))+'</div></div>'
   +'<table class="rx-table"><thead><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+d.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.qty)+'</td><td>'+money(r.price)+'</td><td>'+money(r.qty*r.price)+'</td></tr>').join('')+'</tbody></table>'
-  +'<div style="margin-left:auto;max-width:320px;margin-top:20px"><div style="display:flex;justify-content:space-between;font-size:20px"><b>Total</b><b>'+money(d.total)+'</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Received</span><b>'+money(d.received)+'</b></div>'+(bal>0.005?'<div style="display:flex;justify-content:space-between"><span>Balance</span><b>'+money(bal)+'</b></div>':'')+'</div>'
+  +'<div style="margin-left:auto;max-width:320px;margin-top:20px">'+(n(d.disc)>0||n(d.courier)>0?'<div style="display:flex;justify-content:space-between"><span>Subtotal</span><b>'+money(d.rows.reduce((a,r)=>a+n(r.qty)*n(r.price),0))+'</b></div>':'')+(n(d.disc)>0?'<div style="display:flex;justify-content:space-between"><span>Discount'+(d.discLabel?' ('+esc(d.discLabel)+')':'')+'</span><b>− '+money(d.disc)+'</b></div>':'')+(n(d.courier)>0?'<div style="display:flex;justify-content:space-between"><span>Courier</span><b>'+money(d.courier)+'</b></div>':'')+'<div style="display:flex;justify-content:space-between;font-size:20px;margin-top:4px"><b>Total</b><b>'+money(d.total)+'</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Received</span><b>'+money(d.received)+'</b></div>'+(bal>0.005?'<div style="display:flex;justify-content:space-between"><span>Balance</span><b>'+money(bal)+'</b></div>':'')+'</div>'
   +'<p style="margin-top:26px;text-align:center;font-size:12px">Thank you</p>';
  }
  function rxPage(d){
@@ -3804,7 +3813,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  window.msalePrint=function(kind){printD(printData(),kind);};
  window.msalePrintId=function(id,kind){
   const b=(data.bills||[]).find(x=>String(x.id)===String(id));if(!b)return;
-  printD({id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),total:savedBillTotal(b),received:totalPaid(b)},kind);
+  printD({id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),disc:n(b.discountAmount),discLabel:b.discountType==='percent'?n(b.discountValue)+'%':'',courier:n(b.courier),total:savedBillTotal(b),received:totalPaid(b)},kind);
  };
  window.msaleRender=function(){fillList();render();renderToday();};
  const prev=showTab;
@@ -5581,7 +5590,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='173';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='174';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5766,7 +5775,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   el.innerHTML='<h2>🎯 Targets &amp; Incentive</h2>'+
    '<h3 style="margin:6px 0 4px;font-size:15px">Incentive products &amp; slabs</h3><div class="v123-sub" style="margin-bottom:8px">ആദ്യ ₹ = തുടക്ക rate. Slab കടന്നാൽ ആ മാസം വിറ്റ എല്ലാ എണ്ണത്തിനും പുതിയ rate.</div>'+
    draft.products.map((p,i)=>'<div class="v123-pbox"><div class="v123-prod"><select data-v123p="'+i+'">'+opt(p.name)+'</select><input type="number" min="0" step="0.5" inputmode="decimal" data-v123r="'+i+'" value="'+E(p.perUnit||'')+'" placeholder="₹ / എണ്ണം"><button type="button" class="btn" data-v123del="'+i+'" aria-label="Remove">✕</button></div>'+
-    (p.slabs||[]).map((x,j)=>'<div class="v123-slab"><span>എണ്ണം</span><input type="number" min="1" step="1" inputmode="numeric" data-v123sa="'+i+'_'+j+'" value="'+E(x.above||'')+'" placeholder="200"><span>കടന്നാൽ ₹</span><input type="number" min="0" step="0.5" inputmode="decimal" data-v123sr="'+i+'_'+j+'" value="'+E(x.rate||'')+'" placeholder="7"><button type="button" class="btn" data-v123sdel="'+i+'_'+j+'" aria-label="Remove slab">✕</button></div>').join('')+
+    (p.slabs||[]).map((x,j)=>'<div class="v123-slab"><span>എണ്ണം</span><input type="number" min="0" step="1" inputmode="numeric" data-v123sa="'+i+'_'+j+'" value="'+E(x.above||'')+'" placeholder="200"><span>കടന്നാൽ ₹</span><input type="number" min="0" step="0.5" inputmode="decimal" data-v123sr="'+i+'_'+j+'" value="'+E(x.rate||'')+'" placeholder="7"><button type="button" class="btn" data-v123sdel="'+i+'_'+j+'" aria-label="Remove slab">✕</button></div>').join('')+
     '<button type="button" class="btn" style="font-size:12px;padding:6px 10px" data-v123sadd="'+i+'">+ Slab</button></div>').join('')+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" id="v123Add">+ Product ചേർക്കുക</button><button type="button" class="btn primary" id="v167SaveP">💾 Products &amp; Slabs Save</button></div>'+
    '<h3 style="margin:16px 0 4px;font-size:15px">ഈ മാസം ഓരോ സ്റ്റാഫും</h3><div class="v123-sub" style="margin-bottom:8px">☑ ടിക്ക് ഉള്ള സ്റ്റാഫിന് മാത്രം incentive. ടിക്ക് മാറ്റി Save ചെയ്യുക.</div>'+
@@ -5803,12 +5812,15 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   if(e.target.closest('#v123Save,#v167SaveP')){
    readInputs();
    document.querySelectorAll('[data-v123t]').forEach(i=>{const v=N(i.value);if(v>0)draft.targets[i.dataset.v123t]=Math.round(v);else delete draft.targets[i.dataset.v123t];});
+   // V174: never drop a slab or product silently — tell the owner what is missing
+   {const bad=[];draft.products.forEach((p,i)=>{if(!p.name&&((p.slabs||[]).length||N(p.perUnit)>0))bad.push((i+1)+'-ാം വരി: product തിരഞ്ഞെടുത്തിട്ടില്ല');(p.slabs||[]).forEach((x,j)=>{if(!(N(x.rate)>0))bad.push((p.name||('വരി '+(i+1)))+': Slab '+(j+1)+'-ന്റെ ₹ rate കൊടുത്തിട്ടില്ല');});if(p.name&&!(N(p.perUnit)>0)&&!(p.slabs||[]).some(x=>N(x.rate)>0))bad.push(p.name+': ₹ / എണ്ണം കൊടുത്തിട്ടില്ല');});
+    if(bad.length){alert('സേവ് ചെയ്തില്ല — ഇവ ശരിയാക്കുക:\n\n'+bad.join('\n'));return;}}
    const products=draft.products.filter(p=>p.name&&(N(p.perUnit)>0||(p.slabs||[]).some(x=>N(x.rate)>0))).map(p=>({name:String(p.name).trim(),perUnit:N(p.perUnit),slabs:(p.slabs||[]).map(x=>({above:Math.round(N(x.above)),rate:N(x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)}));
    const seen=new Set();for(const p of products){if(seen.has(key(p.name))){alert(p.name+' രണ്ടുതവണ ചേർത്തിട്ടുണ്ട്.');return;}seen.add(key(p.name));}
    data.settings=data.settings||{};const names={};for(const s of (window.v123StaffList||[]))if(s&&s.username)names[key(s.username)]=s.display_name||s.username;
    data.settings.incentives={products,targets:{...draft.targets},off:[...draft.off],fu:{def:draft.fu.def,rates:{...draft.fu.rates},ratesMed:{...(draft.fu.ratesMed||{})},names},nc:{rates:{...draft.nc.rates}},updatedAt:new Date().toISOString()};
    draft=null;ownerCard();const msg=t=>{const m=$('v123Msg');if(m)m.textContent=t;};msg('Saving…');
-   try{if(typeof save==='function')save();const r=window.pushClinicNow?await window.pushClinicNow():{ok:true};msg(r&&r.ok===false?('ഈ ഫോണിൽ സേവ് ആയി; Cloud: '+(r.reason||'later')):'✓ Saved · staff ഫോണുകളിൽ ഉടനെ കാണാം');}catch(err){msg('Cloud sync പിന്നീട്: '+(err.message||''));}
+   try{if(typeof save==='function')save();const r=window.pushClinicNow?await window.pushClinicNow():{ok:true};if(r&&r.ok===false){msg('⚠ Cloud-ൽ എത്തിയില്ല: '+(r.reason||''));alert('⚠ Slabs ഈ ഫോണിൽ മാത്രം സേവ് ആയി, Cloud-ൽ എത്തിയില്ല ('+(r.reason||'')+'). Internet നോക്കി വീണ്ടും Save അമർത്തുക.');}else{msg('✓ Saved · staff ഫോണുകളിൽ ഉടനെ കാണാം');alert('✅ Products & Slabs സേവ് ചെയ്തു:\n\n'+products.map(p=>p.name+': ₹'+p.perUnit+(p.slabs.length?' · '+p.slabs.map(x=>x.above+' കടന്നാൽ ₹'+x.rate).join(', '):'')).join('\n'));}}catch(err){msg('Cloud sync പിന്നീട്: '+(err.message||''));}
   }
  });
  function tick(){try{staffCard();}catch(_){}try{const s=$('staffaccounts');if(s&&s.classList.contains('active'))ownerCard();}catch(_){}}
@@ -7487,6 +7499,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   const d=t.closest('[data-v171del]');if(d){if(!confirm('ഈ entry ഡിലീറ്റ് ചെയ്യണോ?'))return;try{const r=await window.dispenserCall({action:'update',operation:'sik_loose_del',id:d.dataset.v171del,month:dk().slice(0,7)});if(r&&r.ok===false)throw new Error(r.error);list=r.loose||[];draw();}catch(x){alert(x&&x.message||x);}}
  });
  const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='msale')setTimeout(()=>{const c=card();if(c&&!document.getElementById('v171D'))draw();},80);return r;};
+ setInterval(()=>{const t=document.getElementById('msale');if(t&&t.classList.contains('active')){const c=card();if(c&&!document.getElementById('v171D'))draw();}},2500);
 })();
 </script>
 <script>
@@ -7502,8 +7515,8 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const findMed=name=>(data.meds||[]).find(m=>nm(m.name)===nm(name));
  const stk=m=>m&&m.stockQty!=null&&m.stockQty!==''?N(m.stockQty)+' '+(m.unit||''):'—';
  const css=document.createElement('style');css.textContent=`
-#v172Btn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:16px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 18px #0b5d3b33;text-align:left}
-#v172Btn small{display:block;font-weight:600;font-size:12px;opacity:.85}
+#v172Btn,#v174Loose{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:16px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 18px #0b5d3b33;text-align:left}
+#v172Btn small,#v174Loose small{display:block;font-weight:600;font-size:12px;opacity:.85}
 #v172Ov{position:fixed;inset:0;background:#0007;z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 8px}
 #v172Box{background:#fff;border-radius:16px;max-width:980px;width:100%;padding:16px;box-shadow:0 20px 50px #0005}
 #v172Box h2{margin:0;font-size:19px}
@@ -7516,19 +7529,19 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
 .v172-x{position:absolute;top:6px;right:8px;border:0;background:none;color:#b42318;font-size:18px;cursor:pointer}
 .v172-tabs{display:flex;gap:8px;margin:10px 0}.v172-tabs button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}.v172-tabs button.on{background:#0b5d3b;color:#fff}
 @media(max-width:700px){.v172-h{grid-template-columns:1fr 1fr}.v172-g{grid-template-columns:1fr 1fr}.v172-g>div:first-child{grid-column:1/-1}.v172-g2{grid-template-columns:1fr 1fr}.v172-g2>div:last-child{grid-column:1/-1}}`;document.head.appendChild(css);
- let rows=[],head={date:today(),supplier:'',inv:''},view='add';
+ let rows=[],head={date:today(),supplier:'',inv:''},view='add';const isStaff=()=>window.misriyyaRole==='staff'&&!window.misriyyaDoctor;let shist=null;
  const blank=m=>({name:m?m.name:'',qty:'',free:'',cost:m&&m.purchasePrice!=null?m.purchasePrice:'',price:m?m.price:'',unit:m?m.unit||'':'',batch:'',exp:''});
  function suppliers(){return [...new Set((data.stockReceipts||[]).map(r=>r.supplier).filter(Boolean))];}
  function rowHtml(r,i){const m=findMed(r.name);
   return '<div class="v172-row" data-i="'+i+'">'+(rows.length>1?'<button type="button" class="v172-x" data-v172x="'+i+'">✕</button>':'')+
-  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>Free</label><input data-f="free" type="number" inputmode="decimal" value="'+E(r.free)+'"></div><div><label>വാങ്ങിയ വില (ഒന്നിന്)</label><input data-f="cost" type="number" inputmode="decimal" value="'+E(r.cost)+'"></div><div><label>വിൽക്കുന്ന വില / MRP</label><input data-f="price" type="number" inputmode="decimal" value="'+E(r.price)+'"></div></div>'+
+  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>Free</label><input data-f="free" type="number" inputmode="decimal" value="'+E(r.free)+'"></div><div><label>വാങ്ങിയ വില (ഒന്നിന്)</label><input data-f="cost" type="number" inputmode="decimal" value="'+E(r.cost)+'"></div><div><label>'+(isStaff()&&m?'MRP (Owner മാറ്റും)':'വിൽക്കുന്ന വില / MRP')+'</label><input data-f="price" type="number" inputmode="decimal" value="'+E(r.price)+'"'+(isStaff()&&m?' disabled':'')+'></div></div>'+
   '<div class="v172-g2"><div><label>Unit</label><input data-f="unit" value="'+E(r.unit)+'" placeholder="bottle / tab"></div><div><label>Batch no.</label><input data-f="batch" value="'+E(r.batch)+'"></div><div><label>Expiry</label><input data-f="exp" type="date" value="'+E(r.exp)+'"></div><div class="v172-info" data-info>'+info(r,m)+'</div></div></div>';}
- function info(r,m){if(!r.name)return '';if(!m)return '<b style="color:#b45309">🆕 പുതിയ മരുന്ന് — Medicine Master-ൽ ചേർക്കും (Unit, വില കൊടുക്കുക)</b>';
+ function info(r,m){if(!r.name)return '';if(!m)return '<b style="color:#b45309">🆕 പുതിയ മരുന്ന് — Medicine Master-ൽ ചേർക്കും (Unit, വില കൊടുക്കുക)</b>';if(isStaff())return '✓ Medicine Master-ൽ ഉണ്ട്'+(m.unit?' · '+E(m.unit):'')+(N(r.qty)&&N(r.cost)?' · ആകെ വാങ്ങിയ വില '+rs(N(r.qty)*N(r.cost)):'');
   const add=N(r.qty)+N(r.free);return 'ഇപ്പോൾ stock: <b>'+E(stk(m))+'</b>'+(add?' → ശേഷം: <b>'+((m.stockQty==null||m.stockQty===''?0:N(m.stockQty))+add)+' '+E(m.unit||'')+'</b>':'')+(N(r.qty)&&N(r.cost)?' · ആകെ വാങ്ങിയ വില '+rs(N(r.qty)*N(r.cost)):'');}
  function totals(){let q=0,v=0;for(const r of rows){q+=N(r.qty)+N(r.free);v+=N(r.qty)*N(r.cost);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)+N(r.free)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ വാങ്ങിയ വില: <b>'+rs(v)+'</b>';}
  function draw(){
   const box=document.getElementById('v172Box');if(!box)return;
-  const tabs='<div class="v172-tabs"><button type="button" data-v172v="add" class="'+(view==='add'?'on':'')+'">➕ Stock ചേർക്കുക</button><button type="button" data-v172v="hist" class="'+(view==='hist'?'on':'')+'">🕘 മുമ്പ് ചേർത്തത്</button><button type="button" data-v172v="low" class="'+(view==='low'?'on':'')+'">⚠️ കുറവുള്ളവ</button></div>';
+  const tabs='<div class="v172-tabs"><button type="button" data-v172v="add" class="'+(view==='add'?'on':'')+'">➕ Stock ചേർക്കുക</button><button type="button" data-v172v="hist" class="'+(view==='hist'?'on':'')+'">🕘 മുമ്പ് ചേർത്തത്</button>'+(isStaff()?'':'<button type="button" data-v172v="low" class="'+(view==='low'?'on':'')+'">⚠️ കുറവുള്ളവ</button>')+'</div>';
   let body='';
   if(view==='add'){
    body='<div class="v172-h"><div><label>തീയതി</label><input id="v172Date" type="date" value="'+E(head.date)+'"></div><div><label>Supplier / കമ്പനി</label><input id="v172Sup" list="v172Sups" value="'+E(head.supplier)+'"><datalist id="v172Sups">'+suppliers().map(s=>'<option value="'+E(s)+'">').join('')+'</datalist></div><div><label>Invoice / Bill no.</label><input id="v172Inv" value="'+E(head.inv)+'"></div></div>'+
@@ -7537,6 +7550,9 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
     '<button type="button" class="btn" id="v172AddRow" style="width:100%;margin-bottom:10px">+ വേറെ മരുന്ന് ചേർക്കുക</button>'+
     '<div id="v172Tot" style="padding:10px;border-radius:10px;background:#ecfdf3;margin-bottom:10px">'+totals()+'</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="v172Save" style="flex:1;padding:13px;font-size:16px">✅ Stock സേവ് ചെയ്യുക</button><button type="button" class="btn" data-v172close>Cancel</button></div>';
+  }else if(view==='hist'&&isStaff()){
+   if(shist===null){body='<div class="muted">Loading…</div>';window.dispenserCall({action:'update',operation:'stock_list'}).then(r=>{shist=(r&&r.receipts)||[];draw();}).catch(()=>{shist=[];draw();});}
+   else body=shist.length?shist.map(r=>'<details class="v172-row"><summary style="cursor:pointer"><b>'+E(r.date)+'</b> · '+E(r.supplier||'—')+(r.inv?' · #'+E(r.inv):'')+' · '+r.items.length+' മരുന്ന് · '+E(r.by||'Owner')+(r.undone?' <span style="color:#b42318">(Undo)</span>':'')+'</summary><div style="margin-top:6px">'+r.items.map(x=>'<div class="v165-row"><span>'+E(x.name)+(x.isNew?' 🆕':'')+(x.batch?' <small class="muted">Batch '+E(x.batch)+'</small>':'')+(x.exp?' <small class="muted">Exp '+E(x.exp)+'</small>':'')+'</span><b>'+E(x.qty)+(x.free?' + '+E(x.free)+' free':'')+'</b></div>').join('')+'</div></details>').join(''):'<div class="muted">ഇതുവരെ ഇല്ല</div>';
   }else if(view==='hist'){
    const list=(data.stockReceipts||[]).slice().reverse();
    body=list.length?list.map(r=>'<details class="v172-row"><summary style="cursor:pointer"><b>'+E(r.date)+'</b> · '+E(r.supplier||'—')+(r.inv?' · #'+E(r.inv):'')+' · '+r.items.length+' മരുന്ന് · <b>'+rs(r.value)+'</b>'+(r.undone?' <span style="color:#b42318">(Undo ചെയ്തു)</span>':'')+'</summary><div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>മരുന്ന്</th><th class="right">എണ്ണം</th><th class="right">Free</th><th class="right">വാങ്ങിയ വില</th><th class="right">MRP</th><th>Batch</th><th>Expiry</th></tr></thead><tbody>'+
@@ -7549,7 +7565,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>📦 Add Stock</h2><button type="button" class="btn" data-v172close>✕</button></div>'+tabs+body;
  }
  function open(m){
-  if(window.misriyyaRole!=='owner')return alert('Owner login-ൽ മാത്രം.');
+  if(window.misriyyaRole!=='owner'&&!isStaff())return alert('ഈ login-ൽ Stock ചേർക്കാൻ പറ്റില്ല.');
   if(!rows.length||(m&&!rows.some(r=>r.name)))rows=[blank(m)];else if(m&&!rows.some(r=>nm(r.name)===nm(m.name)))rows.push(blank(m));
   view='add';let ov=document.getElementById('v172Ov');
   if(!ov){ov=document.createElement('div');ov.id='v172Ov';ov.innerHTML='<div id="v172Box"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)close();});}
@@ -7578,6 +7594,13 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    if(!valid.length)return alert('ഒരു മരുന്നെങ്കിലും പേരും എണ്ണവും കൊടുക്കുക.');
    if(rows.some(r=>r.name.trim()&&!(N(r.qty)+N(r.free)>0)))return alert('എണ്ണം കൊടുക്കാത്ത മരുന്ന് ഉണ്ട്.');
    for(const r of valid){if(!findMed(r.name)&&(r.price===''||!(N(r.price)>=0)))return alert('പുതിയ മരുന്ന് "'+r.name+'" — വിൽക്കുന്ന വില കൊടുക്കുക.');}
+   if(isStaff()){const b=document.getElementById('v172Save');if(b){b.disabled=true;b.textContent='Saving…';}
+    try{const res=await window.dispenserCall({action:'update',operation:'stock_add',receipt:{id:'SR'+Date.now(),date:head.date||today(),supplier:head.supplier,inv:head.inv,items:valid.map(r=>({name:r.name,qty:r.qty,free:r.free,cost:r.cost,price:findMed(r.name)?'':r.price,unit:r.unit,batch:r.batch,exp:r.exp}))}});
+     if(!res||res.ok===false)throw new Error((res&&res.error)||'Save failed');
+     shist=res.receipts||null;rows=[];head={date:today(),supplier:'',inv:''};view='hist';draw();
+     alert('✅ Stock ചേർത്തു:\n'+(res.after||[]).map(a=>a.name+' → ഇപ്പോൾ '+a.stock+' '+a.unit).join('\n'));
+    }catch(x){alert('സേവ് ആയില്ല: '+(x&&x.message||x));if(b){b.disabled=false;b.textContent='✅ Stock സേവ് ചെയ്യുക';}}
+    return;}
    const date=head.date||today(),now=new Date().toISOString(),rid='SR'+Date.now(),items=[];
    data.inventoryMovements=data.inventoryMovements||[];
    for(const r of valid){let m=findMed(r.name),isNew=false;
@@ -7596,10 +7619,13 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    const tt=document.createElement('div');tt.textContent='✅ '+items.length+' മരുന്നിന്റെ stock ചേർത്തു';tt.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#0b5d3b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800';document.body.appendChild(tt);setTimeout(()=>tt.remove(),3000);
    return;}
  });
- function btn(){const sec=document.getElementById('dashboard');if(!sec)return;let b=document.getElementById('v172Btn');
-  if(window.misriyyaRole!=='owner'){if(b)b.remove();return;}
+ function btn(){const sec=document.getElementById('dashboard');if(!sec)return;let b=document.getElementById('v172Btn'),l=document.getElementById('v174Loose');
+  if(window.misriyyaRole!=='owner'&&!isStaff()){if(b)b.remove();if(l)l.remove();return;}
   if(!b){b=document.createElement('button');b.type='button';b.id='v172Btn';b.innerHTML='<span style="font-size:28px">📦</span><span>Add Stock<small>മരുന്ന് stock വന്നാൽ ഇവിടെ ചേർക്കുക</small></span>';sec.insertBefore(b,sec.firstChild);}
+  if(isStaff()&&!l){l=document.createElement('button');l.type='button';l.id='v174Loose';l.innerHTML='<span style="font-size:28px">🌿</span><span>Sikanjabeen Loose stock<small>ലൂസ് മരുന്ന് വന്നാൽ — പേര്, എണ്ണം, MRP</small></span>';l.style.background='linear-gradient(135deg,#7c2d12,#c2410c)';l.className='v174lb';b.insertAdjacentElement('afterend',l);}
+  if(!isStaff()&&l)l.remove();
  }
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#v174Loose'))return;showTab('msale');setTimeout(()=>{const c=document.getElementById('v171Loose');if(c){c.open=true;c.dispatchEvent(new Event('toggle'));c.scrollIntoView({behavior:'smooth',block:'start'});}},250);});
  const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='dashboard')setTimeout(btn,30);return r;};
  let n=0;const iv=setInterval(()=>{btn();if(++n>20)clearInterval(iv);},1500);
 })();
