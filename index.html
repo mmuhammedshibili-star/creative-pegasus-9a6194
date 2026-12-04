@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V179 Medicine categories, low stock alerts</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V180 Stock taken only when dispensed / packed</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -970,11 +970,11 @@ function saveBill(){
  const items=(window.billItems||[]).filter(r=>String(r.name||'').trim()).map(r=>({...r,name:String(r.name).trim(),qty:Number(r.qty||0),price:Number(r.price||0)}));
  if(!items.length){alert('Add at least one medicine.');return}if(items.some(r=>!Number.isFinite(r.qty)||r.qty<=0||!Number.isFinite(r.price)||r.price<0)){alert('Please check that all quantities are positive and rates are non-negative.');return}
  const consult=Number(document.getElementById('consult').value||0),courier=Number(document.getElementById('courier')?.value||0);const total=items.reduce((s,r)=>s+r.qty*r.price,0)+consult+courier;
- const plan=stockPlanForItems(items);const shortages=plan.filter(x=>x.q>Number(x.m.stockQty));if(shortages.length&&!confirm('Some tracked medicines have less stock than this bill:\n'+shortages.map(x=>`${x.m.name}: stock ${x.m.stockQty}, bill quantity ${x.q}`).join('\n')+'\nContinue and allow stock to go below zero?'))return;
+ const plan=stockPlanForItems(items);const shortages=[];if(shortages.length&&!confirm('Some tracked medicines have less stock than this bill:\n'+shortages.map(x=>`${x.m.name}: stock ${x.m.stockQty}, bill quantity ${x.q}`).join('\n')+'\nContinue and allow stock to go below zero?'))return;
  const pasted=String(document.getElementById('pasteBill')?.value||'').trim();const sourcePrescription=pasted||String(window.billSourceText||'').trim();const snapshot=window.billPrescriptionSnapshot?JSON.parse(JSON.stringify(window.billPrescriptionSnapshot)):null;const now=new Date();const bill={id:'B'+Date.now(),date:now.toISOString(),caseType:(window.v146Kind&&window.v146Kind())||registrationInfo(document.getElementById('bReg').value).type,name:document.getElementById('bName').value,age:document.getElementById('bAge').value,reg:document.getElementById('bReg').value,phone:document.getElementById('bPhone').value,followupDate:document.getElementById('billFollowup')?.value||'',consult,courier,sourceTotal:window.billSourceMeta?.statedTotal||null,items,total,prescriptionText:sourcePrescription,prescriptionSnapshot:snapshot,followUpBy:(window.v141FuBy&&window.v141FuBy())||null,courseDays:Number(document.getElementById('billDays')?.value||0)||null};
  data.bills.push(bill);
  const fu=String(bill.followupDate||'').trim();let followupAppt=null;if(fu){data.appointments=Array.isArray(data.appointments)?data.appointments:[];followupAppt={id:'AP'+Date.now(),createdAt:new Date().toISOString(),sourceBillId:bill.id,patient:{name:bill.name||'',reg:bill.reg||'',phone:bill.phone||'',age:bill.age||'',caseType:bill.caseType},date:fu,time:'',displayTime:'Time not set',kind:'Follow-up',notes:'Follow-up date from bill; staff to schedule time',status:'pending',needsTime:true};data.appointments.push(followupAppt);}
- data.inventoryMovements=data.inventoryMovements||[];for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now.toISOString(),billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Dispensed on bill',note:bill.id})}
+ /* V180: stock is taken when the bill is dispensed / packed (server), not at billing */
  const persisted=save();renderBill();if(!persisted){alert('The bill is in this open session but could not be confirmed as saved to browser storage. Download Full Backup now before closing.');return;}if(followupAppt&&window.publishFollowupAppointment){window.publishFollowupAppointment(followupAppt).then(()=>{clinicSyncStatus('Follow-up Cloud Scheduler-ലേക്ക് സേവ് ചെയ്തു.',false)}).catch(e=>{clinicSyncStatus('Follow-up Cloud save പിശക്: '+(e.message||'വീണ്ടും ശ്രമിക്കുക'),true);alert('Bill saved, but the follow-up could not be confirmed in Cloud Scheduler. Please open Scheduler and check the sync status.');});}alert('Bill saved: '+bill.id+' ('+caseLabelOf(bill)+' case). '+(followupAppt?'Follow-up added to Scheduler with time pending. ':'')+'Payment can be recorded later from the saved bill.');
 }
 function clearBill(){const dt=document.getElementById('discountType');if(dt)dt.value='percent';const dv=document.getElementById('discountValue');if(dv)dv.value='0';document.getElementById('pasteBill').value='';['bName','bAge','bReg','bPhone','billFollowup'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});updateRegCaseType();document.getElementById('consult').value=0;if(document.getElementById('courier'))document.getElementById('courier').value=0;if(document.getElementById('fixedBillAmount'))document.getElementById('fixedBillAmount').value='';window.__autoCourier=false;if(document.getElementById('paymentReceived'))document.getElementById('paymentReceived').value='';if(document.getElementById('paymentMethod'))document.getElementById('paymentMethod').value='cash';window.billItems=[];window.billSourceText='';window.billPrescriptionSnapshot=null;renderBill()}
@@ -1223,7 +1223,7 @@ function updateBillInPlace(old){
  const billMoves=(data.inventoryMovements||[]).filter(mv=>String(mv.billId)===String(old.id));
  if(billMoves.length){
   for(const mv of billMoves){const med=(data.meds||[]).find(x=>String(x.id)===String(mv.medicineId));if(!med)continue;const k=String(med.id);meds.set(k,med);delta.set(k,(delta.get(k)||0)-Number(mv.change||0));}
-  for(const x of stockPlanForItems(items)){meds.set(String(x.m.id),x.m);delta.set(String(x.m.id),(delta.get(String(x.m.id))||0)-x.q);}
+  /* V180: bill not dispensed yet → stock stays untouched; anything taken earlier is given back */
  }
  const short=[...delta].filter(([id,d])=>d<0&&Number(meds.get(id).stockQty)+d<0).map(([id])=>meds.get(id).name);
  if(short.length&&!confirm('Stock കുറവാണ്: '+short.join(', ')+'\nഎങ്കിലും തിരുത്തി സേവ് ചെയ്യണോ?'))return;
@@ -1277,14 +1277,13 @@ function saveBill(){
  const stockItems=(window.billItems||[]).filter(r=>String(r.name||'').trim()).map(r=>({...r,name:String(r.name).trim(),qty:Number(r.qty||0),price:Number(r.price||0)}));
  const stockValid=stockItems.length&&!stockItems.some(r=>!Number.isFinite(r.qty)||r.qty<=0||!Number.isFinite(r.price)||r.price<0);
  const stockPlan=stockValid?stockPlanForItems(stockItems):[];
- const shortages=stockPlan.filter(x=>x.q>Number(x.m.stockQty));
+ const shortages=[];
  if(shortages.length&&!confirm('Some tracked medicines have less stock than this bill:\n'+shortages.map(x=>`${x.m.name}: stock ${x.m.stockQty}, bill quantity ${x.q}`).join('\n')+'\nContinue and allow stock to go below zero?'))return;
  saveBillCore();
  if((data.bills||[]).length>before){
   const newBill=data.bills[data.bills.length-1];const when=new Date().toISOString();window.lastSavedBillRef=billRefOf(newBill);
   data.inventoryMovements=data.inventoryMovements||[];
-  for(const x of stockPlan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:when,billId:newBill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Dispensed on bill',note:newBill.id});}
-  if(stockPlan.length){save();try{renderMeds();}catch(_){}}
+  /* V180: no stock change at billing — taken when dispensed / packed */
 misriyyaBillDirty=false;try{localStorage.removeItem(MISRIYYA_DRAFT_KEY)}catch(e){};const el=document.getElementById('billSaveReminder');if(el){el.style.display='block';el.textContent='✓ Bill saved successfully.';el.style.borderColor='#15803d';el.style.background='#f0fdf4';el.style.color='#166534';} }
 }
 const misriyyaOriginalShowTab=showTab;
@@ -3707,7 +3706,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const now=new Date().toISOString();
   const oldItems=Array.isArray(b.items)?b.items:[];
   const items=rows.map(r=>({...r}));
-  if(window.misriyyaRole==='owner'&&String(b.createdByRole||'')!=='staff'){
+  if(window.misriyyaRole==='owner'&&String(b.createdByRole||'')!=='staff'&&!b.courierSale){
    data.inventoryMovements=data.inventoryMovements||[];
    for(const x of stockPlanForItems(oldItems)){x.m.stockQty=Number(x.m.stockQty)+x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:x.q,unit:x.m.unit||'',reason:'Medicine sale edited (old reversed)',note:b.id});}
    for(const x of stockPlanForItems(items)){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale edited (new)',note:b.id});}
@@ -3756,7 +3755,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(cr&&cr.address){bill.courierSale=true;bill.courierService=String(cr.service||'').slice(0,40);bill.name=cr.name||bill.name;bill.phone=cr.phone||'';bill.online={packaging:true,packagingBy:who(),packagingAt:nowIso,address:cr.address,addressBy:who(),addressAt:nowIso};}
   data.bills.push(bill);
   data.inventoryMovements=data.inventoryMovements||[];
-  for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
+  if(!bill.courierSale)for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
   const ok=save();
   lastSale=bill;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
   if(window.misriyyaRole==='staff'&&window.dispenserSendRecord){
@@ -4342,10 +4341,16 @@ window.addFeeRecord=function(info){
       const since=new Date(data.stockSyncSince).getTime();let changed=false;
       data.inventoryMovements=data.inventoryMovements||[];
       for(const b of data.bills){
-        if(!b||!b.saleOnly||b.kind==='fee'||b.newCase||String(b.createdByRole||'')!=='staff')continue;
+        if(!b||!b.saleOnly||b.kind==='fee'||b.newCase||b.courierSale||String(b.createdByRole||'')!=='staff')continue;
         if(!(new Date(b.date).getTime()>=since))continue;
         const plan=stockPlanForItems(Array.isArray(b.items)?b.items:[]);
         const snap=JSON.stringify(plan.map(x=>[String(x.m.id),x.q]));
+        // V180: only a real edit of the sale moves stock again — not a medicine that just started being tracked
+        const isig=JSON.stringify((Array.isArray(b.items)?b.items:[]).map(x=>[String(x&&x.name||''),Number(x&&x.qty||0)]));
+        if(b.stockApplied&&b.stockSig!==isig&&(b.stockSig===undefined||b.stockSnap===undefined)){b.stockSig=isig;b.stockSnap=snap;changed=true;continue;}
+        if(b.stockApplied&&b.stockSig===isig){if(b.stockSnap!==snap){b.stockSnap=snap;changed=true;}continue;}
+        if(b.stockApplied)b.stockSig=isig;
+        if(!b.stockApplied)b.stockSig=isig;
         if(b.stockApplied){
           if(b.stockSnap&&b.stockSnap!==snap){
             let old=[];try{old=JSON.parse(b.stockSnap);}catch(_){}
@@ -5591,7 +5596,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='179';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='180';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
