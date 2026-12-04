@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V176 Staff cannot change MRP</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V177 Loose stock pop-up</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5590,7 +5590,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='176';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='177';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7484,7 +7484,8 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};const rs=v=>'₹'+(Math.round(N(v)*100)/100).toLocaleString('en-IN');
  const dk=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  let list=null,busy=false;
- function card(){
+ function card(){return null;}
+ function card_old(){
   const sec=document.getElementById('msale');if(!sec)return null;let c=document.getElementById('v171Loose');
   if(window.misriyyaRole!=='staff'||window.misriyyaDoctor){if(c)c.remove();return null;}
   if(!c){c=document.createElement('details');c.id='v171Loose';c.className='card';c.style.cssText='margin:0 0 14px;padding:12px 16px';
@@ -7506,8 +7507,15 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    const btn=t.closest('#v171Add');btn.disabled=true;try{const r=await window.dispenserCall({action:'update',operation:'sik_loose_add',entry,month:dk().slice(0,7)});if(r&&r.ok===false)throw new Error(r.error);list=r.loose||list;draw();alert('ചേർത്തു ✓');}catch(x){alert('സേവ് ആയില്ല: '+(x&&x.message||x));btn.disabled=false;}return;}
   const d=t.closest('[data-v171del]');if(d){if(!confirm('ഈ entry ഡിലീറ്റ് ചെയ്യണോ?'))return;try{const r=await window.dispenserCall({action:'update',operation:'sik_loose_del',id:d.dataset.v171del,month:dk().slice(0,7)});if(r&&r.ok===false)throw new Error(r.error);list=r.loose||[];draw();}catch(x){alert(x&&x.message||x);}}
  });
- const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='msale')setTimeout(()=>{const c=card();if(c&&!document.getElementById('v171D'))draw();},80);return r;};
- setInterval(()=>{const t=document.getElementById('msale');if(t&&t.classList.contains('active')){const c=card();if(c&&!document.getElementById('v171D'))draw();}},2500);
+ // V177: open as a pop-up on the same screen (no jump to Medicine Sale)
+ window.v171Open=function(){
+  let ov=document.getElementById('v177Ov');if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='v177Ov';ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 8px';
+  ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;padding:16px;box-shadow:0 20px 50px #0005"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0;font-size:19px">🌿 Sikanjabeen Loose stock</h2><button type="button" class="btn" data-v177close aria-label="Close">✕</button></div><div class="muted" style="font-size:12.5px;margin-bottom:8px">ലൂസായി വന്ന Sikanjabeen മരുന്ന് — പേര്, എണ്ണം, MRP (ഒന്നിന്) ചേർക്കുക.</div><div id="v171Body"></div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-v177close]'))ov.remove();});
+  list=null;draw();load();
+ };
+ {const old=document.getElementById('v171Loose');if(old)old.remove();}
 })();
 </script>
 <script>
@@ -7657,7 +7665,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    w.style.gridTemplateColumns=want===2?'':'1fr';}
   if(sec.firstChild!==w)sec.insertBefore(w,sec.firstChild);
  }
- document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#v174Loose'))return;showTab('msale');setTimeout(()=>{const c=document.getElementById('v171Loose');if(c){c.open=true;c.dispatchEvent(new Event('toggle'));c.scrollIntoView({behavior:'smooth',block:'start'});}},300);});
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#v174Loose'))return;if(window.v171Open)window.v171Open();});
  const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='dashboard')setTimeout(btn,30);return r;};
  // keep the buttons in place whatever the login timing (cheap DOM check, no network)
  setInterval(btn,2000);setTimeout(btn,300);
