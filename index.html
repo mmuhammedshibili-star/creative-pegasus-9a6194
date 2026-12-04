@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V168 Incentive save fix, report tabs, staff month salary</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V169 Cash by staff table, Today tab, doctor card accent</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5575,7 +5575,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='168';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='169';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6570,15 +6570,16 @@ body.doctor-mode #dispenser .dispenser-simple-payment,body.doctor-mode #online a
 /* card badges + doctor colours */
 .v155-badge{display:block!important;text-align:right;font-size:10px;font-weight:600;line-height:1.1;letter-spacing:.2px;opacity:.2;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0b3d27;margin:-8px 0 2px}
 html body article.v155-b>span.v155-badge,html body article.v155-b.cz>span.v155-badge,html body article.v155-b.cz:not(.open)>span.v155-badge{display:block!important}
-article.v155-doc.v155-done .v155-badge{color:#fff;opacity:.45}
-article.v155-doc.v155-done .cz-sum *{color:#fff!important}
+
+
 /* V158: smaller amount on the collapsed patient row */
 .cz-a{font-size:17px!important}
 .cz-a.none{font-size:15px!important}
-article.v155-doc{background:#fde8e8!important;border-color:#f5a3a3!important}
-article.v155-doc.v155-done{background:#ef4444!important;border-color:#b91c1c!important}
+article.v155-doc{border-left:6px solid #f43f5e!important;box-shadow:inset 0 0 0 1px #fecdd3!important}
+article.v155-doc .v155-badge{color:#be123c!important;opacity:.55!important}
+article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f2!important}
 
-article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.dispenser-card-head .dispenser-patient-meta{color:#fff}
+
 </style>
 <script>
 /* V155: Doctor portal for non-owner doctors (staff accounts marked "Doctor").
@@ -7124,11 +7125,10 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    if(!p)continue;const pd=dk(p.date);if(window.__v166cm==='month'?pd.slice(0,7)!==day.slice(0,7):pd!==day)continue;const a=Math.max(0,N(p.amount));if(!a)continue;
    const who=String(p.receivedBy||p.recordedBy||'Owner').trim()||'Owner';
    if(String(p.method||'cash')==='cash'){by[who]=(by[who]||0)+a;tot+=a;}else{gp[who]=(gp[who]||0)+a;gtot+=a;}}
-  const names=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  const names=[...new Set([...Object.keys(by),...Object.keys(gp)])].sort((a,b)=>((by[b]||0)+(gp[b]||0))-((by[a]||0)+(gp[a]||0)));
   const mon=window.__v166cm==='month';
   c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">💵 ഓരോ സ്റ്റാഫും വാങ്ങിയ Cash <span class="muted" style="font-weight:600;font-size:13px">('+E(mon?new Date(day+'T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}):new Date(day+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))+')</span></h3><div style="display:flex;gap:6px"><button type="button" class="btn'+(mon?'':' primary')+'" data-v166cm="day">ആ ദിവസം</button><button type="button" class="btn'+(mon?' primary':'')+'" data-v166cm="month">ആ മാസം മുഴുവൻ</button></div></div>'+
-   '<div class="v165-cash">'+(names.length?names.map(n=>'<div><span>'+E(n)+'</span><b>'+rs(by[n])+'</b>'+(gp[n]?'<span style="margin-top:2px">GPay '+rs(gp[n])+'</span>':'')+'</div>').join(''):'<div><span>ഈ ദിവസം cash ഇല്ല</span><b>₹0</b></div>')+
-   '<div class="tot"><span>ആകെ Cash</span><b>'+rs(tot)+'</b><span style="margin-top:2px">GPay ആകെ '+rs(gtot)+'</span></div></div>';
+   (names.length?'<div class="tablewrap"><table class="v166-t" style="font-size:15px"><thead><tr><th>സ്റ്റാഫ്</th><th class="n">💵 Cash</th><th class="n">📱 Google Pay</th><th class="n">ആകെ</th></tr></thead><tbody>'+names.map(n=>'<tr><td><b>'+E(n)+'</b></td><td class="n">'+rs(by[n]||0)+'</td><td class="n">'+rs(gp[n]||0)+'</td><td class="n"><b>'+rs((by[n]||0)+(gp[n]||0))+'</b></td></tr>').join('')+'</tbody><tfoot><tr style="font-weight:900;background:#eef5f0"><td>ആകെ</td><td class="n">'+rs(tot)+'</td><td class="n">'+rs(gtot)+'</td><td class="n">'+rs(tot+gtot)+'</td></tr></tfoot></table></div>':'<div class="muted">ഈ '+(mon?'മാസം':'ദിവസം')+' ആരും പണം വാങ്ങിയിട്ടില്ല.</div>');
  }
  document.addEventListener('change',e=>{if(e.target&&e.target.id==='reportDate')setTimeout(cashCard,50);});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v166cm]');if(!b)return;window.__v166cm=b.dataset.v166cm;cashCard();});
@@ -7270,6 +7270,8 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
 #reports[data-v168p="total"] [data-v168]:not([data-v168="total"]):not([data-v168="all"]),
 #reports[data-v168p="edit"] [data-v168]:not([data-v168="edit"]):not([data-v168="all"]){display:none!important}
 #reports[data-v168p="edit"] > .card:not(#v140EditList){display:none!important}
+#reports.v168-today #reportDate{display:none}
+#reports.v168-today label[for="reportDate"]{display:none}
 .v168-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .v168-sal{background:#fff;border:1px dashed #cfdcd5;border-radius:12px;padding:10px;margin-top:10px}
 </style>
@@ -7280,7 +7282,7 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
  const rs=v=>'₹'+Math.round(N(v)).toLocaleString('en-IN');
- const PANES=[['day','📅 ദിവസം'],['month','🗓 മാസം'],['total','📊 ആകെ കണക്ക്'],['edit','✎ Edit history']];
+ const PANES=[['today','⭐ ഇന്ന്'],['day','📅 തീയതി'],['month','🗓 മാസം'],['total','📊 ആകെ കണക്ക്'],['edit','✎ Edit history']];
  function arrange(){
   const sec=document.getElementById('reports');if(!sec||window.misriyyaRole!=='owner')return;
   const main=[...sec.children].find(c=>c.classList.contains('card')&&c.querySelector('#dailyPayBreak'));if(!main)return;
@@ -7306,8 +7308,11 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
   }
   const cash=document.getElementById('v165Cash');if(cash){cash.dataset.v168='day';const dRow=document.getElementById('reportDate')&&document.getElementById('reportDate').closest('.row');if(dRow&&dRow.nextElementSibling!==cash)dRow.insertAdjacentElement('afterend',cash);}
   const ed=document.getElementById('v140EditList');if(ed)ed.dataset.v168='edit';
-  let cur='day';try{cur=localStorage.getItem('v168pane')||'day';}catch(_){}
-  sec.dataset.v168p=cur;document.querySelectorAll('#v168Nav button').forEach(b=>b.classList.toggle('on',b.dataset.v168b===cur));
+  let cur='today';try{cur=localStorage.getItem('v168pane')||'today';}catch(_){}
+  // ⭐ ഇന്ന് = the day view fixed to today (date picker hidden)
+  const rd=document.getElementById('reportDate');
+  if(cur==='today'&&rd){const t=new Date(),ts=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(rd.value!==ts){rd.value=ts;rd.dispatchEvent(new Event('change',{bubbles:true}));rd.dispatchEvent(new Event('input',{bubbles:true}));}}
+  sec.dataset.v168p=cur==='today'?'day':cur;sec.classList.toggle('v168-today',cur==='today');document.querySelectorAll('#v168Nav button').forEach(b=>b.classList.toggle('on',b.dataset.v168b===cur));
  }
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v168b]');if(!b)return;try{localStorage.setItem('v168pane',b.dataset.v168b);}catch(_){}arrange();window.scrollTo({top:0});});
  setInterval(arrange,800);
