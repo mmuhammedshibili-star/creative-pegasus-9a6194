@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V180 Stock taken only when dispensed / packed</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V181 Low stock list tidy</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5596,7 +5596,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='180';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='181';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7710,7 +7710,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  const rm=window.renderMeds;window.renderMeds=function(){const r=rm.apply(this,arguments);try{cats();}catch(_){}return r;};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v179cat]');if(!b)return;window.v179Cat=b.dataset.v179cat;try{localStorage.setItem('v179cat',window.v179Cat);}catch(_){}window.renderMeds();});
  // ---- low stock ----
- function bottles(name,stock,unit){try{const sp=window.skuSpec&&window.skuSpec(name);if(sp&&sp.tabs>0&&/tab/i.test(unit||'tablet')){const b=Math.floor(stock/sp.tabs),r=Math.round(stock-b*sp.tabs);return ' ≈ '+b+' ബോട്ടിൽ'+(r>0?' + '+r+' ടാബ്':'');}}catch(_){}return '';}
+ function bottles(name,stock,unit){try{const sp=window.skuSpec&&window.skuSpec(name);if(sp&&sp.tabs>0&&!/bottle|ml/i.test(unit||'')){const b=Math.floor(stock/sp.tabs),r=Math.round(stock-b*sp.tabs);return ' ≈ '+b+' ബോട്ടിൽ'+(r>0?' + '+r+' ടാബ്':'');}}catch(_){}return '';}
  function alertTxt(x){try{const sp=window.skuSpec&&window.skuSpec(x.name);if(sp&&sp.tabs>0&&/tab/i.test(x.unit||'tablet')&&x.low>0)return Math.round(x.low/sp.tabs*10)/10+' ബോട്ടിൽ';}catch(_){}return String(x.low);}
  function localLow(){return (data.meds||[]).filter(m=>has(m.stockQty)&&(N(m.stockQty)<=0||(N(m.lowStockLevel)>0&&N(m.stockQty)<=N(m.lowStockLevel)))).map(m=>({name:m.name,stock:N(m.stockQty),low:N(m.lowStockLevel),unit:m.unit||''})).sort((a,b)=>a.stock/(a.low||1)-b.stock/(b.low||1));}
  function modal(html){document.querySelectorAll('.v179-ov').forEach(x=>x.remove());const ov=document.createElement('div');ov.className='v179-ov';ov.innerHTML='<div class="v179-box">'+html+'</div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-v179x]'))ov.remove();});return ov;}
@@ -7719,7 +7719,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
   const n=document.getElementById('v179LowN');if(n&&list)n.textContent=list.length?list.length+' മരുന്ന് കുറവ്':'എല്ലാം ഉണ്ട് ✓';
   const box=ov.querySelector('.v179-box');
   box.innerHTML=head('⚠️ Low stock'+(list?' ('+list.length+')':''))+(list===null?'<div class="muted">Loading…</div>':!list.length?'<div class="muted">എല്ലാ മരുന്നും ആവശ്യത്തിന് ഉണ്ട് ✓</div>':
-   '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Stock, Low alert എണ്ണത്തിലോ അതിൽ താഴെയോ. ➕ അമർത്തിയാൽ Add Stock-ൽ ചേരും.</div>'+list.map(x=>'<div class="v179-li'+(x.stock<=0?' out':'')+'"><span><b>'+E(x.name)+'</b><br><small style="color:'+(x.stock<=0?'#b42318':'#92400e')+'">'+(x.stock<=0?'തീർന്നു':E(x.stock)+' '+E(x.unit||'')+E(bottles(x.name,x.stock,x.unit)))+' · alert '+E(alertTxt(x))+'</small></span><button type="button" class="btn primary" data-v179add="'+E(x.name)+'">➕</button></div>').join(''));
+   '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Stock, Low alert എണ്ണത്തിലോ അതിൽ താഴെയോ. ➕ അമർത്തിയാൽ Add Stock-ൽ ചേരും.</div>'+list.map(x=>'<div class="v179-li'+(x.stock<=0?' out':'')+'"><span><b>'+E(x.name)+'</b><br><small style="color:'+(x.stock<=0?'#b42318':'#92400e')+'">'+(x.stock<=0?'തീർന്നു':E(x.stock)+' '+E(/^(1|unit|)$/i.test(String(x.unit||'').trim())?(bottles(x.name,1,x.unit)?'ടാബ്':((()=>{try{const sp=window.skuSpec&&window.skuSpec(x.name);return sp&&sp.rate>0&&!(sp.tabs>0);}catch(_){return false;}})()?'ബോട്ടിൽ':'')):x.unit)+E(bottles(x.name,x.stock,x.unit)))+'</small></span><button type="button" class="btn primary" data-v179add="'+E(x.name)+'">➕</button></div>').join(''));
  }
  async function openLow(){
   if(!isOwner()&&!isStaff())return;const ov=modal('');
