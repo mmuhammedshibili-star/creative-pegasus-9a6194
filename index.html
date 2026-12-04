@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V166 Staff product-wise detail</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V167 Staff tabs, delete, punch details, slab save</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2379,7 +2379,7 @@ updateDash();
     try{
       const res=await cloudApi({action:'list_staff'}); cloudStaffCache=res.staff||[];window.v123StaffList=cloudStaffCache;setTimeout(()=>{try{window.v123Refresh&&window.v123Refresh();}catch(_){}},50);
       if(!cloudStaffCache.length){el.innerHTML='<p class="muted">No cloud staff accounts yet. Add the first staff member using the form.</p>';return;}
-      el.innerHTML='<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Monthly salary</th><th>Shift</th><th>Status</th><th>Action</th></tr></thead><tbody>'+cloudStaffCache.map(x=>`<tr><td>${esc(x.display_name)}${x.is_doctor?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:2px 8px">🩺 Doctor · '+esc(x.doctor_code||'')+'</span><div style="font-size:12px;color:#5b6b64">'+esc(x.doctor_degree||'Degree ഇല്ല')+' <button type="button" class="btn" style="padding:2px 8px;font-size:11px" data-v157deg="'+esc(x.user_id)+'" data-cur="'+esc(x.doctor_degree||'')+'">✏ Degree</button></div>':''}</td><td>${esc(x.username)}</td><td>${money(x.monthly_salary||0)}</td><td>${esc(String(x.shift_start||'').slice(0,5))}–${esc(String(x.shift_end||'').slice(0,5))}</td><td>${x.is_active?'Active':'Disabled'}</td><td><button type="button" class="btn" data-v161edit="${esc(x.user_id)}" data-name="${esc(x.display_name)}" data-sal="${esc(x.monthly_salary)}" data-ss="${esc(String(x.shift_start||'').slice(0,5))}" data-se="${esc(String(x.shift_end||'').slice(0,5))}">✏ Edit</button> <button class="btn" onclick="toggleStaffAccount('${esc(x.user_id)}')">${x.is_active?'Disable':'Enable'}</button> <button class="btn" onclick="resetStaffPassword('${esc(x.user_id)}')">പാസ്‌വേഡ് മാറ്റുക</button></td></tr>`).join('')+'</tbody></table></div>';
+      el.innerHTML='<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Monthly salary</th><th>Shift</th><th>Status</th><th>Action</th></tr></thead><tbody>'+cloudStaffCache.map(x=>`<tr><td>${esc(x.display_name)}${x.is_doctor?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:2px 8px">🩺 Doctor · '+esc(x.doctor_code||'')+'</span><div style="font-size:12px;color:#5b6b64">'+esc(x.doctor_degree||'Degree ഇല്ല')+' <button type="button" class="btn" style="padding:2px 8px;font-size:11px" data-v157deg="'+esc(x.user_id)+'" data-cur="'+esc(x.doctor_degree||'')+'">✏ Degree</button></div>':''}</td><td>${esc(x.username)}</td><td>${money(x.monthly_salary||0)}</td><td>${esc(String(x.shift_start||'').slice(0,5))}–${esc(String(x.shift_end||'').slice(0,5))}</td><td>${x.is_active?'Active':'Disabled'}</td><td style="white-space:nowrap"><button type="button" class="btn" data-v167del="${esc(x.user_id)}" data-name="${esc(x.display_name)}" style="color:#b42318;border-color:#f5c2c2">🗑 Delete</button> <button type="button" class="btn" data-v161edit="${esc(x.user_id)}" data-name="${esc(x.display_name)}" data-sal="${esc(x.monthly_salary)}" data-ss="${esc(String(x.shift_start||'').slice(0,5))}" data-se="${esc(String(x.shift_end||'').slice(0,5))}">✏ Edit</button> <button class="btn" onclick="toggleStaffAccount('${esc(x.user_id)}')">${x.is_active?'Disable':'Enable'}</button> <button class="btn" onclick="resetStaffPassword('${esc(x.user_id)}')">പാസ്‌വേഡ് മാറ്റുക</button></td></tr>`).join('')+'</tbody></table></div>';
     }catch(e){el.innerHTML='<p class="muted">Could not load cloud staff: '+esc(e.message||String(e))+'</p>';}
   };
   window.saveStaffAccount=async function(){
@@ -5573,7 +5573,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='166';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='167';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5760,7 +5760,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    draft.products.map((p,i)=>'<div class="v123-pbox"><div class="v123-prod"><select data-v123p="'+i+'">'+opt(p.name)+'</select><input type="number" min="0" step="0.5" inputmode="decimal" data-v123r="'+i+'" value="'+E(p.perUnit||'')+'" placeholder="₹ / എണ്ണം"><button type="button" class="btn" data-v123del="'+i+'" aria-label="Remove">✕</button></div>'+
     (p.slabs||[]).map((x,j)=>'<div class="v123-slab"><span>എണ്ണം</span><input type="number" min="1" step="1" inputmode="numeric" data-v123sa="'+i+'_'+j+'" value="'+E(x.above||'')+'" placeholder="200"><span>കടന്നാൽ ₹</span><input type="number" min="0" step="0.5" inputmode="decimal" data-v123sr="'+i+'_'+j+'" value="'+E(x.rate||'')+'" placeholder="7"><button type="button" class="btn" data-v123sdel="'+i+'_'+j+'" aria-label="Remove slab">✕</button></div>').join('')+
     '<button type="button" class="btn" style="font-size:12px;padding:6px 10px" data-v123sadd="'+i+'">+ Slab</button></div>').join('')+
-   '<button type="button" class="btn" id="v123Add">+ Product ചേർക്കുക</button>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" id="v123Add">+ Product ചേർക്കുക</button><button type="button" class="btn primary" id="v167SaveP">💾 Products &amp; Slabs Save</button></div>'+
    '<h3 style="margin:16px 0 4px;font-size:15px">ഈ മാസം ഓരോ സ്റ്റാഫും</h3><div class="v123-sub" style="margin-bottom:8px">☑ ടിക്ക് ഉള്ള സ്റ്റാഫിന് മാത്രം incentive. ടിക്ക് മാറ്റി Save ചെയ്യുക.</div>'+
    (staff.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>Staff</th><th>Sold</th><th>Online follow-up<div style="font-size:10px;font-weight:600;color:#5b6b64">Fee മാത്രം / Fee + മരുന്ന് paid · ₹ ഒന്നിന്</div></th><th>New case<div style="font-size:10px;font-weight:600;color:#5b6b64">എണ്ണം · ₹ ഒന്നിന്</div></th><th style="text-align:right">Incentive</th><th style="text-align:right">Salary + Incentive</th></tr></thead><tbody>'+
     staff.map(s=>{const u=key(s.username),r=window.v123Calc(s.display_name,null,u),on=!draft.off.includes(u),fr=N(draft.fu.rates[u]||0),frm=N((draft.fu.ratesMed||{})[u]||0),fa=r.fuFee*fr+r.fuMed*(frm||fr),nr=N(draft.nc.rates[u]||0),na=r.ncCount*nr,inc=(on?r.incentive:0)+fa+na;return '<tr'+(on?'':' style="opacity:.6"')+'><td><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-v132on="'+E(u)+'"'+(on?' checked':'')+' style="width:20px;height:20px;margin-top:2px;flex:none"><span><b>'+E(s.display_name)+'</b><div class="muted" style="font-size:11px">@'+E(s.username)+(on?'':' · incentive ഇല്ല')+'</div></span></label></td><td>'+r.units+'</td><td style="white-space:nowrap;font-size:12px"><div>Fee മാത്രം: <b>'+r.fuFee+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v141rate="'+E(u)+'" value="'+(fr||'')+'" placeholder="₹" style="width:62px"></div><div style="margin-top:3px">Fee+മരുന്ന്: <b>'+r.fuMed+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v165med="'+E(u)+'" value="'+(frm||'')+'" placeholder="₹" style="width:62px"></div>'+(r.fuPend?'<div class="muted">Pay ചെയ്യാത്തത്: '+r.fuPend+'</div>':'')+'</td><td style="white-space:nowrap"><b>'+r.ncCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v153nc="'+E(u)+'" value="'+(nr||'')+'" placeholder="₹" style="width:70px"></td><td style="text-align:right;white-space:nowrap">'+(on||fa||na?rs(inc):'—')+'</td><td style="text-align:right;white-space:nowrap"><b>'+rs(N(s.monthly_salary)+inc)+'</b></td></tr>';}).join('')+'</tbody></table></div>'
@@ -5778,6 +5778,8 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   {const d=document.getElementById('v141Def');if(d)draft.fu.def=d.value;}
   document.querySelectorAll('[data-v123sa],[data-v123sr]').forEach(i=>{const [a,b]=(i.dataset.v123sa||i.dataset.v123sr).split('_').map(Number);const x=draft.products[a]&&draft.products[a].slabs[b];if(!x)return;if(i.dataset.v123sa!=null)x.above=Math.round(N(i.value));else x.rate=N(i.value);});
  }
+ // V167: every typed value goes into the draft at once, so the 20-second refresh can never wipe it
+ document.addEventListener('input',e=>{if(draft&&e.target&&e.target.closest&&e.target.closest('#v123Owner'))readInputs();});
  document.addEventListener('change',e=>{
   const t=e.target;if(!draft)return;
   if(t.matches&&t.matches('[data-v132on]')){readInputs();const u=t.dataset.v132on;draft.off=draft.off.filter(x=>x!==u);if(!t.checked)draft.off.push(u);ownerCard();return;}
@@ -5790,10 +5792,10 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const d=e.target.closest('[data-v123del]');if(d){readInputs();draft.products.splice(Number(d.dataset.v123del),1);ownerCard();return;}
   const sa=e.target.closest('[data-v123sadd]');if(sa){readInputs();const p=draft.products[Number(sa.dataset.v123sadd)];if(p){p.slabs=p.slabs||[];const last=p.slabs[p.slabs.length-1];p.slabs.push({above:last?last.above+100:100,rate:''});}ownerCard();return;}
   const sd=e.target.closest('[data-v123sdel]');if(sd){readInputs();const [a,b]=sd.dataset.v123sdel.split('_').map(Number);if(draft.products[a])draft.products[a].slabs.splice(b,1);ownerCard();return;}
-  if(e.target.closest('#v123Save')){
+  if(e.target.closest('#v123Save,#v167SaveP')){
    readInputs();
    document.querySelectorAll('[data-v123t]').forEach(i=>{const v=N(i.value);if(v>0)draft.targets[i.dataset.v123t]=Math.round(v);else delete draft.targets[i.dataset.v123t];});
-   const products=draft.products.filter(p=>p.name&&N(p.perUnit)>0).map(p=>({name:String(p.name).trim(),perUnit:N(p.perUnit),slabs:(p.slabs||[]).map(x=>({above:Math.round(N(x.above)),rate:N(x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)}));
+   const products=draft.products.filter(p=>p.name&&(N(p.perUnit)>0||(p.slabs||[]).some(x=>N(x.rate)>0))).map(p=>({name:String(p.name).trim(),perUnit:N(p.perUnit),slabs:(p.slabs||[]).map(x=>({above:Math.round(N(x.above)),rate:N(x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)}));
    const seen=new Set();for(const p of products){if(seen.has(key(p.name))){alert(p.name+' രണ്ടുതവണ ചേർത്തിട്ടുണ്ട്.');return;}seen.add(key(p.name));}
    data.settings=data.settings||{};const names={};for(const s of (window.v123StaffList||[]))if(s&&s.username)names[key(s.username)]=s.display_name||s.username;
    data.settings.incentives={products,targets:{...draft.targets},off:[...draft.off],fu:{def:draft.fu.def,rates:{...draft.fu.rates},ratesMed:{...(draft.fu.ratesMed||{})},names},nc:{rates:{...draft.nc.rates}},updatedAt:new Date().toISOString()};
@@ -5803,7 +5805,9 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
  });
  function tick(){try{staffCard();}catch(_){}try{const s=$('staffaccounts');if(s&&s.classList.contains('active'))ownerCard();}catch(_){}}
  document.addEventListener('click',e=>{if(e.target.closest('button[data-tab="staffaccounts"],button[data-tab="dashboard"]'))setTimeout(()=>{draft=null;tick();},400);});
- setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v123Owner')))tick();},20000);
+ setInterval(()=>{if(!document.hidden&&!window.__v167dirty&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v123Owner')))tick();},20000);
+ document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#v123Owner'))window.__v167dirty=true;});
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v123Save,#v167SaveP'))setTimeout(()=>{window.__v167dirty=false;},0);});
  setTimeout(tick,3000);
  window.v123Refresh=tick;
 })();
@@ -5971,7 +5975,10 @@ document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&
      A++;return '<i class="A" title="'+x.ds+' · absent">'+x.d+'</i>';}).join('');
     const perDay=doc&&Object.keys(HR.per).length?'<details style="margin-top:4px;font-size:12.5px"><summary style="cursor:pointer;color:#0b5d3b;font-weight:700">ദിവസം തിരിച്ചുള്ള മണിക്കൂർ</summary>'+Object.keys(HR.per).sort().map(d=>'<div>'+E(new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+' — <b>'+fmtH(HR.per[d])+'</b></div>').join('')+'</details>':'';
     const hrs='<td style="white-space:nowrap"><b>'+fmtH(HR.tot)+'</b>'+(HR.open?'<div style="font-size:11px;color:#b45309">'+HR.open+' Punch Out ഇല്ല</div>':'')+'</td>';
-    return '<tr><td><b>'+E(s.display_name)+'</b>'+(doc?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:1px 7px">🩺 Doctor</span>':'')+'<div class="dots">'+dots+'</div>'+perDay+'</td><td class="p">'+P+'</td><td class="a">'+(doc?'—':A)+'</td><td>'+(doc?'—':L)+'</td><td class="a">'+(!doc&&Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td>'+hrs+'</tr>';}).join('');
+    const plist=recs.filter(r=>r.staff_id===s.user_id).sort((a,b)=>String(a.punch_in_at).localeCompare(String(b.punch_in_at)));
+    const tmv=iso=>iso?new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}):'—';
+    const pdet='<div class="v167-pl" data-v167pl="'+E(s.user_id)+'" style="display:none;margin-top:6px">'+(plist.length?'<table class="v166-t"><thead><tr><th>ദിവസം</th><th>In</th><th>Out</th><th class="n">Late</th><th class="n">മണിക്കൂർ</th></tr></thead><tbody>'+plist.map(r=>{const h=r.punch_out_at?(Date.parse(r.punch_out_at)-Date.parse(r.punch_in_at))/36e5:0;return '<tr'+(r.is_late?' style="background:#fff4e5"':'')+'><td>'+E(new Date(r.work_date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+'</td><td>'+tmv(r.punch_in_at)+'</td><td>'+(r.punch_out_at?tmv(r.punch_out_at):(r.punch_out_missed?'<span style="color:#b42318">മറന്നു</span>':'—'))+'</td><td class="n">'+(r.is_late?'<b style="color:#b45309">'+(Number(r.late_minutes)||0)+' മിനിറ്റ്</b>':'—')+'</td><td class="n">'+(h?fmtH(h):'—')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="muted">Punch ഇല്ല</div>')+'</div>';
+    return '<tr><td><b class="v167-nm" data-v167nm="'+E(s.user_id)+'" style="cursor:pointer">▸ '+E(s.display_name)+'</b>'+(doc?' <span style="font-size:11px;font-weight:800;background:#fde8e8;color:#b91c1c;border-radius:999px;padding:1px 7px">🩺 Doctor</span>':'')+'<div class="dots">'+dots+'</div>'+perDay+pdet+'</td><td class="p">'+P+'</td><td class="a">'+(doc?'—':A)+'</td><td>'+(doc?'—':L)+'</td><td class="a">'+(!doc&&Math.floor(L/3)?'−₹'+Math.floor(L/3)*100:'—')+'</td>'+hrs+'</tr>';}).join('');
    out.innerHTML='<div class="muted" style="margin-bottom:8px">Working days: <b>'+work.length+'</b> · Holidays: <b>'+hols+'</b> (Sunday, ചേർത്ത holiday, ആരും punch ചെയ്യാത്ത ദിവസം)</div>'+
     '<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Present</th><th>Absent</th><th>Late</th><th>Late cut</th><th>Hours</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Staff ഇല്ല</td></tr>')+'</tbody></table></div>'+
     '<div class="muted" style="font-size:12px;margin-top:6px">🟩 Present · 🟧 Late · 🟥 Absent · ⬜ Holiday · ▫ വരാനുള്ള ദിവസം · ഓരോ 3 Late-നും ₹100 സാലറിയിൽ നിന്ന് കട്ട്</div>'+dayGrid();
@@ -7193,6 +7200,63 @@ article.v155-doc.v155-done>.dispenser-card-head h3,article.v155-doc.v155-done>.d
    (rows?'<table class="v166-t"><thead><tr><th>Product</th><th class="n">എണ്ണം</th><th class="n">Collection</th><th class="n">Incentive rate</th></tr></thead><tbody>'+rows+'</tbody></table><div class="muted" style="font-size:11.5px;margin-top:4px">🎯 = incentive ഉള്ള product</div>':'<div class="muted">ഈ മാസം Medicine Sale ഇല്ല.</div>');
  };
  document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('tr.v166-r');if(!r)return;const d=document.querySelector('tr[data-v166d="'+r.dataset.v166+'"]');if(!d)return;const open=d.style.display==='none';d.style.display=open?'':'none';const b=r.querySelector('td b');if(b)b.textContent=b.textContent.replace(/^[▸▾] /,open?'▾ ':'▸ ');});
+})();
+</script>
+<style>
+#v167Nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f8f6);padding:6px 0}
+#v167Nav button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}
+#v167Nav button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+#staffaccounts.v167 > .grid{grid-template-columns:1fr!important}
+.v167-my{background:#fff;border:1px solid #dfe9e3;border-radius:16px;padding:14px;margin:12px 0}
+.v167-my .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.v167-my .k div{background:#f4f8f6;border-radius:12px;padding:8px 10px}.v167-my .k span{display:block;font-size:11.5px;color:#5b6b64;font-weight:700}.v167-my .k b{font-size:18px}
+</style>
+<script>
+/* V167: Staff Management in tidy sub-tabs · delete staff · punch details for Owner (tap name) and for staff (my month) */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ // ---- sub-tabs ----
+ const PANES=[['list','👥 Staff ലിസ്റ്റ്'],['add','➕ പുതിയ Staff / Doctor'],['inc','🎯 Incentive settings'],['pay','💰 മാസ ശമ്പളം']];
+ function cards(){const sec=document.getElementById('staffaccounts');if(!sec)return {};const g=sec.querySelector('.grid');const kids=g?[...g.children]:[];
+  return {add:kids.find(k=>k.querySelector&&k.querySelector('#staffFullName')),list:kids.find(k=>k.querySelector&&k.querySelector('#staffAccountsList')),inc:document.getElementById('v123Owner'),pay:document.getElementById('v164Pay')};}
+ function apply(){
+  const sec=document.getElementById('staffaccounts');if(!sec||window.misriyyaRole!=='owner')return;
+  let nav=document.getElementById('v167Nav');
+  if(!nav){nav=document.createElement('div');nav.id='v167Nav';nav.innerHTML=PANES.map(([k,l])=>'<button type="button" data-v167p="'+k+'">'+l+'</button>').join('');sec.insertBefore(nav,sec.firstChild);sec.classList.add('v167');}
+  let cur='list';try{cur=localStorage.getItem('v167pane')||'list';}catch(_){}
+  const c=cards();for(const [k] of PANES){if(c[k])c[k].style.display=k===cur?'':'none';}
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v167p===cur));
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v167p]');if(!b)return;try{localStorage.setItem('v167pane',b.dataset.v167p);}catch(_){}apply();window.scrollTo({top:0});});
+ setInterval(apply,800);
+ // ---- delete staff ----
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-v167del]');if(!b||window.misriyyaRole!=='owner')return;
+  const nm=b.dataset.name||'';if(!confirm(nm+' — ഈ സ്റ്റാഫിനെ ഡിലീറ്റ് ചെയ്യണോ?\n\nLogin ചെയ്യാൻ പറ്റാതാകും, ലിസ്റ്റിൽ നിന്ന് മാറും. പഴയ ബില്ലുകളും attendance-ഉം മാറില്ല.'))return;
+  if(prompt('ഉറപ്പാക്കാൻ DELETE എന്ന് ടൈപ്പ് ചെയ്യുക')!=='DELETE')return;
+  b.disabled=true;try{await window.misriyyaAttendanceApi({action:'delete_staff',user_id:b.dataset.v167del});try{await window.renderStaffAccounts();}catch(_){}}catch(err){b.disabled=false;alert('ഡിലീറ്റ് ആയില്ല: '+(err.message||err));}});
+ // ---- owner: tap a name in Monthly attendance → punch list ----
+ document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-v167nm]');if(!n)return;const d=document.querySelector('[data-v167pl="'+n.dataset.v167nm+'"]');if(!d)return;const o=d.style.display==='none';d.style.display=o?'':'none';n.textContent=n.textContent.replace(/^[▸▾] /,o?'▾ ':'▸ ');});
+ // ---- staff: my punches this month ----
+ function myCard(){
+  if(window.misriyyaRole!=='staff')return;const hist=document.getElementById('staffAttendanceHistory');if(!hist||document.getElementById('v167My'))return;
+  const d=document.createElement('div');d.className='v167-my';d.id='v167My';const now=new Date();
+  d.innerHTML='<h3 style="margin:0">📋 എന്റെ Punch വിവരങ്ങൾ</h3><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input type="month" id="v167MM" value="'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'" style="max-width:190px"><button type="button" class="btn primary" id="v167MGo">കാണിക്കുക</button></div><div id="v167MOut" style="margin-top:8px"></div>';
+  hist.insertAdjacentElement('beforebegin',d);
+ }
+ async function myShow(){
+  const out=document.getElementById('v167MOut'),m=document.getElementById('v167MM').value;out.innerHTML='<div class="muted">Loading…</div>';
+  try{const r=await window.misriyyaAttendanceApi({action:'my_month',month:m});const rec=r.records||[];
+   const tm=iso=>iso?new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}):'—';
+   const days=new Set(rec.map(x=>x.work_date)).size,late=rec.filter(x=>x.is_late).length;let hrs=0;for(const x of rec)if(x.punch_out_at)hrs+=(Date.parse(x.punch_out_at)-Date.parse(x.punch_in_at))/36e5;
+   const cut=Math.floor(late/3)*100,left=3-(late%3);
+   out.innerHTML='<div class="k"><div><span>വന്ന ദിവസം</span><b>'+days+'</b></div>'+(r.is_doctor?'':'<div><span>Late</span><b style="color:#b45309">'+late+'</b></div><div><span>Late cut</span><b style="color:#b42318">'+(cut?'−₹'+cut:'₹0')+'</b></div>')+'<div><span>ആകെ മണിക്കൂർ</span><b>'+Math.floor(hrs)+'h '+String(Math.round(hrs*60)%60).padStart(2,'0')+'m</b></div></div>'+
+    (r.is_doctor?'':'<div class="muted" style="font-size:12.5px">Shift '+E(r.shift_start)+' · '+N(r.grace)+' മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ Late · ഓരോ 3 Late-നും ₹100 കട്ട്'+(late%3?' · ഇനി '+left+' Late കൂടി ആയാൽ അടുത്ത ₹100':'')+'</div>')+
+    (rec.length?'<div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>ദിവസം</th><th>In</th><th>Out</th><th>Late</th><th>മണിക്കൂർ</th></tr></thead><tbody>'+rec.map(x=>{const h=x.punch_out_at?(Date.parse(x.punch_out_at)-Date.parse(x.punch_in_at))/36e5:0;return '<tr'+(x.is_late?' style="background:#fff4e5"':'')+'><td>'+E(new Date(x.work_date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+'</td><td>'+tm(x.punch_in_at)+'</td><td>'+(x.punch_out_at?tm(x.punch_out_at):(x.punch_out_missed?'<span style="color:#b42318">മറന്നു</span>':'—'))+'</td><td>'+(x.is_late?'<b style="color:#b45309">'+N(x.late_minutes)+' മിനിറ്റ്</b>':'—')+'</td><td>'+(h?Math.floor(h)+'h '+String(Math.round(h*60)%60).padStart(2,'0')+'m':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="muted">ഈ മാസം Punch ഇല്ല</div>');
+  }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v167MGo'))myShow();});
+ setInterval(myCard,1500);
 })();
 </script>
 </body></html>
