@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V169 Cash by staff table, Today tab, doctor card accent</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V170 Sikanjabeen portal</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3869,19 +3869,21 @@ window.addFeeRecord=function(info){
 <script>
 (function(){
  const SPEC=[
- ["ACV",310,25,13],["Bone Active | Bone Active Plus",390,25,16],["Cardio Care",330,30,12],["Clear Gut",350,30,12],
- ["Cure Cumin",0,0,15],["Digest Pro | DigestPro",360,0,0],["Harmonix | Harmonix Syrup",480,0,0],["Digest Aid",690,25,28],["Fortica Bone | Fortica",520,25,22],
- ["Fertility",410,30,14],["Gastro Solve",340,30,12],["Garcinia",290,30,11],["Gut Flora Balance | Gut Flora Balamnce",640,25,25.5],
- ["Gluta+ Glutathion | Gluta Glutathion",990,25,40.5],["Glucosamine",350,30,12.5],["Glyco Balance",390,30,13],["Gut Pro Biotic",980,25,40],
- ["Herbo Max",510,30,18],["Infinity | Infinity Drive | Infinty Drive | Infintiy Drive",650,10,65],["Immune Plus",490,30,17],
- ["Luminox 4 | Luminox",330,25,14],["Max L Arg | Max L Ar",380,25,16],["Nutrivit",340,30,12],["Nutri Zen",290,30,10],["Neuro Care",440,25,18],
- ["Orthogen Pain Free | Orthogen",450,25,18.5],["Platelet Pro",410,25,17],["Prost Aid",360,25,15],["Respi Care | Resp Care",550,30,19],
- ["Slim Fit",380,30,13],["Vitalia",380,30,13],["Gastromint | Gastro Mint",320,20,16],["Ashwagandha",330,30,11],["Arthrosure",440,25,18],
- ["Femocare",450,25,18],["Thyrocare",480,25,19.2],["Sleep Aid",450,25,18],["Femorine Plus",480,25,19.2],["Femorise",480,25,19.2]];
+ // V170: Sikanjabeen supplier rate list (rate per bottle, tabs per bottle, rate per tab) — from the Sikanjabeen rate list PDF
+ ["ACV",310,25,12.4],["Bone Active | Bone Active Plus",390,25,15.6],["Cardio Care",330,30,11],["Clear Gut",350,30,11.7],
+ ["Cure Cumin",0,0,15],["Digest Pro | DigestPro",360,0,0],["Harmonix | Harmonix Syrup",490,0,0],["Digest Aid",690,25,27.6],["Fortica Bone | Fortica",520,25,20.8],
+ ["Fertility",410,30,13.7],["Gastro Solve",340,30,11.4],["Garcinia",290,30,9.7],["Gut Flora Balance | Gut Flora Balamnce",640,25,25.6],
+ ["Gluta+ Glutathion | Gluta Glutathion",990,25,39.6],["Glucosamine",350,30,11.7],["Glyco Balance",390,30,13],["Gut Pro Biotic",980,25,39.2],
+ ["Herbo Max",510,30,17],["Infinity | Infinity Drive | Infinty Drive | Infintiy Drive",650,10,65],["Immune Plus",490,30,16.4],
+ ["Luminox 4 | Luminox",330,25,13.2],["Max L Arg | Max L Ar",380,25,15.2],["Nutrivit",340,30,11.4],["Nutri Zen",290,30,9.7],["Neuro Care",440,25,17.6],
+ ["Orthogen Pain Free | Orthogen",450,25,18],["Platelet Pro",410,25,16.4],["Prost Aid",360,25,14.4],["Respi Care | Resp Care",550,30,18.4],
+ ["Slim Fit",380,30,12.7],["Vitalia",380,30,12.7],["Gastromint | Gastro Mint",320,20,16],["Vigor Gold",580,20,29],["Ashwagandha",330,30,11],["Arthrosure",440,25,17.6],
+ ["Femcare Plus | Femocare | Femcare",450,25,18],["Thyrocare",480,25,19.2],["Sleep Aid",450,25,18],["Femorine Plus",480,25,19.2],["Femorise",480,25,19.2],
+ ["Omega 3 FA 1000 | Omega 3 FA 1000 MG | Omega 1000",480,30,16],["Omega 3 FA 500 | Omega 3 FA 500 MG | Omega 500",300,30,10]];
  // list line format: Name | other spelling | =BOTTLE_RATE/TABS_PER_BOTTLE@PER_TAB_RATE   (rate 0 = no bottle; tabs 0 = sold as bottle only)
  const DEFAULT=SPEC.map(s=>s[0]+' | ='+s[1]+'/'+s[2]+(s[3]?'@'+s[3]:''));
  const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const lines=()=>{const l=data&&data.settings&&data.settings.sikList;return Array.isArray(l)&&l.length?l:DEFAULT;};
+ const lines=()=>{if(data&&data.settings&&data.settings.sikList&&data.settings.sikListVer!==170){delete data.settings.sikList;data.settings.sikListVer=170;try{save();}catch(_){}}const l=data&&data.settings&&data.settings.sikList;return Array.isArray(l)&&l.length?l:DEFAULT;};
  const SPECRE=/^=\s*([\d.]+)\s*\/\s*(\d+)\s*(?:@\s*([\d.]+))?$/;
  const DEFSPEC={};SPEC.forEach(s=>{DEFSPEC[norm(s[0].split('|')[0])]={rate:s[1],tabs:s[2],per:s[3]};});
  const parse=ls=>ls.map(l=>{const p=String(l).split('|').map(x=>x.trim()).filter(Boolean);let spec=null;const names=[];p.forEach(t=>{const m=SPECRE.exec(t);if(m)spec={rate:Number(m[1]),tabs:Number(m[2]),per:Number(m[3]||0)};else names.push(t);});
@@ -3890,7 +3892,7 @@ window.addFeeRecord=function(info){
  function match(entries,name){const n=norm(name);let best=null,bl=0;for(const e of entries)for(const k of e.keys){if(n.startsWith(k)&&k.length>bl){best=e;bl=k.length;}}return best;}
  const rnd=v=>Math.round(v*100)/100;
  function compute(pred){
-  const entries=parse(lines()),rows=new Map();let amt=0;
+  const entries=parse(lines()),rows=new Map();let amt=0,svT=0;
   for(const b of (data.bills||[])){
    if(!pred(localDateKey(b.date)))continue;
    for(const it of (Array.isArray(b.items)?b.items:[])){
@@ -3901,6 +3903,7 @@ window.addFeeRecord=function(info){
     if(s&&s.rate>0&&s.tabs===0)kind='bot';
     else if(s&&s.rate===0&&s.per>0)kind='tab';
     else if(s&&s.rate>0&&s.tabs>0){const per=s.per>0?s.per:s.rate/s.tabs;kind=(p>=(s.rate+per)/2)?'bot':'tab';}
+    const sv=kind==='bot'?q*s.rate:kind==='tab'?q*(s.per>0?s.per:(s.tabs>0?s.rate/s.tabs:0)):a;r.sv=(r.sv||0)+sv;svT+=sv;
     if(kind==='bot'){r.bot+=q;if(s.rate>0&&Math.abs(p-s.rate)>s.rate*0.02)r.warn=true;}
     else if(kind==='tab'){r.tab+=q;const per=s.per>0?s.per:(s.tabs>0?s.rate/s.tabs:0);if(per>0&&Math.abs(p-per)>1.5)r.warn=true;}
     else r.plain+=q;
@@ -3916,8 +3919,9 @@ window.addFeeRecord=function(info){
    else{r.bottles='—';r.tabs=String(rnd(r.plain))+'?';}
    return r;
   }).sort((x,y)=>y.amt-x.amt);
-  return {rows:out,amt};
+  return {rows:out,amt,sv:svT};
  }
+ window.skuCompute=compute;window.skuNames=()=>parse(lines()).map(e=>e.name);
  function current(){
   const mode=document.getElementById('skuMode').value;
   const d=document.getElementById('skuDate').value,m=document.getElementById('skuMonth').value;
@@ -5575,7 +5579,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='169';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='170';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7337,6 +7341,112 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  }
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v168Go'))show();});
  setInterval(histUI,1500);
+})();
+</script>
+<style>
+#sik2Nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f8f6);padding:6px 0}
+#sik2Nav button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}
+#sik2Nav button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+.sik2-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.sik2-k div{background:#f4f8f6;border-radius:14px;padding:10px 12px}.sik2-k span{display:block;font-size:12px;color:#5b6b64;font-weight:700}.sik2-k b{font-size:21px}
+.sik2-k .due{background:#fff4e5}.sik2-k .due b{color:#b42318}.sik2-k .ok{background:#e8f5ee}
+.sik2-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
+.sik2-f label{font-size:12px;font-weight:700;color:#33453d}
+</style>
+<script>
+/* V170: Sikanjabeen portal — supplier value of what doctors prescribe (rate list price, not the bill price),
+   50 % payable, loose-stock entries, payments made, and what is still to pay. Stored in data.settings.sikPortal (Owner only). */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const rs=v=>'₹'+(Math.round(N(v)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const dk=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const P=()=>{data.settings=data.settings||{};const p=data.settings.sikPortal||(data.settings.sikPortal={disc:50,loose:[],pay:[]});p.loose=p.loose||[];p.pay=p.pay||[];if(p.disc==null)p.disc=50;return p;};
+ const pct=()=>N(P().disc)/100;
+ async function persist(){const p=P();p.updatedAt=new Date().toISOString();try{save();}catch(_){}try{window.pushClinicNow&&await window.pushClinicNow();}catch(_){}}
+ const PANES=[['sum','📊 മാസം'],['day','📅 ദിവസം'],['loose','📦 Loose stock'],['pay','💸 Payments'],['list','📋 Rate list']];
+ let pane='sum';try{pane=localStorage.getItem('sik2pane')||'sum';}catch(_){}
+ function shell(){
+  const sec=document.getElementById('sikusage');if(!sec)return null;
+  let box=document.getElementById('sik2');
+  if(!box){
+   const nav=document.createElement('div');nav.id='sik2Nav';nav.innerHTML=PANES.map(([k,l])=>'<button type="button" data-sik2="'+k+'">'+l+'</button>').join('');sec.insertBefore(nav,sec.firstChild);
+   box=document.createElement('div');box.id='sik2';box.className='card';nav.insertAdjacentElement('afterend',box);
+  }
+  const old=[...sec.children].find(c=>c!==box&&c.id!=='sik2Nav'&&c.classList.contains('card'));
+  if(old)old.style.display=pane==='list'?'':'none';box.style.display=pane==='list'?'none':'';
+  document.querySelectorAll('#sik2Nav button').forEach(b=>b.classList.toggle('on',b.dataset.sik2===pane));
+  return box;
+ }
+ const monthOf=k=>String(k).slice(0,7);
+ function monthData(m){
+  const c=window.skuCompute(k=>monthOf(k)===m),p=P();
+  const loose=p.loose.filter(x=>monthOf(x.date)===m),pay=p.pay.filter(x=>monthOf(x.date)===m);
+  const lt=loose.reduce((s,x)=>s+N(x.amount),0),pt=pay.reduce((s,x)=>s+N(x.amount),0);
+  return {c,loose,pay,lt,pt,share:c.sv*pct(),due:c.sv*pct()+lt};
+ }
+ function allBalance(){
+  const p=P();const months=new Set([...p.loose.map(x=>monthOf(x.date)),...p.pay.map(x=>monthOf(x.date))]);
+  // every month that has any Sikanjabeen sale
+  for(const b of (data.bills||[]))months.add(monthOf(localDateKey(b.date)));
+  let due=0,paid=0;for(const m of months){if(!m)continue;const d=monthData(m);due+=d.due;paid+=d.pt;}return {due,paid,bal:due-paid};
+ }
+ function prodTable(c,share){
+  if(!c.rows.length)return '<div class="muted">Sikanjabeen മരുന്നുകൾ prescribe ചെയ്തിട്ടില്ല.</div>';
+  return '<div class="tablewrap"><table class="tbl"><thead><tr><th>Medicine</th><th style="text-align:right">Bottle</th><th style="text-align:right">Tabs</th><th style="text-align:right">Rate list വില</th><th style="text-align:right">'+P().disc+'% (കൊടുക്കേണ്ടത്)</th></tr></thead><tbody>'+
+   c.rows.slice().sort((a,b)=>N(b.sv)-N(a.sv)).map(r=>'<tr><td><b>'+E(r.name)+'</b></td><td style="text-align:right">'+E(r.bottles)+'</td><td style="text-align:right">'+E(r.tabs)+'</td><td style="text-align:right">'+rs(r.sv)+'</td><td style="text-align:right"><b>'+rs(N(r.sv)*pct())+'</b></td></tr>').join('')+
+   '<tr style="font-weight:900;background:#f4f8f6"><td>ആകെ</td><td></td><td></td><td style="text-align:right">'+rs(c.sv)+'</td><td style="text-align:right">'+rs(share)+'</td></tr></tbody></table></div>';
+ }
+ function render(){
+  const box=shell();if(!box)return;const today=dk(new Date());
+  if(pane==='sum'){
+   const m=window.__sik2m||today.slice(0,7),d=monthData(m),bal=allBalance();
+   // day-wise
+   const days={};for(const b of (data.bills||[])){const k=localDateKey(b.date);if(monthOf(k)===m)days[k]=1;}for(const x of d.loose)days[x.date]=1;
+   const drows=Object.keys(days).sort().map(k=>{const c=window.skuCompute(x=>x===k);const l=d.loose.filter(x=>x.date===k).reduce((s,x)=>s+N(x.amount),0);if(!c.sv&&!l)return '';return '<tr><td>'+E(new Date(k+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+'</td><td style="text-align:right">'+rs(c.sv)+'</td><td style="text-align:right">'+rs(c.sv*pct())+'</td><td style="text-align:right">'+(l?rs(l):'—')+'</td><td style="text-align:right"><b>'+rs(c.sv*pct()+l)+'</b></td></tr>';}).join('');
+   box.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📊 Sikanjabeen — മാസ കണക്ക്</h2><input type="month" id="sik2M" value="'+m+'" style="max-width:190px"></div>'+
+    '<div class="sik2-k"><div><span>Prescribe ചെയ്തത് (Rate list വില)</span><b>'+rs(d.c.sv)+'</b></div><div><span>'+P().disc+'% കൊടുക്കേണ്ടത്</span><b>'+rs(d.share)+'</b></div><div><span>📦 Loose stock</span><b>'+rs(d.lt)+'</b></div><div><span>ഈ മാസം ആകെ കൊടുക്കേണ്ടത്</span><b>'+rs(d.due)+'</b></div><div class="ok"><span>💸 ഈ മാസം കൊടുത്തത്</span><b>'+rs(d.pt)+'</b></div><div class="due"><span>ഈ മാസം ബാക്കി</span><b>'+rs(d.due-d.pt)+'</b></div></div>'+
+    '<div class="muted" style="font-size:12.5px;margin-bottom:10px">എല്ലാ മാസവും ചേർത്ത് ആകെ ബാക്കി: <b style="color:'+(bal.bal>0.5?'#b42318':'#0b5d3b')+'">'+rs(bal.bal)+'</b> (കൊടുക്കേണ്ടത് '+rs(bal.due)+' − കൊടുത്തത് '+rs(bal.paid)+')</div>'+
+    '<h3 style="margin:12px 0 6px">ദിവസം തിരിച്ച്</h3>'+(drows?'<div class="tablewrap"><table class="tbl"><thead><tr><th>ദിവസം</th><th style="text-align:right">Rate list വില</th><th style="text-align:right">'+P().disc+'%</th><th style="text-align:right">Loose</th><th style="text-align:right">കൊടുക്കേണ്ടത്</th></tr></thead><tbody>'+drows+'</tbody></table></div>':'<div class="muted">ഇല്ല</div>')+
+    '<h3 style="margin:14px 0 6px">മരുന്ന് തിരിച്ച്</h3>'+prodTable(d.c,d.share)+
+    '<div class="muted" style="font-size:12px;margin-top:8px">Doctors prescribe ചെയ്ത് ബില്ലായ എല്ലാ Sikanjabeen മരുന്നും (Medicine Sale ഉൾപ്പെടെ). വില = Rate list-ലെ ബോട്ടിൽ / ടാബ് വില (ബില്ലിലെ round ചെയ്ത വില അല്ല). Discount: <input type="number" id="sik2Disc" value="'+E(P().disc)+'" min="0" max="100" style="width:60px"> % <button type="button" class="btn" id="sik2DiscSave" style="padding:4px 10px">Save</button></div>';
+  }else if(pane==='day'){
+   const k=window.__sik2d||today,c=window.skuCompute(x=>x===k),l=P().loose.filter(x=>x.date===k);const lt=l.reduce((s,x)=>s+N(x.amount),0);
+   box.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📅 Sikanjabeen — ദിവസം</h2><input type="date" id="sik2D" value="'+k+'" style="max-width:190px"></div>'+
+    '<div class="sik2-k"><div><span>Rate list വില</span><b>'+rs(c.sv)+'</b></div><div><span>'+P().disc+'% കൊടുക്കേണ്ടത്</span><b>'+rs(c.sv*pct())+'</b></div><div><span>📦 Loose</span><b>'+rs(lt)+'</b></div><div class="due"><span>ഈ ദിവസം ആകെ</span><b>'+rs(c.sv*pct()+lt)+'</b></div></div>'+prodTable(c,c.sv*pct())+
+    (l.length?'<h3 style="margin:12px 0 6px">📦 Loose stock</h3>'+l.map(x=>'<div class="v165-row"><span>'+E(x.name)+(x.note?' <small class="muted">'+E(x.note)+'</small>':'')+'</span><b>'+rs(x.amount)+'</b></div>').join(''):'');
+  }else if(pane==='loose'){
+   const m=window.__sik2lm||today.slice(0,7),list=P().loose.filter(x=>monthOf(x.date)===m).sort((a,b)=>b.date.localeCompare(a.date));const names=[...new Set(P().loose.map(x=>x.name))];
+   box.innerHTML='<h2 style="margin:0 0 4px">📦 Loose stock</h2><div class="muted" style="margin-bottom:8px">ലിസ്റ്റിൽ ഇല്ലാത്ത, ലൂസായി കൊടുക്കുന്ന മരുന്നുകൾ. Stock വരുമ്പോൾ അതിന് Sikanjabeen-ന് കൊടുക്കേണ്ട തുക ഇവിടെ ചേർക്കുക.</div>'+
+    '<div class="sik2-f"><div><label>തീയതി</label><input type="date" id="sik2LD" value="'+today+'"></div><div><label>മരുന്ന്</label><input id="sik2LN" list="sik2LNL" placeholder="പേര്"><datalist id="sik2LNL">'+names.map(n=>'<option value="'+E(n)+'">').join('')+'</datalist></div><div><label>കൊടുക്കേണ്ട തുക (₹)</label><input type="number" id="sik2LA" min="0" inputmode="decimal"></div><div><label>Note (അളവ് മുതലായവ)</label><input id="sik2LNo"></div><div><button type="button" class="btn primary" id="sik2LAdd">+ ചേർക്കുക</button></div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin:14px 0 6px"><b>മാസം</b><input type="month" id="sik2LM" value="'+m+'" style="max-width:180px"></div>'+
+    (list.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>തീയതി</th><th>മരുന്ന്</th><th>Note</th><th style="text-align:right">തുക</th><th></th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+E(x.date)+'</td><td><b>'+E(x.name)+'</b></td><td>'+E(x.note||'')+'</td><td style="text-align:right">'+rs(x.amount)+'</td><td><button type="button" class="btn" data-sik2dl="'+E(x.id)+'" style="color:#b42318;padding:3px 8px">✕</button></td></tr>').join('')+'<tr style="font-weight:900;background:#f4f8f6"><td colspan="3">ആകെ</td><td style="text-align:right">'+rs(list.reduce((s,x)=>s+N(x.amount),0))+'</td><td></td></tr></tbody></table></div>':'<div class="muted">ഈ മാസം ഇല്ല</div>');
+  }else if(pane==='pay'){
+   const m=window.__sik2pm||today.slice(0,7),d=monthData(m),list=d.pay.slice().sort((a,b)=>b.date.localeCompare(a.date));
+   box.innerHTML='<h2 style="margin:0 0 8px">💸 Sikanjabeen-ന് കൊടുത്ത Payments</h2>'+
+    '<div class="sik2-f"><div><label>തീയതി</label><input type="date" id="sik2PD" value="'+today+'"></div><div><label>തുക (₹)</label><input type="number" id="sik2PA" min="0" inputmode="decimal"></div><div><label>എങ്ങനെ</label><select id="sik2PMo"><option>Bank / UPI</option><option>Cash</option><option>Cheque</option></select></div><div><label>ഏത് മാസത്തെ കണക്കിൽ</label><input type="month" id="sik2PFor" value="'+m+'"></div><div><label>Note</label><input id="sik2PNo"></div><div><button type="button" class="btn primary" id="sik2PAdd">+ Payment ചേർക്കുക</button></div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin:14px 0 6px"><b>മാസം</b><input type="month" id="sik2PM" value="'+m+'" style="max-width:180px"></div>'+
+    '<div class="sik2-k"><div><span>ഈ മാസം കൊടുക്കേണ്ടത്</span><b>'+rs(d.due)+'</b></div><div class="ok"><span>കൊടുത്തത്</span><b>'+rs(d.pt)+'</b></div><div class="due"><span>ബാക്കി</span><b>'+rs(d.due-d.pt)+'</b></div></div>'+
+    (list.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>തീയതി</th><th>എങ്ങനെ</th><th>Note</th><th style="text-align:right">തുക</th><th></th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+E(x.paidOn||x.date)+'</td><td>'+E(x.mode||'')+'</td><td>'+E(x.note||'')+'</td><td style="text-align:right"><b>'+rs(x.amount)+'</b></td><td><button type="button" class="btn" data-sik2dp="'+E(x.id)+'" style="color:#b42318;padding:3px 8px">✕</button></td></tr>').join('')+'</tbody></table></div>':'<div class="muted">ഈ മാസം payment ഇല്ല</div>');
+  }else{box.innerHTML='';}
+ }
+ window.sik2Render=render;
+ document.addEventListener('click',async e=>{
+  const t=e.target;if(!t.closest)return;
+  const nb=t.closest('[data-sik2]');if(nb){pane=nb.dataset.sik2;try{localStorage.setItem('sik2pane',pane);}catch(_){}render();if(pane==='list')try{window.skuInit();}catch(_){}return;}
+  if(t.closest('#sik2DiscSave')){const v=N(document.getElementById('sik2Disc').value);if(v<0||v>100)return alert('0–100');P().disc=v;await persist();render();return;}
+  if(t.closest('#sik2LAdd')){const d=document.getElementById('sik2LD').value,n=document.getElementById('sik2LN').value.trim(),a=N(document.getElementById('sik2LA').value);if(!d||!n||!(a>0))return alert('തീയതി, മരുന്ന്, തുക കൊടുക്കുക.');
+   P().loose.push({id:'L'+Date.now(),date:d,name:n,amount:a,note:document.getElementById('sik2LNo').value.trim()});window.__sik2lm=d.slice(0,7);await persist();render();return;}
+  const dl=t.closest('[data-sik2dl]');if(dl){if(!confirm('ഈ entry ഡിലീറ്റ് ചെയ്യണോ?'))return;const p=P();p.loose=p.loose.filter(x=>x.id!==dl.dataset.sik2dl);await persist();render();return;}
+  if(t.closest('#sik2PAdd')){const d=document.getElementById('sik2PD').value,a=N(document.getElementById('sik2PA').value),f=document.getElementById('sik2PFor').value;if(!d||!(a>0)||!f)return alert('തീയതി, തുക, മാസം കൊടുക്കുക.');
+   // payment is counted in the month it is for (date = first day of that month; paidOn = actual date)
+   P().pay.push({id:'P'+Date.now(),date:f+'-01',paidOn:d,amount:a,mode:document.getElementById('sik2PMo').value,note:document.getElementById('sik2PNo').value.trim()});window.__sik2pm=f;await persist();render();return;}
+  const dp=t.closest('[data-sik2dp]');if(dp){if(!confirm('ഈ payment ഡിലീറ്റ് ചെയ്യണോ?'))return;const p=P();p.pay=p.pay.filter(x=>x.id!==dp.dataset.sik2dp);await persist();render();return;}
+ });
+ document.addEventListener('change',e=>{const id=e.target&&e.target.id;
+  if(id==='sik2M'){window.__sik2m=e.target.value;render();}else if(id==='sik2D'){window.__sik2d=e.target.value;render();}
+  else if(id==='sik2LM'){window.__sik2lm=e.target.value;render();}else if(id==='sik2PM'){window.__sik2pm=e.target.value;render();}});
+ const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='sikusage'&&window.misriyyaRole==='owner')setTimeout(render,60);return r;};
 })();
 </script>
 </body></html>
