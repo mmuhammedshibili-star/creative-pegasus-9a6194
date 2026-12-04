@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V175 Add Stock (MRP + low alert), cash boxes</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V176 Staff cannot change MRP</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5590,7 +5590,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='175';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='176';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7553,13 +7553,13 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function info(r,m){
   if(!r.name)return '';
   if(!m)return '<b style="color:#b45309">🆕 പുതിയ മരുന്ന് — Medicine Master-ൽ ചേർക്കും (MRP, Unit കൊടുക്കുക)</b>';
-  if(isStaff())return '✓ Medicine Master-ൽ ഉണ്ട്'+(m.unit?' · '+E(m.unit):'');
+  if(isStaff())return '✓ Medicine Master-ൽ ഉണ്ട്'+(m.unit?' · '+E(m.unit):'')+' · MRP Owner മാത്രമേ മാറ്റൂ';
   const st=has(m.stockQty)?N(m.stockQty):0,add=N(r.qty);
   return 'ഇപ്പോൾ stock: <b>'+(has(m.stockQty)?st+' '+E(m.unit||''):'—')+'</b>'+(add?' → ശേഷം: <b>'+(st+add)+' '+E(m.unit||'')+'</b>':'');
  }
  function rowHtml(r,i){const m=findMed(r.name);
   return '<div class="v172-row" data-i="'+i+'">'+(rows.length>1?'<button type="button" class="v172-x" data-v172x="'+i+'" aria-label="Remove">✕</button>':'')+
-  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" min="0" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>MRP (ഒന്നിന് ₹)</label><input data-f="price" type="number" min="0" inputmode="decimal" value="'+E(r.price)+'"></div><div><label>Low stock alert</label><input data-f="low" type="number" min="0" inputmode="numeric" value="'+E(r.low)+'" placeholder="ഉദാ: 5"></div></div>'+
+  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" min="0" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>MRP (ഒന്നിന് ₹)'+(isStaff()&&m?' 🔒':'')+'</label><input data-f="price" type="number" min="0" inputmode="decimal" value="'+E(r.price)+'"'+(isStaff()&&m?' disabled title="MRP Owner മാത്രമേ മാറ്റൂ"':'')+'></div><div><label>Low stock alert</label><input data-f="low" type="number" min="0" inputmode="numeric" value="'+E(r.low)+'" placeholder="ഉദാ: 5"></div></div>'+
   '<div class="v172-g2"><div><label>Unit</label><input data-f="unit" value="'+E(r.unit)+'" placeholder="bottle / tab"></div><div><label>Batch no.</label><input data-f="batch" value="'+E(r.batch)+'"></div><div><label>Expiry</label><input data-f="exp" type="date" value="'+E(r.exp)+'"></div></div><div class="v172-info" data-info>'+info(r,m)+'</div></div>';}
  function totals(){let q=0,v=0;for(const r of rows){q+=N(r.qty);v+=N(r.qty)*N(r.price);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ MRP: <b>'+rs(v)+'</b>';}
  function histHtml(list,owner){
@@ -7602,6 +7602,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#v172Box'))return;
   if(t.id==='v172Date')head.date=t.value;else if(t.id==='v172Sup')head.supplier=t.value;else if(t.id==='v172Inv')head.inv=t.value;
   const rw=t.closest('.v172-row[data-i]');if(!rw||!t.dataset.f)return;const r=rows[Number(rw.dataset.i)];if(!r)return;r[t.dataset.f]=t.value;
+  if(t.dataset.f==='name'&&isStaff()){const m=findMed(t.value),pi=rw.querySelector('[data-f="price"]');if(pi){pi.disabled=!!m;if(m){pi.value=has(m.price)?m.price:'';r.price=pi.value;}const lb=pi.previousElementSibling;if(lb)lb.textContent='MRP (ഒന്നിന് ₹)'+(m?' 🔒':'');}}
   if(t.dataset.f==='name'){const m=findMed(t.value);if(m){const q=f=>rw.querySelector('[data-f="'+f+'"]');
    if(!q('price').value&&has(m.price)){r.price=m.price;q('price').value=m.price;}
    if(!q('unit').value&&m.unit){r.unit=m.unit;q('unit').value=m.unit;}
@@ -7624,7 +7625,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    if(rows.some(r=>String(r.name).trim()&&!(N(r.qty)>0)))return alert('എണ്ണം കൊടുക്കാത്ത മരുന്ന് ഉണ്ട്.');
    for(const r of valid){if(!findMed(r.name)&&!(N(r.price)>0))return alert('പുതിയ മരുന്ന് "'+r.name+'" — MRP കൊടുക്കുക.');if(has(r.price)&&N(r.price)<0)return alert(r.name+': MRP ശരിയല്ല.');}
    const btn=document.getElementById('v172Save');if(btn){btn.disabled=true;btn.textContent='Saving…';}
-   const items=valid.map(r=>({name:String(r.name).trim(),qty:N(r.qty),price:has(r.price)?N(r.price):'',low:has(r.low)?Math.max(0,Math.round(N(r.low))):'',unit:String(r.unit||'').trim(),batch:String(r.batch||'').trim(),exp:r.exp||''}));
+   const items=valid.map(r=>({name:String(r.name).trim(),qty:N(r.qty),price:(isStaff()&&findMed(r.name))?'':(has(r.price)?N(r.price):''),low:has(r.low)?Math.max(0,Math.round(N(r.low))):'',unit:String(r.unit||'').trim(),batch:String(r.batch||'').trim(),exp:r.exp||''}));
    if(isStaff()){
     try{const res=await window.dispenserCall({action:'update',operation:'stock_add',receipt:{id:'SR'+Date.now(),date:head.date||today(),supplier:head.supplier,inv:head.inv,items}});
      if(!res||res.ok===false)throw new Error((res&&res.error)||'Save failed');
