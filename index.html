@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V183 Tablets per bottle</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V184 Staff timings &amp; late rules</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5596,7 +5596,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='183';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='184';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7020,24 +7020,74 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
 })();
 </script>
 <script>
-/* V161: Owner edits a staff member's monthly salary and shift time (Registered Staff → ✏ Edit). */
+/* V161 → V184: Owner edits a staff member's salary, normal shift, late grace, weekday timings and special-date timings / leave. */
 (function(){
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-v161edit]');if(!b||window.misriyyaRole!=='owner')return;e.preventDefault();
-  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:18px"><h3 style="margin:0 0 10px">✏ '+E(b.dataset.name)+'</h3>'+
-   '<label style="font-weight:700">Monthly salary (₹)</label><input type="number" min="0" step="1" inputmode="decimal" id="v161Sal" value="'+E(Number(b.dataset.sal||0))+'" style="width:100%;margin-bottom:8px">'+
-   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="font-weight:700">Shift start</label><input type="time" id="v161SS" value="'+E(b.dataset.ss||'09:30')+'" style="width:100%"></div><div><label style="font-weight:700">Shift end</label><input type="time" id="v161SE" value="'+E(b.dataset.se||'19:00')+'" style="width:100%"></div></div>'+
-   '<div class="muted" style="font-size:12px;margin-top:6px">പുതിയ Shift start സമയം വെച്ചാണ് ഇനി മുതൽ Late കണക്കാക്കുക.</div>'+
-   '<div id="v161M" style="font-weight:700;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v161No">Cancel</button><button type="button" class="btn primary" id="v161Ok">Save</button></div></div>';
-  document.body.appendChild(ov);ov.querySelector('#v161No').onclick=()=>ov.remove();ov.addEventListener('click',ev=>{if(ev.target===ov)ov.remove();});
-  ov.querySelector('#v161Ok').onclick=async()=>{const m=ov.querySelector('#v161M'),sal=ov.querySelector('#v161Sal').value,ss=ov.querySelector('#v161SS').value,se=ov.querySelector('#v161SE').value;
-   if(sal===''||Number(sal)<0){m.style.color='#b42318';m.textContent='Salary കൊടുക്കുക.';return;}if(!ss||!se){m.style.color='#b42318';m.textContent='Shift സമയം കൊടുക്കുക.';return;}
+ const DAYS=['ഞായർ','തിങ്കൾ','ചൊവ്വ','ബുധൻ','വ്യാഴം','വെള്ളി','ശനി'];
+ const t12=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM');};
+ const addMin=(t,n)=>{const [h,m]=t.split(':').map(Number);const x=h*60+m+n;return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');};
+ const today=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const css=document.createElement('style');css.textContent=`
+#v184Ov{position:fixed;inset:0;z-index:99999;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:14px 8px;overflow:auto}
+#v184Ov .bx{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:18px}
+#v184Ov h4{margin:16px 0 6px;font-size:15px;color:#0b3d27}
+#v184Ov label{font-weight:700;font-size:12.5px;display:block;margin-bottom:3px}
+#v184Ov input,#v184Ov select{width:100%;box-sizing:border-box}
+#v184Ov .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v184Ov .wk{display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #e4ece7}
+#v184Ov .wk b{font-size:13px}
+#v184Ov .dt{display:grid;grid-template-columns:1fr 1fr 38px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px dashed #e4ece7}
+#v184Ov .dt [data-k=date]{grid-column:1;grid-row:1}#v184Ov .dt [data-k=mode]{grid-column:2;grid-row:1}#v184Ov .dt [data-v184rm]{grid-column:3;grid-row:1}
+#v184Ov .dt [data-k=start]{grid-column:1;grid-row:2}#v184Ov .dt [data-k=end]{grid-column:2;grid-row:2}#v184Ov .dt .nt{grid-column:1/-1;grid-row:3}
+#v184Ov .hid{display:none!important}
+#v184Ov .tip{background:#ecfdf3;border-radius:10px;padding:9px 11px;font-size:13px;margin-top:8px}
+@media(max-width:480px){#v184Ov .wk{grid-template-columns:62px 1fr 1fr}#v184Ov .wk .md{grid-column:2/-1}#v184Ov .wk [data-k=start]{grid-column:2}#v184Ov .wk [data-k=end]{grid-column:3}}`;document.head.appendChild(css);
+ let st=null;
+ function weekRow(i){const w=(st.week||{})[i]||null,mode=w?(w.off?'off':'custom'):'normal';
+  return '<div class="wk" data-wk="'+i+'"><b>'+DAYS[i]+'</b><select class="md" data-k="mode"><option value="normal"'+(mode==='normal'?' selected':'')+'>സാധാരണ സമയം</option><option value="custom"'+(mode==='custom'?' selected':'')+'>വേറെ സമയം</option><option value="off"'+(mode==='off'?' selected':'')+'>അവധി</option></select><input type="time" data-k="start" value="'+E(w&&w.start||st.ss)+'"'+(mode==='custom'?'':' class="hid"')+'><input type="time" data-k="end" value="'+E(w&&w.end||st.se)+'"'+(mode==='custom'?'':' class="hid"')+'></div>';}
+ function dateRow(d,x){const off=!!(x&&x.off);
+  return '<div class="dt" data-dt><input class="dd" type="date" data-k="date" value="'+E(d||'')+'"><select data-k="mode"><option value="custom"'+(off?'':' selected')+'>വേറെ സമയം</option><option value="off"'+(off?' selected':'')+'>അവധി</option></select><input type="time" data-k="start" value="'+E(x&&x.start||st.ss)+'"'+(off?' class="hid"':'')+'><input type="time" data-k="end" value="'+E(x&&x.end||st.se)+'"'+(off?' class="hid"':'')+'><button type="button" class="btn" data-v184rm style="color:#b42318;padding:4px 8px">✕</button><input class="nt" data-k="note" placeholder="കാരണം (optional)" value="'+E(x&&x.note||'')+'"></div>';}
+ function collect(ov){
+  const week={};ov.querySelectorAll('[data-wk]').forEach(r=>{const md=r.querySelector('[data-k=mode]').value,i=r.dataset.wk;if(md==='off')week[i]={off:true};else if(md==='custom')week[i]={start:r.querySelector('[data-k=start]').value,end:r.querySelector('[data-k=end]').value};});
+  const dates={};ov.querySelectorAll('[data-dt]').forEach(r=>{const d=r.querySelector('[data-k=date]').value;if(!d)return;const md=r.querySelector('[data-k=mode]').value,note=r.querySelector('[data-k=note]').value.trim();dates[d]=md==='off'?{off:true,note}:{start:r.querySelector('[data-k=start]').value,end:r.querySelector('[data-k=end]').value,note};});
+  return {week,dates};}
+ function preview(ov){
+  const ss=ov.querySelector('#v161SS').value||'09:30',se=ov.querySelector('#v161SE').value||'19:00',gRaw=ov.querySelector('#v184G').value,g=gRaw===''?st.def:Number(gRaw),{week,dates}=collect(ov),d=today(),dow=String(new Date(d+'T12:00:00').getDay());
+  const eff=dates[d]||week[dow]||{start:ss,end:se},el=ov.querySelector('#v184P');if(!el)return;
+  el.innerHTML='📅 <b>ഇന്ന്:</b> '+(eff.off?'അവധി — Late ഇല്ല':t12(eff.start)+' – '+t12(eff.end)+' · <b>'+t12(addMin(eff.start,g))+'</b> കഴിഞ്ഞ് Punch In ചെയ്താൽ Late')+'<br><span class="muted">Late grace: '+g+' മിനിറ്റ്'+(gRaw===''?' (ക്ലിനിക് default)':'')+'</span>';}
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-v161edit]');if(!b||window.misriyyaRole!=='owner')return;e.preventDefault();e.stopImmediatePropagation();
+  st={uid:b.dataset.v161edit,name:b.dataset.name,sal:Number(b.dataset.sal||0),ss:b.dataset.ss||'09:30',se:b.dataset.se||'19:00',g:'',def:5,week:null,dates:null};
+  try{const r=await window.misriyyaAttendanceApi({action:'list_staff'});const me=(r.staff||[]).find(x=>String(x.user_id)===String(st.uid));st.def=Number(r.grace??5);if(me){st.sal=Number(me.monthly_salary||0);st.ss=String(me.shift_start||st.ss).slice(0,5);st.se=String(me.shift_end||st.se).slice(0,5);st.g=me.grace_override==null?'':me.grace_override;st.week=me.shift_week||null;st.dates=me.shift_dates||null;}}catch(_){}
+  document.getElementById('v184Ov')?.remove();
+  const ov=document.createElement('div');ov.id='v184Ov';
+  const dates=Object.entries(st.dates||{}).filter(([d])=>d>=today()).sort();
+  ov.innerHTML='<div class="bx"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">✏ '+E(st.name)+'</h3><button type="button" class="btn" id="v161No">✕</button></div>'+
+   '<h4>💰 Salary</h4><input type="number" min="0" step="1" inputmode="decimal" id="v161Sal" value="'+E(st.sal)+'">'+
+   '<h4>🕘 സാധാരണ സമയം</h4><div class="g2"><div><label>തുടങ്ങുന്നത്</label><input type="time" id="v161SS" value="'+E(st.ss)+'"></div><div><label>അവസാനിക്കുന്നത്</label><input type="time" id="v161SE" value="'+E(st.se)+'"></div></div>'+
+   '<h4>⏱ Late എപ്പോൾ?</h4><label>തുടങ്ങുന്ന സമയം കഴിഞ്ഞ് എത്ര മിനിറ്റ് കഴിഞ്ഞാൽ Late</label><input type="number" min="0" max="180" step="1" inputmode="numeric" id="v184G" value="'+E(st.g)+'" placeholder="ഒഴിച്ചിട്ടാൽ ക്ലിനിക് default ('+st.def+' മിനിറ്റ്)">'+
+   '<h4>📆 ആഴ്ചയിലെ ചില ദിവസങ്ങളിൽ വേറെ സമയം / അവധി</h4>'+[1,2,3,4,5,6,0].map(weekRow).join('')+
+   '<h4>🗓 പ്രത്യേക തീയതികൾ (ഒരു ദിവസത്തേക്ക് മാത്രം)</h4><div id="v184D">'+dates.map(([d,x])=>dateRow(d,x)).join('')+'</div><button type="button" class="btn" id="v184Add" style="width:100%;margin-top:6px">+ തീയതി ചേർക്കുക</button>'+
+   '<div class="tip" id="v184P"></div>'+
+   '<div class="muted" style="font-size:12px;margin-top:6px">ക്രമം: പ്രത്യേക തീയതി → ആഴ്ചയിലെ ദിവസം → സാധാരണ സമയം. അവധി ദിവസം Punch ചെയ്താലും Late ആകില്ല.</div>'+
+   '<div id="v161M" style="font-weight:700;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v161No2">Cancel</button><button type="button" class="btn primary" id="v161Ok">Save</button></div></div>';
+  document.body.appendChild(ov);preview(ov);
+  const close=()=>ov.remove();ov.querySelector('#v161No').onclick=close;ov.querySelector('#v161No2').onclick=close;ov.addEventListener('click',ev=>{if(ev.target===ov)close();});
+  ov.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.k==='mode'){const r=t.closest('[data-wk],[data-dt]');const show=t.value==='custom';r.querySelectorAll('[data-k=start],[data-k=end]').forEach(x=>x.classList.toggle('hid',!show));}preview(ov);});
+  ov.addEventListener('change',()=>preview(ov));
+  ov.querySelector('#v184Add').onclick=()=>{const d=ov.querySelector('#v184D');d.insertAdjacentHTML('beforeend',dateRow(today(),null));preview(ov);};
+  ov.addEventListener('click',ev=>{const rm=ev.target.closest&&ev.target.closest('[data-v184rm]');if(rm){rm.closest('[data-dt]').remove();preview(ov);}});
+  ov.querySelector('#v161Ok').onclick=async()=>{const m=ov.querySelector('#v161M'),sal=ov.querySelector('#v161Sal').value,ss=ov.querySelector('#v161SS').value,se=ov.querySelector('#v161SE').value,g=ov.querySelector('#v184G').value;
+   if(sal===''||Number(sal)<0){m.style.color='#b42318';m.textContent='Salary കൊടുക്കുക.';return;}if(!ss||!se){m.style.color='#b42318';m.textContent='സമയം കൊടുക്കുക.';return;}
+   const {week,dates}=collect(ov);
+   for(const [i,w] of Object.entries(week))if(!w.off&&(!w.start||!w.end)){m.style.color='#b42318';m.textContent=DAYS[i]+': സമയം കൊടുക്കുക.';return;}
+   for(const [d,x] of Object.entries(dates))if(!x.off&&(!x.start||!x.end)){m.style.color='#b42318';m.textContent=d+': സമയം കൊടുക്കുക.';return;}
+   // keep past special dates (last 2 months) so old records still make sense
+   const keepPast=Object.fromEntries(Object.entries(st.dates||{}).filter(([d])=>d<today()));
    m.style.color='#344054';m.textContent='Saving…';
-   try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:b.dataset.v161edit,monthly_salary:Number(sal),shift_start:ss,shift_end:se});ov.remove();try{await window.renderStaffAccounts();}catch(_){}}
+   try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:st.uid,monthly_salary:Number(sal),shift_start:ss,shift_end:se,grace_override:g===''?null:Number(g),shift_week:week,shift_dates:{...keepPast,...dates}});close();try{await window.renderStaffAccounts();}catch(_){}}
    catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
- });
+ },true);
 })();
 </script>
 <script>
@@ -7285,7 +7335,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    const days=new Set(rec.map(x=>x.work_date)).size,late=rec.filter(x=>x.is_late).length;let hrs=0;for(const x of rec)if(x.punch_out_at)hrs+=(Date.parse(x.punch_out_at)-Date.parse(x.punch_in_at))/36e5;
    const cut=Math.floor(late/3)*100,left=3-(late%3);
    out.innerHTML='<div class="k"><div><span>വന്ന ദിവസം</span><b>'+days+'</b></div>'+(r.is_doctor?'':'<div><span>Late</span><b style="color:#b45309">'+late+'</b></div><div><span>Late cut</span><b style="color:#b42318">'+(cut?'−₹'+cut:'₹0')+'</b></div>')+'<div><span>ആകെ മണിക്കൂർ</span><b>'+Math.floor(hrs)+'h '+String(Math.round(hrs*60)%60).padStart(2,'0')+'m</b></div></div>'+
-    (r.is_doctor?'':'<div class="muted" style="font-size:12.5px">Shift '+E(r.shift_start)+' · '+N(r.grace)+' മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ Late · ഓരോ 3 Late-നും ₹100 കട്ട്'+(late%3?' · ഇനി '+left+' Late കൂടി ആയാൽ അടുത്ത ₹100':'')+'</div>')+
+    (r.is_doctor?'':'<div class="muted" style="font-size:12.5px">'+(r.today_shift?(r.today_shift.off?'ഇന്ന് അവധി':'ഇന്നത്തെ സമയം '+E(r.today_shift.start)+'–'+E(r.today_shift.end)):'Shift '+E(r.shift_start))+' · '+N(r.grace)+' മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ Late · ഓരോ 3 Late-നും ₹100 കട്ട്'+(late%3?' · ഇനി '+left+' Late കൂടി ആയാൽ അടുത്ത ₹100':'')+'</div>')+
     (rec.length?'<div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>ദിവസം</th><th>In</th><th>Out</th><th>Late</th><th>മണിക്കൂർ</th></tr></thead><tbody>'+rec.map(x=>{const h=x.punch_out_at?(Date.parse(x.punch_out_at)-Date.parse(x.punch_in_at))/36e5:0;return '<tr'+(x.is_late?' style="background:#fff4e5"':'')+'><td>'+E(new Date(x.work_date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'}))+'</td><td>'+tm(x.punch_in_at)+'</td><td>'+(x.punch_out_at?tm(x.punch_out_at):(x.punch_out_missed?'<span style="color:#b42318">മറന്നു</span>':'—'))+'</td><td>'+(x.is_late?'<b style="color:#b45309">'+N(x.late_minutes)+' മിനിറ്റ്</b>':'—')+'</td><td>'+(h?Math.floor(h)+'h '+String(Math.round(h*60)%60).padStart(2,'0')+'m':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="muted">ഈ മാസം Punch ഇല്ല</div>');
   }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
  }
