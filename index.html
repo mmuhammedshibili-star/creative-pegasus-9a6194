@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V181 Low stock list tidy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V182 Add Stock in bottles</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5596,7 +5596,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='181';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='182';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7540,7 +7540,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const findMed=name=>(data.meds||[]).find(m=>nm(m.name)===nm(name));
  const has=v=>v!=null&&v!=='';
  let levels={};   // staff: name → low-stock level (from server when the form opens)
- const lowOf=m=>{if(!m)return 15;if(isOwner())return has(m.lowStockLevel)?m.lowStockLevel:15;const v=levels[nm(m.name)];return has(v)?v:15;}; // V178: default low-stock alert 15
+ const lowOf=m=>{if(!m)return 15;const d=15*(tpbOf(m.name)||1);if(isOwner())return has(m.lowStockLevel)?m.lowStockLevel:d;const v=levels[nm(m.name)];return has(v)?v:d;}; // V178: default low-stock alert 15
  const css=document.createElement('style');css.textContent=`
 #v172Btn,#v174Loose{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:15px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 18px #0b5d3b33;text-align:left}
 #v172Btn small,#v174Loose small{display:block;font-weight:600;font-size:12px;opacity:.85}
@@ -7562,20 +7562,26 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
 .v172-tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.v172-tabs button{border:1px solid #cfdcd5;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;color:#0b3d27}.v172-tabs button.on{background:#0b5d3b;color:#fff}
 @media(max-width:700px){.v172-h{grid-template-columns:1fr 1fr}.v172-h>div:first-child{grid-column:1/-1}.v172-g{grid-template-columns:1fr 1fr 1fr}.v172-g>div:first-child{grid-column:1/-1}.v172-g2{grid-template-columns:1fr 1fr}.v172-g2>div:last-child{grid-column:1/-1}}`;document.head.appendChild(css);
  let rows=[],head={date:today(),supplier:'',inv:''},view='add',shist=null;
- const blank=m=>({name:m?m.name:'',qty:'',price:m&&has(m.price)?m.price:'',low:lowOf(m),unit:m?m.unit||'':'',batch:'',exp:''});
+ // V182: bottle / tablet entry — medicines sold per tablet but bought by the bottle are entered as bottles by default
+ const tpbOf=name=>{try{const m=findMed(name);if(m&&/bottle|ml/i.test(m.unit||''))return 0;const sp=window.skuSpec&&window.skuSpec(name);return sp&&sp.tabs>0?Number(sp.tabs):0;}catch(_){return 0;}};
+ const dispLow=(name,mode,tabsLow)=>{if(!has(tabsLow))return '';const t=tpbOf(name);return t&&mode!=='t'?Math.round(N(tabsLow)/t*10)/10:tabsLow;};
+ const blank=m=>{const mode='b';return {name:m?m.name:'',qty:'',mode,price:m&&has(m.price)?m.price:'',low:m?dispLow(m.name,mode,lowOf(m)):15,unit:m?m.unit||'':'',batch:'',exp:''};};
+ const tabsQty=r=>{const t=tpbOf(r.name);return t&&r.mode!=='t'?N(r.qty)*t:N(r.qty);};
+ const tabsLow=r=>{if(!has(r.low))return '';const t=tpbOf(r.name);return Math.max(0,Math.round(t&&r.mode!=='t'?N(r.low)*t:N(r.low)));};
  function suppliers(){return [...new Set([...(data.stockReceipts||[]),...(shist||[])].map(r=>r.supplier).filter(Boolean))];}
  function info(r,m){
   if(!r.name)return '';
   if(!m)return '<b style="color:#b45309">🆕 പുതിയ മരുന്ന് — Medicine Master-ൽ ചേർക്കും (MRP, Unit കൊടുക്കുക)</b>';
-  if(isStaff())return '✓ Medicine Master-ൽ ഉണ്ട്'+(m.unit?' · '+E(m.unit):'')+' · MRP Owner മാത്രമേ മാറ്റൂ';
-  const st=has(m.stockQty)?N(m.stockQty):0,add=N(r.qty);
-  return 'ഇപ്പോൾ stock: <b>'+(has(m.stockQty)?st+' '+E(m.unit||''):'—')+'</b>'+(add?' → ശേഷം: <b>'+(st+add)+' '+E(m.unit||'')+'</b>':'');
+  if(isStaff())return (tpbOf(r.name)&&r.mode!=='t'&&N(r.qty)?'<b>'+N(r.qty)+' ബോട്ടിൽ = '+tabsQty(r)+' ടാബ്</b> · ':'')+'✓ Medicine Master-ൽ ഉണ്ട് · MRP Owner മാത്രമേ മാറ്റൂ';
+  const st=has(m.stockQty)?N(m.stockQty):0,add=tabsQty(r),t=tpbOf(r.name),u=t?'ടാബ്':E(m.unit||'');
+  const bt=v=>t?' (≈ '+Math.floor(v/t)+' ബോട്ടിൽ)':'';
+  return (t&&r.mode!=='t'&&N(r.qty)?'<b>'+N(r.qty)+' ബോട്ടിൽ = '+add+' ടാബ്</b> · ':'')+'ഇപ്പോൾ stock: <b>'+(has(m.stockQty)?st+' '+u+bt(st):'—')+'</b>'+(add?' → ശേഷം: <b>'+(st+add)+' '+u+bt(st+add)+'</b>':'');
  }
  function rowHtml(r,i){const m=findMed(r.name);
   return '<div class="v172-row" data-i="'+i+'">'+(rows.length>1?'<button type="button" class="v172-x" data-v172x="'+i+'" aria-label="Remove">✕</button>':'')+
-  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div><label>വന്ന എണ്ണം</label><input data-f="qty" type="number" min="0" inputmode="decimal" value="'+E(r.qty)+'"></div><div><label>MRP (ഒന്നിന് ₹)'+(isStaff()&&m?' 🔒':'')+'</label><input data-f="price" type="number" min="0" inputmode="decimal" value="'+E(r.price)+'"'+(isStaff()&&m?' disabled title="MRP Owner മാത്രമേ മാറ്റൂ"':'')+'></div><div><label>Low stock alert</label><input data-f="low" type="number" min="0" inputmode="numeric" value="'+E(r.low)+'" placeholder="ഉദാ: 5"></div></div>'+
+  '<div class="v172-g"><div><label>മരുന്ന്</label><input data-f="name" list="v172Meds" value="'+E(r.name)+'" placeholder="പേര് type ചെയ്യുക"></div><div class="v182-m" style="grid-column:1/-1'+(tpbOf(r.name)?'':';display:none')+'"><label>എങ്ങനെയാണ് വന്നത്?</label><select data-f="mode"><option value="b"'+(r.mode!=='t'?' selected':'')+'>📦 ബോട്ടിൽ ('+(tpbOf(r.name)||'')+' ടാബ് വീതം)</option><option value="t"'+(r.mode==='t'?' selected':'')+'>💊 ടാബ്ലറ്റ് മാത്രം</option></select></div><div><label>വന്ന എണ്ണം<span data-qu>'+(tpbOf(r.name)&&r.mode!=='t'?' (ബോട്ടിൽ)':'')+'</span></label><input data-f="qty" type="number" min="0" inputmode="decimal" value="'+E(r.qty)+'" placeholder="'+(tpbOf(r.name)&&r.mode!=='t'?'ബോട്ടിൽ':'എണ്ണം')+'"></div><div><label>MRP (ഒന്നിന് ₹)'+(isStaff()&&m?' 🔒':'')+'</label><input data-f="price" type="number" min="0" inputmode="decimal" value="'+E(r.price)+'"'+(isStaff()&&m?' disabled title="MRP Owner മാത്രമേ മാറ്റൂ"':'')+'></div><div><label>Low alert<span data-lowu>'+(tpbOf(r.name)&&r.mode!=='t'?' (ബോട്ടിൽ)':'')+'</span></label><input data-f="low" type="number" min="0" inputmode="numeric" value="'+E(r.low)+'" placeholder="ഉദാ: 5"></div></div>'+
   '<div class="v172-g2"><div><label>Unit</label><input data-f="unit" value="'+E(r.unit)+'" placeholder="bottle / tab"></div><div><label>Batch no.</label><input data-f="batch" value="'+E(r.batch)+'"></div><div><label>Expiry</label><input data-f="exp" type="date" value="'+E(r.exp)+'"></div></div><div class="v172-info" data-info>'+info(r,m)+'</div></div>';}
- function totals(){let q=0,v=0;for(const r of rows){q+=N(r.qty);v+=N(r.qty)*N(r.price);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ MRP: <b>'+rs(v)+'</b>';}
+ function totals(){let q=0,v=0;for(const r of rows){const tq=tabsQty(r);q+=tq;v+=tq*N(r.price);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ MRP: <b>'+rs(v)+'</b>';}
  function histHtml(list,owner){
   return list.length?list.map(r=>'<details class="v172-row"><summary style="cursor:pointer"><b>'+E(r.date)+'</b> · '+E(r.supplier||'—')+(r.inv?' · #'+E(r.inv):'')+' · '+(r.items||[]).length+' മരുന്ന് · '+E(r.by||'Owner')+(r.undone?' <span style="color:#b42318">(Undo ചെയ്തു)</span>':'')+'</summary><div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>മരുന്ന്</th><th class="right">എണ്ണം</th><th class="right">MRP</th><th class="right">Low alert</th><th>Batch</th><th>Expiry</th></tr></thead><tbody>'+
    (r.items||[]).map(x=>'<tr><td>'+E(x.name)+(x.isNew?' 🆕':'')+'</td><td class="right">'+E(N(x.qty)+N(x.free))+'</td><td class="right">'+(has(x.price)?rs(x.price):'—')+'</td><td class="right">'+(has(x.low)?E(x.low):'—')+'</td><td>'+E(x.batch||'')+'</td><td>'+E(x.exp||'')+'</td></tr>').join('')+'</tbody></table></div>'+
@@ -7602,25 +7608,28 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
   box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>📦 Add Stock</h2><button type="button" class="btn" data-v172close aria-label="Close">✕</button></div>'+tabs+body;
  }
  let staffLoading=null;
- function loadStaff(){if(staffLoading)return staffLoading;staffLoading=window.dispenserCall({action:'update',operation:'stock_list'}).then(r=>{shist=(r&&r.receipts)||[];levels={};for(const [k,v] of Object.entries((r&&r.levels)||{}))levels[nm(k)]=v;rows.forEach(x=>{if(!has(x.low)){const m=findMed(x.name);if(m)x.low=lowOf(m);}});}).catch(()=>{shist=shist||[];}).finally(()=>{staffLoading=null;});return staffLoading;}
+ function loadStaff(){if(staffLoading)return staffLoading;staffLoading=window.dispenserCall({action:'update',operation:'stock_list'}).then(r=>{shist=(r&&r.receipts)||[];levels={};for(const [k,v] of Object.entries((r&&r.levels)||{}))levels[nm(k)]=v;rows.forEach(x=>{const m=findMed(x.name);if(m){const v=levels[nm(m.name)];if(has(v))x.low=dispLow(x.name,x.mode,v);}});}).catch(()=>{shist=shist||[];}).finally(()=>{staffLoading=null;});return staffLoading;}
  function open(m){
   if(!isOwner()&&!isStaff())return alert('ഈ login-ൽ Stock ചേർക്കാൻ പറ്റില്ല.');
   if(!rows.length||(m&&!rows.some(r=>r.name)))rows=[blank(m)];else if(m&&!rows.some(r=>nm(r.name)===nm(m.name)))rows.push(blank(m));
   view='add';let ov=document.getElementById('v172Ov');
   if(!ov){ov=document.createElement('div');ov.id='v172Ov';ov.innerHTML='<div id="v172Box"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)close();});}
-  draw();if(isStaff()){shist=null;loadStaff().then(()=>{if(view!=='add')draw();else document.querySelectorAll('#v172Box .v172-row[data-i]').forEach(rw=>{const r=rows[Number(rw.dataset.i)],q=rw.querySelector('[data-f="low"]');if(r&&q&&!q.value&&has(r.low))q.value=r.low;});});}
+  draw();if(isStaff()){shist=null;loadStaff().then(()=>{if(view!=='add')draw();else document.querySelectorAll('#v172Box .v172-row[data-i]').forEach(rw=>{const r=rows[Number(rw.dataset.i)],q=rw.querySelector('[data-f="low"]');if(r&&q&&has(r.low))q.value=r.low;});});}
  }
  function close(){const ov=document.getElementById('v172Ov');if(ov)ov.remove();}
  window.v172Open=open;
  window.restockMedicine=function(id){open((data.meds||[]).find(x=>String(x.id)===String(id)));};
  document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#v172Box'))return;
   if(t.id==='v172Date')head.date=t.value;else if(t.id==='v172Sup')head.supplier=t.value;else if(t.id==='v172Inv')head.inv=t.value;
-  const rw=t.closest('.v172-row[data-i]');if(!rw||!t.dataset.f)return;const r=rows[Number(rw.dataset.i)];if(!r)return;r[t.dataset.f]=t.value;
+  const rw=t.closest('.v172-row[data-i]');if(!rw||!t.dataset.f)return;const r=rows[Number(rw.dataset.i)];if(!r)return;const prevMode=r.mode;r[t.dataset.f]=t.value;
+  const fixMode=()=>{const tp=tpbOf(r.name),sel=rw.querySelector('[data-f="mode"]'),qi=rw.querySelector('[data-f="qty"]'),lu=rw.querySelector('[data-lowu]');if(sel){sel.parentElement.style.display=tp?'':'none';if(tp&&sel.options[0])sel.options[0].textContent='📦 ബോട്ടിൽ ('+tp+' ടാബ് വീതം)';}const qu=rw.querySelector('[data-qu]');if(qu)qu.textContent=tp&&r.mode!=='t'?' (ബോട്ടിൽ)':'';if(!tp)r.mode='t';if(qi)qi.placeholder=tp&&r.mode!=='t'?'ബോട്ടിൽ':'എണ്ണം';if(lu)lu.textContent=tp&&r.mode!=='t'?' (ബോട്ടിൽ)':'';};
+  if(t.dataset.f==='mode'&&prevMode!==r.mode){const tp=tpbOf(r.name),li=rw.querySelector('[data-f="low"]');if(tp&&has(r.low)){r.low=r.mode==='t'?Math.round(N(r.low)*tp):Math.round(N(r.low)/tp*10)/10;if(li)li.value=r.low;}fixMode();}
   if(t.dataset.f==='name'&&isStaff()){const m=findMed(t.value),pi=rw.querySelector('[data-f="price"]');if(pi){pi.disabled=!!m;if(m){pi.value=has(m.price)?m.price:'';r.price=pi.value;}const lb=pi.previousElementSibling;if(lb)lb.textContent='MRP (ഒന്നിന് ₹)'+(m?' 🔒':'');}}
   if(t.dataset.f==='name'){const m=findMed(t.value);if(m){const q=f=>rw.querySelector('[data-f="'+f+'"]');
    if(!q('price').value&&has(m.price)){r.price=m.price;q('price').value=m.price;}
    if(!q('unit').value&&m.unit){r.unit=m.unit;q('unit').value=m.unit;}
-   const lw=lowOf(m);if(!q('low').value&&has(lw)){r.low=lw;q('low').value=lw;}}}
+   if(tpbOf(r.name)){r.mode='b';const sel=q('mode');if(sel)sel.value='b';}
+   const lw=lowOf(m);if(has(lw)){r.low=dispLow(r.name,r.mode,lw);q('low').value=r.low;}}fixMode();}
   const inf=rw.querySelector('[data-info]');if(inf)inf.innerHTML=info(r,findMed(r.name));const tot=document.getElementById('v172Tot');if(tot)tot.innerHTML=totals();});
  const toast=t=>{const tt=document.createElement('div');tt.textContent=t;tt.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#0b5d3b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;max-width:90vw';document.body.appendChild(tt);setTimeout(()=>tt.remove(),3500);};
  document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;
@@ -7639,7 +7648,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    if(rows.some(r=>String(r.name).trim()&&!(N(r.qty)>0)))return alert('എണ്ണം കൊടുക്കാത്ത മരുന്ന് ഉണ്ട്.');
    for(const r of valid){if(!findMed(r.name)&&!(N(r.price)>0))return alert('പുതിയ മരുന്ന് "'+r.name+'" — MRP കൊടുക്കുക.');if(has(r.price)&&N(r.price)<0)return alert(r.name+': MRP ശരിയല്ല.');}
    const btn=document.getElementById('v172Save');if(btn){btn.disabled=true;btn.textContent='Saving…';}
-   const items=valid.map(r=>({name:String(r.name).trim(),qty:N(r.qty),price:(isStaff()&&findMed(r.name))?'':(has(r.price)?N(r.price):''),low:has(r.low)?Math.max(0,Math.round(N(r.low))):'',unit:String(r.unit||'').trim(),batch:String(r.batch||'').trim(),exp:r.exp||''}));
+   const items=valid.map(r=>({name:String(r.name).trim(),qty:tabsQty(r),price:(isStaff()&&findMed(r.name))?'':(has(r.price)?N(r.price):''),low:tabsLow(r),unit:String(r.unit||'').trim(),batch:String(r.batch||'').trim(),exp:r.exp||''}));
    if(isStaff()){
     try{const res=await window.dispenserCall({action:'update',operation:'stock_add',receipt:{id:'SR'+Date.now(),date:head.date||today(),supplier:head.supplier,inv:head.inv,items}});
      if(!res||res.ok===false)throw new Error((res&&res.error)||'Save failed');
