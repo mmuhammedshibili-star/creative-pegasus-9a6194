@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V189 Stock history</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V190 Edit scrolls to form</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='189';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='190';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7963,6 +7963,15 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
   if(acc>40)top.classList.add('v186-up');else if(acc<-30)top.classList.remove('v186-up');},{passive:true});
  const base=window.showTab;
  if(typeof base==='function'&&!base.__v186){const w=function(t){const r=base.apply(this,arguments);try{const top=document.querySelector('.top');if(top)top.classList.remove('v186-up');if(/^doc/.test(String(t))&&window.v155Go&&!w.__in){w.__in=true;try{window.v155Go(t);}finally{w.__in=false;}}}catch(_){}return r;};w.__v186=true;window.showTab=w;}
+})();
+</script>
+<script>
+/* V190: Medicine List — Edit jumps up to the form (and highlights it); Add stock window always opens at its top */
+(function(){
+ const ed=window.editMed;
+ if(typeof ed==='function'){window.editMed=function(){const r=ed.apply(this,arguments);setTimeout(()=>{const n=document.getElementById('mName');if(!n)return;const card=n.closest('.card')||n;const go=()=>{const top=document.querySelector('.top');if(top)top.classList.remove('v186-up');const h=top&&getComputedStyle(top).position!=='static'?top.getBoundingClientRect().height:0;scrollTo(0,Math.max(0,scrollY+n.getBoundingClientRect().top-h-60));};go();setTimeout(go,350);try{n.focus({preventScroll:true});}catch(_){}card.style.transition='box-shadow .3s';card.style.boxShadow='0 0 0 3px #f59e0b';setTimeout(()=>{card.style.boxShadow='';},1800);},60);return r;};try{editMed=window.editMed;}catch(_){}}
+ const rs=window.restockMedicine;
+ if(typeof rs==='function'){window.restockMedicine=function(){const r=rs.apply(this,arguments);setTimeout(()=>{const ov=document.getElementById('v172Ov');if(ov)ov.scrollTop=0;const q=document.querySelector('#v172Box .v172-row[data-i]:last-of-type [data-f="qty"]');if(q)try{q.focus({preventScroll:true});}catch(_){}},60);return r;};}
 })();
 </script>
 </body></html>
