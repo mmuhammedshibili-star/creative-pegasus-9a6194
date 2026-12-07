@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V188 Loose alert for staff</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V189 Stock history</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='188';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='189';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7637,12 +7637,32 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function totals(){let q=0,v=0;for(const r of rows){const tq=tabsQty(r);q+=tq;v+=tq*N(r.price);}return 'മരുന്നുകൾ: <b>'+rows.filter(r=>r.name&&N(r.qty)>0).length+'</b> · ആകെ എണ്ണം: <b>'+q+'</b> · ആകെ MRP: <b>'+rs(v)+'</b>';}
  function histHtml(list,owner){
   return list.length?list.map(r=>'<details class="v172-row"><summary style="cursor:pointer"><b>'+E(r.date)+'</b> · '+E(r.supplier||'—')+(r.inv?' · #'+E(r.inv):'')+' · '+(r.items||[]).length+' മരുന്ന് · '+E(r.by||'Owner')+(r.undone?' <span style="color:#b42318">(Undo ചെയ്തു)</span>':'')+'</summary><div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>മരുന്ന്</th><th class="right">എണ്ണം</th><th class="right">MRP</th><th class="right">Low alert</th><th>Batch</th><th>Expiry</th></tr></thead><tbody>'+
-   (r.items||[]).map(x=>'<tr><td>'+E(x.name)+(x.isNew?' 🆕':'')+'</td><td class="right">'+E(N(x.qty)+N(x.free))+'</td><td class="right">'+(has(x.price)?rs(x.price):'—')+'</td><td class="right">'+(has(x.low)?E(x.low):'—')+'</td><td>'+E(x.batch||'')+'</td><td>'+E(x.exp||'')+'</td></tr>').join('')+'</tbody></table></div>'+
+   (r.items||[]).map(x=>'<tr><td>'+E(x.name)+(x.isNew?' 🆕':'')+'</td><td class="right">'+E(qtyTxt(x.name,N(x.qty)+N(x.free),x.unit))+'</td><td class="right">'+(has(x.price)?rs(x.price):'—')+'</td><td class="right">'+(has(x.low)?E(x.low):'—')+'</td><td>'+E(x.batch||'')+'</td><td>'+E(x.exp||'')+'</td></tr>').join('')+'</tbody></table></div>'+
    (owner&&!r.undone?'<button type="button" class="btn" data-v172undo="'+E(r.id)+'" style="color:#b42318;margin-top:6px">↩️ ഈ entry Undo ചെയ്യുക (stock കുറയ്ക്കും)</button>':'')+'</details>').join(''):'<div class="muted">ഇതുവരെ ഇല്ല</div>';
  }
+ // V189: stock history — pick a month, see totals per medicine and per person, regular + loose entries
+ let hm=today().slice(0,7),hmLoaded='',sRc=null,sLo=null;
+ function qtyTxt(name,q,unit){const t=tpbOf(name);if(t){const b=Math.round(q/t*10)/10;return b+' ബോട്ടിൽ'+(q%t?' ('+q+' ടാബ്)':'');}return q+' '+(unit||'');}
+ function histView(){
+  let rc,lo;
+  if(isStaff()){if(hmLoaded!==hm){hmLoaded=hm;sRc=null;sLo=null;Promise.all([window.dispenserCall({action:'update',operation:'stock_list',month:hm}).then(r=>{sRc=(r&&r.receipts)||[];}).catch(()=>{sRc=[];}),window.dispenserCall({action:'update',operation:'sik_loose_list',month:hm}).then(r=>{sLo=(r&&r.loose)||[];}).catch(()=>{sLo=[];})]).then(()=>{if(view==='hist')draw();});}
+   if(sRc===null||sLo===null)return mpick()+'<div class="muted">Loading…</div>';rc=sRc.filter(r=>String(r.date||'').slice(0,7)===hm);lo=sLo;}
+  else{rc=(data.stockReceipts||[]).filter(r=>String(r.date||'').slice(0,7)===hm).slice().reverse();const sp=(data.settings&&data.settings.sikPortal)||{};const del=new Set((sp.del||[]).map(String));lo=(sp.loose||[]).filter(x=>x&&!del.has(String(x.id))&&String(x.date||'').slice(0,7)===hm);}
+  const live=rc.filter(r=>!r.undone);const per={},who={};
+  for(const r of live)for(const x of (r.items||[])){const k=x.name;(per[k]=per[k]||{q:0,loose:0,unit:x.unit||''}).q+=N(x.qty)+N(x.free);const w=r.by||'Owner';(who[w]=who[w]||{e:new Set(),q:0}).e.add(r.id);}
+  for(const x of lo){const k=x.name;(per[k]=per[k]||{q:0,loose:0,unit:''}).loose+=N(x.qty);const w=x.by||'Owner';(who[w]=who[w]||{e:new Set(),q:0}).e.add(x.id);}
+  const names=Object.keys(per).sort();
+  const sum=names.length?'<div class="v172-row" style="background:#ecfdf3"><b>📊 '+E(hm)+' — ആകെ ചേർത്തത്</b><div class="tablewrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>മരുന്ന്</th><th class="right">Stock ആയി</th><th class="right">🟡 ലൂസ്</th></tr></thead><tbody>'+
+    names.map(k=>'<tr><td>'+E(k)+'</td><td class="right">'+(per[k].q?E(qtyTxt(k,per[k].q,per[k].unit)):'—')+'</td><td class="right">'+(per[k].loose?E(per[k].loose+' ടാബ്'):'—')+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<div style="margin-top:8px"><b>👤 ആര് ചേർത്തു:</b> '+Object.entries(who).map(([w,v])=>E(w)+' — '+v.e.size+' entry').join(' · ')+'</div></div>':'';
+  const loH=lo.length?'<div style="margin:12px 0 6px;font-weight:900">🟡 ലൂസ് സ്റ്റോക്ക് entries</div>'+lo.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>'<div class="v172-row" style="padding:9px 12px"><b>'+E(x.date)+'</b> · '+E(x.name)+' · <b>'+N(x.qty)+' ടാബ്</b> × '+rs(N(x.mrp))+' · '+E(x.by||'Owner')+'</div>').join(''):'';
+  return mpick()+(sum||'<div class="muted">ഈ മാസം ഒന്നും ചേർത്തിട്ടില്ല.</div>')+(rc.length?'<div style="margin:12px 0 6px;font-weight:900">📦 Stock entries</div>'+histHtml(rc,isOwner()):'')+loH;
+ }
+ function mpick(){return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-weight:800">മാസം</label><input id="v172HM" type="month" value="'+E(hm)+'" style="max-width:190px"></div>';}
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='v172HM'&&e.target.value){hm=e.target.value;draw();}});
  function draw(){
   const box=document.getElementById('v172Box');if(!box)return;
-  const tabs='<div class="v172-tabs"><button type="button" data-v172v="add" class="'+(view==='add'?'on':'')+'">➕ Stock ചേർക്കുക</button><button type="button" data-v172v="hist" class="'+(view==='hist'?'on':'')+'">🕘 മുമ്പ് ചേർത്തത്</button>'+(isOwner()?'<button type="button" data-v172v="low" class="'+(view==='low'?'on':'')+'">⚠️ കുറവുള്ളവ</button>':'')+'</div>';
+  const tabs='<div class="v172-tabs"><button type="button" data-v172v="add" class="'+(view==='add'?'on':'')+'">➕ Stock ചേർക്കുക</button><button type="button" data-v172v="hist" class="'+(view==='hist'?'on':'')+'">🕘 Stock history</button>'+(isOwner()?'<button type="button" data-v172v="low" class="'+(view==='low'?'on':'')+'">⚠️ കുറവുള്ളവ</button>':'')+'</div>';
   let body='';
   if(view==='add'){
    body='<div class="v172-h"><div><label>തീയതി</label><input id="v172Date" type="date" value="'+E(head.date)+'"></div><div><label>Supplier / കമ്പനി</label><input id="v172Sup" list="v172Sups" value="'+E(head.supplier)+'"><datalist id="v172Sups">'+suppliers().map(s=>'<option value="'+E(s)+'">').join('')+'</datalist></div><div><label>Invoice / Bill no.</label><input id="v172Inv" value="'+E(head.inv)+'"></div></div>'+
@@ -7652,8 +7672,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
     '<div id="v172Tot" style="padding:10px;border-radius:10px;background:#ecfdf3;margin-bottom:10px">'+totals()+'</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="v172Save" style="flex:1;padding:13px;font-size:16px">✅ Stock സേവ് ചെയ്യുക</button><button type="button" class="btn" data-v172close>Cancel</button></div>';
   }else if(view==='hist'){
-   if(isStaff()){if(shist===null){body='<div class="muted">Loading…</div>';loadStaff().then(draw);}else body=histHtml(shist,false);}
-   else body=histHtml((data.stockReceipts||[]).slice().reverse(),true);
+   body=histView();
   }else{
    const low=(data.meds||[]).filter(m=>has(m.stockQty)&&N(m.stockQty)<=N(has(m.lowStockLevel)?m.lowStockLevel:5)).sort((a,b)=>N(a.stockQty)-N(b.stockQty));
    body=low.length?'<div class="muted" style="margin-bottom:6px">Stock, Low alert എണ്ണത്തിലോ അതിൽ താഴെയോ ഉള്ളവ — ➕ അമർത്തിയാൽ ഫോമിൽ ചേരും</div>'+low.map(m=>'<div class="v172-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+E(m.name)+'</b><br><small style="color:'+(N(m.stockQty)<=0?'#b42318':'#b45309')+'">'+N(m.stockQty)+' '+E(m.unit||'')+' ബാക്കി · alert '+(has(m.lowStockLevel)?E(m.lowStockLevel):'5')+'</small></span><button type="button" class="btn primary" data-v172pick="'+E(m.id)+'">➕</button></div>').join(''):'<div class="muted">എല്ലാം ആവശ്യത്തിന് ഉണ്ട് ✓</div>';
@@ -7666,7 +7685,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function open(m){
   if(!isOwner()&&!isStaff())return alert('ഈ login-ൽ Stock ചേർക്കാൻ പറ്റില്ല.');
   if(!rows.length||(m&&!rows.some(r=>r.name)))rows=[blank(m)];else if(m&&!rows.some(r=>nm(r.name)===nm(m.name)))rows.push(blank(m));
-  view='add';let ov=document.getElementById('v172Ov');
+  view='add';hmLoaded='';let ov=document.getElementById('v172Ov');
   if(!ov){ov=document.createElement('div');ov.id='v172Ov';ov.innerHTML='<div id="v172Box"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)close();});}
   draw();if(isStaff()){shist=null;loadStaff().then(()=>{if(view!=='add')draw();else document.querySelectorAll('#v172Box .v172-row[data-i]').forEach(rw=>{const r=rows[Number(rw.dataset.i)],q=rw.querySelector('[data-f="low"]');if(r&&q&&has(r.low))q.value=r.low;});});}
  }
@@ -7706,7 +7725,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    if(isStaff()){
     try{const res=await window.dispenserCall({action:'update',operation:'stock_add',receipt:{id:'SR'+Date.now(),date:head.date||today(),supplier:head.supplier,inv:head.inv,items}});
      if(!res||res.ok===false)throw new Error((res&&res.error)||'Save failed');
-     shist=res.receipts||null;for(const it of items)if(has(it.low))levels[nm(it.name)]=it.low;
+     shist=res.receipts||null;hmLoaded='';for(const it of items)if(has(it.low))levels[nm(it.name)]=it.low;
      rows=[];head={date:today(),supplier:'',inv:''};view='hist';draw();
      toast('✅ Stock ചേർത്തു: '+(res.after||[]).map(a=>a.name+' → '+a.stock+' '+a.unit).join(', '));
     }catch(err){alert('സേവ് ആയില്ല: '+(err&&err.message||err));if(btn){btn.disabled=false;btn.textContent='✅ Stock സേവ് ചെയ്യുക';}}
@@ -7912,7 +7931,6 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    const id=card.dataset.dispenserCard||card.dataset.onlineCard||card.dataset.pkgCard;const L=looseItems(billById(id));
    const sig=L.map(x=>x.name+'×'+x.qty).join('|');if(card.dataset.v188===sig)continue;card.dataset.v188=sig;
    card.querySelectorAll('.v188-b,.v188-a').forEach(x=>x.remove());if(!L.length)continue;
-   const t=card.querySelector('.cz-sum .cz-l');if(t){const bd=document.createElement('div');bd.className='v188-b';bd.textContent='🟡 ലൂസിൽ നിന്ന്: '+L.map(x=>x.name).join(', ');t.appendChild(bd);}
    const al=document.createElement('div');al.className='v188-a';al.innerHTML='<b>⚠️ ഇവ ലൂസ് സ്റ്റോക്കിൽ നിന്നാണ് എടുക്കേണ്ടത് (ബോട്ടിൽ പൊട്ടിക്കരുത്)</b><ul>'+L.map(x=>'<li>'+E(x.name)+(x.qty?' — '+x.qty+' എണ്ണം':'')+'</li>').join('')+'</ul>';
    const sum=card.querySelector('.cz-sum');if(sum)sum.insertAdjacentElement('afterend',al);else card.prepend(al);
   }}
