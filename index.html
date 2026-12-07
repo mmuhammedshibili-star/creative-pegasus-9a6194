@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V192 Medicine Sale back to before</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V193 Loose counted right</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='192';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='193';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5715,10 +5715,15 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   for(const b of bills()){
    if(!b||!b.saleOnly||b.newCase||b.kind==='fee')continue;
    if(key(b.createdBy)!==who||monthKey(b.date)!==mk)continue;
-   for(const it of (Array.isArray(b.items)?b.items:[])){const k=match(it&&it.name);if(!k||!rate.has(k))continue;const q=N(it.qty);if(q<=0)continue;per.set(k,(per.get(k)||0)+q);}
+   for(const it of (Array.isArray(b.items)?b.items:[])){
+    // V193: a "(Loose)" row is counted in tabs → turn it into bottles (30 tabs = 1 bottle), never 1 tab = 1 bottle
+    const raw=String(it&&it.name||''),lz=/\(loose\)/i.test(raw),base=raw.replace(/\s*\(loose\)\s*/i,' ').trim();
+    const k=match(base);if(!k||!rate.has(k))continue;let q=N(it.qty);if(q<=0)continue;
+    if(lz){let t=0;try{const bm=(data.meds||[]).find(m=>m&&m.looseOf==null&&key(m.name)===key(base));t=bm&&window.v183Tpb?N(window.v183Tpb(bm)):0;if(!t&&window.skuSpec){const sp=window.skuSpec(base);t=N(sp&&sp.tabs);}}catch(_){}q=q/(t>0?t:30);}
+    per.set(k,(per.get(k)||0)+q);}
   }
   // slab: rate of the highest slab crossed applies to ALL units of that product (below first slab = base rate)
-  const rows=c.products.map(p=>{const q=per.get(key(p.name))||0;let rt=N(p.perUnit);for(const x of p.slabs)if(q>x.above)rt=x.rate;const nx=p.slabs.find(x=>q<=x.above&&x.rate>rt)||null;const top=p.slabs.length?p.slabs[p.slabs.length-1]:null;return {name:p.name,qty:q,rate:rt,amt:q*rt,next:nx?{need:nx.above+1-q,rate:nx.rate,goal:nx.above+1}:null,top:(!nx&&top&&q>top.above)?top.rate:0};}).filter(r=>r.qty>0||r.next);
+  const rows=c.products.map(p=>{const q=Math.round((per.get(key(p.name))||0)*10)/10;let rt=N(p.perUnit);for(const x of p.slabs)if(q>x.above)rt=x.rate;const nx=p.slabs.find(x=>q<=x.above&&x.rate>rt)||null;const top=p.slabs.length?p.slabs[p.slabs.length-1]:null;return {name:p.name,qty:q,rate:rt,amt:q*rt,next:nx?{need:nx.above+1-q,rate:nx.rate,goal:nx.above+1}:null,top:(!nx&&top&&q>top.above)?top.rate:0};}).filter(r=>r.qty>0||r.next);
   // V141: online follow-ups taken by this staff ("Follow-up by" on the bill)
   const u=String(arguments[2]||'').toLowerCase();let fuCount=0,fuFee=0,fuMed=0,fuPend=0;
   // V165: bills saved before "Follow-up by" existed count for the default follow-up staff;
