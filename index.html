@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V185 Loose Sikanjabeen stock</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V186 Loose choice must be picked</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -412,7 +412,7 @@
 <section class="tab" id="msale"><div class="card"><h2 style="margin:0 0 12px">💊 Medicine Sale</h2>
 <div id="msEditBanner" style="display:none;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin-bottom:10px">✏ ഒരു sale തിരുത്തുകയാണ് — മാറ്റം വരുത്തി "Update medicine sale" അമർത്തുക. <button class="btn" type="button" onclick="msaleEditCancel()">Cancel edit</button></div><div style="margin-bottom:10px"><label>Customer name (വേണമെങ്കിൽ മാത്രം)</label><input id="msCust" placeholder="Medicine sale" autocomplete="off"></div>
 <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#f9fcfa">
-<label>Medicine</label><input id="msName" list="msMeds" placeholder="മരുന്നിന്റെ പേര് (ലിസ്റ്റിൽ നിന്ന് എടുക്കാം)" autocomplete="off" oninput="msalePick()" onchange="msalePick()"><datalist id="msMeds"></datalist>
+<label>Medicine</label><input id="msName" list="msMeds" placeholder="മരുന്നിന്റെ പേര്" autocomplete="off" oninput="msalePick()" onchange="msalePick()"><datalist id="msMeds"></datalist>
 <div id="msInfo" style="display:none"></div><div style="height:8px"></div>
 <div style="display:none"><input id="msDose" autocomplete="off"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label>എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div style="flex:1;min-width:110px"><label>Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div></div>
@@ -1922,6 +1922,8 @@ updateDash();
     let el=document.getElementById('clinicCloudSyncStatus');
     if(!el){el=document.createElement('div');el.id='clinicCloudSyncStatus';el.style.cssText='position:fixed;z-index:9998;bottom:10px;right:10px;max-width:90vw;padding:8px 12px;border-radius:9px;background:#123b2b;color:#fff;font:12px system-ui;box-shadow:0 2px 10px #0002';document.body.appendChild(el);}
     el.textContent=message;el.style.background=bad?'#8b1e1e':'#123b2b';
+    // V186: never sit on top of buttons for long (mobile) — fade after a few seconds, tap to close
+    el.style.display='';el.style.cursor='pointer';el.onclick=()=>{el.style.display='none';};clearTimeout(el.__v186t);el.__v186t=setTimeout(()=>{el.style.display='none';},bad?9000:3500);
   }
   async function clinicDataCall(body){
     const token=localStorage.getItem(ACCESS_KEY);if(!token)throw new Error('Owner cloud login ആവശ്യമാണ്.');
@@ -5597,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='185';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='186';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7867,11 +7869,14 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function ask(el,x){
   asking=true;const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px';
   const tb=(n)=>{try{const sp=window.skuSpec&&window.skuSpec(x.base);return sp&&sp.tabs>0&&n!=null?' ≈ '+Math.floor(n/sp.tabs)+' ബോട്ടിൽ':'';}catch(_){return '';}};
-  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:18px"><h3 style="margin:0 0 4px">'+E(x.base)+'</h3><div class="muted" style="margin-bottom:12px">ഈ മരുന്ന് ബോട്ടിലായും ലൂസായും ഉണ്ട്. ഏതിൽ നിന്ന് കൊടുക്കണം?</div>'+
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:18px"><h3 style="margin:0 0 4px">'+E(x.base)+'</h3><div class="muted" style="margin-bottom:12px">ഈ മരുന്ന് ബോട്ടിലായും ലൂസായും ഉണ്ട്. ഏതിൽ നിന്ന് കൊടുക്കണം? <b>(ഒന്ന് തിരഞ്ഞെടുക്കണം)</b></div>'+
    '<div style="display:grid;gap:10px"><button type="button" data-v185="b" style="padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#0b5d3b,#16a34a);color:#fff;font:inherit;font-weight:900;font-size:16px;text-align:left">📦 ബോട്ടിൽ'+(x.bs!=null?'<br><small style="font-weight:600;opacity:.9">Stock: '+x.bs+tb(x.bs)+'</small>':'')+'</button>'+
    '<button type="button" data-v185="l" style="padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;font:inherit;font-weight:900;font-size:16px;text-align:left">🟡 ലൂസ്<br><small style="font-weight:600;opacity:.9">Loose stock: '+x.ls+' ടാബ്</small></button></div></div>';
-  document.body.appendChild(ov);
-  ov.addEventListener('click',ev=>{const b=ev.target.closest('[data-v185]');if(!b&&ev.target!==ov)return;const loose=b&&b.dataset.v185==='l';ov.remove();asking=false;
+  document.body.appendChild(ov);try{el.blur();}catch(_){}
+  // V186: must choose — the background never closes it, and taps in the first 0.4 s (the same tap that picked the medicine) are ignored
+  const t0=Date.now();const stop=ev=>{ev.stopPropagation();if(ev.type!=='click')return;};
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend'].forEach(t=>ov.addEventListener(t,stop));
+  ov.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-v185]');if(!b||Date.now()-t0<400)return;const loose=b.dataset.v185==='l';ov.remove();asking=false;
    if(loose){el.value=x.loose;el.__v185skip=true;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.__v185skip=false;}});
  }
  // make loose items easy to spot for staff (Dispenser / Packaging cards)
@@ -7879,6 +7884,34 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function mark(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\(Loose\)/i.test(n.nodeValue)&&!n.parentElement.closest('.v185-l,input,textarea,script,style,option')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const list=[];while(w.nextNode())list.push(w.currentNode);
   for(const n of list){const parts=n.nodeValue.split(/(\(Loose\))/i);const f=document.createDocumentFragment();for(const pt of parts){if(/^\(Loose\)$/i.test(pt)){const sp=document.createElement('span');sp.className='v185-l';sp.textContent='🟡 ലൂസ്';f.appendChild(sp);}else f.appendChild(document.createTextNode(pt));}n.parentNode.replaceChild(f,n);}}
  setInterval(()=>{for(const id of ['dispenser','online','packaging']){const t=document.getElementById(id);if(t&&t.classList.contains('active'))try{mark(t);}catch(_){}}},1200);
+})();
+</script>
+
+<style id="v186css">
+@media(max-width:520px){
+ .bar{padding:8px 10px!important;gap:8px!important}
+ .nav{gap:5px!important}
+ .nav button{padding:8px 7px!important;font-size:13px!important}
+ .top{transition:transform .22s ease}
+ .top.v186-up{transform:translateY(-100%)}
+ .wrap{margin:14px auto!important;padding:0 10px!important}
+ .card{padding:14px!important}
+ #billRows .rxrow{grid-template-columns:1fr 1fr 1.2fr auto!important}
+ #billRows .rxrow>:first-child{grid-column:1/-1}
+ #v179Cats button{white-space:normal!important;overflow:visible!important;font-size:14px;line-height:1.15}
+ .v175-sb{flex:0 0 calc(50% - 5px)!important;min-width:128px}
+}
+</style><script>
+/* V186: mobile — top bar slides away while scrolling down (more room), comes back on scroll up;
+   doctor tabs always render even when opened from the side menu. */
+(function(){
+ let lastY=scrollY,acc=0;
+ addEventListener('scroll',()=>{const top=document.querySelector('.top');if(!top)return;const y=scrollY,d=y-lastY;lastY=y;
+  if(innerWidth>520||y<140||top.classList.contains('menu-open')){top.classList.remove('v186-up');acc=0;return;}
+  acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;
+  if(acc>40)top.classList.add('v186-up');else if(acc<-30)top.classList.remove('v186-up');},{passive:true});
+ const base=window.showTab;
+ if(typeof base==='function'&&!base.__v186){const w=function(t){const r=base.apply(this,arguments);try{const top=document.querySelector('.top');if(top)top.classList.remove('v186-up');if(/^doc/.test(String(t))&&window.v155Go&&!w.__in){w.__in=true;try{window.v155Go(t);}finally{w.__in=false;}}}catch(_){}return r;};w.__v186=true;window.showTab=w;}
 })();
 </script>
 </body></html>
