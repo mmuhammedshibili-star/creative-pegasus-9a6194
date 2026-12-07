@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V187 Loose ask for every row</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V188 Loose alert for staff</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='187';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='188';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7903,7 +7903,20 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  const css=document.createElement('style');css.textContent='.v185-l{background:#fef3c7;color:#92400e;border-radius:6px;padding:0 5px;font-weight:900}';document.head.appendChild(css);
  function mark(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\(Loose\)/i.test(n.nodeValue)&&!n.parentElement.closest('.v185-l,input,textarea,script,style,option')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const list=[];while(w.nextNode())list.push(w.currentNode);
   for(const n of list){const parts=n.nodeValue.split(/(\(Loose\))/i);const f=document.createDocumentFragment();for(const pt of parts){if(/^\(Loose\)$/i.test(pt)){const sp=document.createElement('span');sp.className='v185-l';sp.textContent='🟡 ലൂസ്';f.appendChild(sp);}else f.appendChild(document.createTextNode(pt));}n.parentNode.replaceChild(f,n);}}
- setInterval(()=>{for(const id of ['dispenser','online','packaging']){const t=document.getElementById(id);if(t&&t.classList.contains('active'))try{mark(t);}catch(_){}}},1200);
+ // V188: a clear alert on every Dispenser / Online / Packaging card that has loose items — closed card shows a badge, open card lists them
+ const css2=document.createElement('style');css2.textContent='.v188-b{display:inline-block;margin-top:3px;background:#f59e0b;color:#fff;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:900}.v188-a{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:2px solid #f59e0b;color:#7c2d12;font-size:14px}.v188-a b{display:block;margin-bottom:4px;font-size:15px}.v188-a ul{margin:0;padding-left:18px}';document.head.appendChild(css2);
+ function billById(id){const L=[...(window.dispenserBillsView||[]),...((typeof data!=='undefined'&&data.bills)||[])];return L.find(b=>b&&String(b.id)===String(id))||null;}
+ function looseItems(b){return (Array.isArray(b&&b.items)?b.items:[]).filter(i=>isLooseName(i&&i.name)).map(i=>({name:String(i.name).replace(/\s*\(loose\)\s*/i,'').trim(),qty:N(i.qty)}));}
+ function alerts(tab){
+  for(const card of tab.querySelectorAll('[data-dispenser-card],[data-online-card],[data-pkg-card]')){
+   const id=card.dataset.dispenserCard||card.dataset.onlineCard||card.dataset.pkgCard;const L=looseItems(billById(id));
+   const sig=L.map(x=>x.name+'×'+x.qty).join('|');if(card.dataset.v188===sig)continue;card.dataset.v188=sig;
+   card.querySelectorAll('.v188-b,.v188-a').forEach(x=>x.remove());if(!L.length)continue;
+   const t=card.querySelector('.cz-sum .cz-l');if(t){const bd=document.createElement('div');bd.className='v188-b';bd.textContent='🟡 ലൂസിൽ നിന്ന്: '+L.map(x=>x.name).join(', ');t.appendChild(bd);}
+   const al=document.createElement('div');al.className='v188-a';al.innerHTML='<b>⚠️ ഇവ ലൂസ് സ്റ്റോക്കിൽ നിന്നാണ് എടുക്കേണ്ടത് (ബോട്ടിൽ പൊട്ടിക്കരുത്)</b><ul>'+L.map(x=>'<li>'+E(x.name)+(x.qty?' — '+x.qty+' എണ്ണം':'')+'</li>').join('')+'</ul>';
+   const sum=card.querySelector('.cz-sum');if(sum)sum.insertAdjacentElement('afterend',al);else card.prepend(al);
+  }}
+ setInterval(()=>{for(const id of ['dispenser','online','packaging']){const t=document.getElementById(id);if(t&&t.classList.contains('active'))try{alerts(t);mark(t);}catch(_){}}},1200);
 })();
 </script>
 
