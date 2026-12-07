@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V190 Edit scrolls to form</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V191 Sale by bottle or tab</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -415,7 +415,7 @@
 <label>Medicine</label><input id="msName" list="msMeds" placeholder="മരുന്നിന്റെ പേര്" autocomplete="off" oninput="msalePick()" onchange="msalePick()"><datalist id="msMeds"></datalist>
 <div id="msInfo" style="display:none"></div><div style="height:8px"></div>
 <div style="display:none"><input id="msDose" autocomplete="off"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label>എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div style="flex:1;min-width:110px"><label>Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label>എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div id="msUnitBox" style="flex:1;min-width:150px;display:none"><label>ബോട്ടിലോ ടാബോ?</label><select id="msUnit" onchange="msaleUnit()"><option value="b">📦 ബോട്ടിൽ</option><option value="t">💊 ടാബ് (ലൂസ് എണ്ണം)</option></select></div><div style="flex:1;min-width:110px"><label id="msRateL">Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div></div>
 <div class="tablewrap" id="msTableWrap" style="margin-top:12px;display:none"><table><thead><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="msRows"></tbody></table></div>
 <div id="msDiscRow" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 2px 0"><div style="flex:0 0 auto"><label>Discount</label><select id="msDiscType" onchange="msaleDisc()"><option value="amount">₹ തുക</option><option value="percent">% ശതമാനം</option></select></div><div style="flex:1;min-width:100px"><label>&nbsp;</label><input id="msDiscVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="msaleDisc()"></div><div id="msDiscShow" style="flex:1 1 100%;font-size:14px;color:#475467"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px;font-size:18px"><b>Total</b><b id="msTotal">₹0.00</b></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:120px"><label>വാങ്ങിയ തുക (₹)</label><input id="msRecv" type="number" min="0" step="0.01" inputmode="decimal" oninput="window.__msRecvTouched=true"></div><div style="flex:1;min-width:120px"><label>Payment</label><select id="msMode"><option value="cash">Cash</option><option value="googlepay">Google Pay</option></select></div></div>
@@ -3654,31 +3654,38 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  function fillList(){const dl=$('msMeds');if(!dl)return;dl.innerHTML=(data.meds||[]).map(m=>'<option value="'+esc(m.name||'')+'"></option>').join('');}
  window.msalePick=function(){
   const m=medByName($('msName').value);const info=$('msInfo');
-  if(m){if(m.price!==null&&m.price!==undefined&&m.price!=='')$('msRate').value=n(m.price);
+  // V191: medicines sold by the tablet but packed in bottles → choose Bottle / Tab; rate follows the choice
+  const tp=tpbM(m),ub=$('msUnitBox');if(ub){ub.style.display=tp?'':'none';if(tp){const o=$('msUnit').options[0];o.textContent='📦 ബോട്ടിൽ ('+tp+' ടാബ് വീതം)';if(m!==window.__msLastM)$('msUnit').value='b';}}window.__msLastM=m;{const L=$('msRateL');if(L)L.textContent=tp?($('msUnit').value==='b'?'Rate (₹, ഒരു ബോട്ടിലിന്)':'Rate (₹, ഒരു ടാബിന്)'):'Rate (₹, ഒന്നിന്)';}
+  if(m){if(m.price!==null&&m.price!==undefined&&m.price!=='')$('msRate').value=tp&&$('msUnit').value==='b'?Math.round(n(m.price)*tp*100)/100:n(m.price);
    if(info)info.textContent='Medicine Master-ൽ ഉണ്ട'+(m.unit?' · '+m.unit:'')+(m.stockQty!==null&&m.stockQty!==undefined&&m.stockQty!==''?' · Stock: '+m.stockQty:'');}
   else if(info)info.textContent=$('msName').value.trim()?'⚠ Medicine Master-ൽ ഇല്ല — ലിസ്റ്റിൽ നിന്ന് തിരഞ്ഞെടുക്കുക':'';
  };
  function render(){
   const tb=$('msRows');const tw=$('msTableWrap');if(tw)tw.style.display=rows.length?'':'none';
-  tb.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+(r.dose?'<div class="muted" style="font-size:11px">'+esc(r.dose)+'</div>':'')+'</td><td><input type="number" min="1" step="1" value="'+r.qty+'" style="width:70px" onchange="msaleEdit('+i+',\'qty\',this.value)"></td><td><input type="number" min="0" step="0.01" value="'+r.price+'" style="width:84px" onchange="msaleEdit('+i+',\'price\',this.value)"></td><td>'+money(r.qty*r.price)+'</td><td><button class="btn" type="button" onclick="msaleDel('+i+')">✕</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">ഇതുവരെ മരുന്ന് ചേർത്തിട്ടില്ല.</td></tr>';
+  tb.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+(r.dose?'<div class="muted" style="font-size:11px">'+esc(r.dose)+'</div>':'')+'</td><td><input type="number" min="1" step="1" value="'+(r.pack?r.packQty:r.qty)+'" style="width:70px" onchange="msaleEdit('+i+',\'qty\',this.value)"><div class="muted" style="font-size:11px">'+(r.pack?'ബോട്ടിൽ = '+r.qty+' ടാബ്':(tpbM(medByName(r.name))?'ടാബ്':''))+'</div></td><td><input type="number" min="0" step="0.01" value="'+(r.pack?r.packPrice:r.price)+'" style="width:84px" onchange="msaleEdit('+i+',\'price\',this.value)"><div class="muted" style="font-size:11px">'+(r.pack?'ഒരു ബോട്ടിലിന്':'')+'</div></td><td>'+money(r.qty*r.price)+'</td><td><button class="btn" type="button" onclick="msaleDel('+i+')">✕</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">ഇതുവരെ മരുന്ന് ചേർത്തിട്ടില്ല.</td></tr>';
   $('msTotal').textContent=money(total());
   {const sh=$('msDiscShow'),d=discAmt();if(sh)sh.innerHTML=d>0?'Subtotal '+money(gross())+' − Discount'+(dType()==='percent'?' ('+dVal()+'%)':'')+' <b style="color:#b42318">'+money(d)+'</b>':'';}
   if(!window.__msRecvTouched)$('msRecv').value=rows.length?total():'';
  }
- window.msaleEdit=function(i,k,v){const x=n(v);if(k==='qty'&&x<=0){alert('എണ്ണം 0-ൽ കൂടുതൽ ആയിരിക്കണം.');render();return}if(k==='price'&&x<0){render();return}rows[i][k]=x;render();};
+ window.msaleEdit=function(i,k,v){const x=n(v);if(k==='qty'&&x<=0){alert('എണ്ണം 0-ൽ കൂടുതൽ ആയിരിക്കണം.');render();return}if(k==='price'&&x<0){render();return}const r=rows[i];if(r.pack){if(k==='qty'){r.packQty=x;r.qty=x*r.tpb;}else{r.packPrice=x;r.price=x/r.tpb;}}else r[k]=x;render();};
  window.msaleDel=function(i){rows.splice(i,1);render();};
+ function tpbM(m){if(!m||m.looseOf!=null||/\(loose\)/i.test(String(m.name||'')))return 0;try{return Number(window.v183Tpb?window.v183Tpb(m):m.tabsPerBottle)||0;}catch(_){return 0;}}
+ const isBottle=m=>tpbM(m)>0&&$('msUnit')&&$('msUnit').value==='b';
+ window.msaleUnit=function(){const m=medByName($('msName').value);const tp=tpbM(m);{const L=$('msRateL');if(L)L.textContent=tp?($('msUnit').value==='b'?'Rate (₹, ഒരു ബോട്ടിലിന്)':'Rate (₹, ഒരു ടാബിന്)'):'Rate (₹, ഒന്നിന്)';}if(m&&tp&&m.price!=null&&m.price!=='')$('msRate').value=$('msUnit').value==='b'?Math.round(n(m.price)*tp*100)/100:n(m.price);};
  window.msaleAdd=function(){
   msg('');
   const name=$('msName').value.trim(),qty=n($('msQty').value||1),rateRaw=String($('msRate').value).trim(),dose=($('msDose').value||'').trim();
   if(!name){alert('മരുന്നിന്റെ പേര് എഴുതുക.');return}
   if(!(qty>0)){alert('എണ്ണം 0-ൽ കൂടുതൽ ആയിരിക്കണം.');return}
   if(rateRaw===''||n(rateRaw)<0){alert('Rate (ഒരെണ്ണത്തിന്റെ വില) കൊടുക്കുക.');$('msRate').focus();return}
-  const m=medByName(name),price=n(rateRaw);
+  const m=medByName(name),bt=isBottle(m),tp=bt?tpbM(m):0,price=bt?n(rateRaw)/tp:n(rateRaw);
   if(!m){alert('ലിസ്റ്റിൽ നിന്ന് മരുന്ന് തിരഞ്ഞെടുക്കുക. ഈ പേര് Medicine Master-ൽ ഇല്ല. (പുതിയ മരുന്നാണെങ്കിൽ Owner Medicine Master-ൽ ചേർക്കണം.)');$('msName').focus();return}
   if(m.price!==null&&m.price!==undefined&&m.price!==''&&Math.abs(n(m.price)-price)>0.009&&!confirm(m.name+': Medicine Master rate '+money(n(m.price))+' ആണ്, നിങ്ങൾ '+money(price)+' കൊടുത്തു. ഈ rate ശരിയാണോ? (stock എണ്ണം തെറ്റാതിരിക്കാൻ ശരിയായ unit/മരുന്ന് തിരഞ്ഞെടുക്കുക)'))return;
-  const same=rows.find(r=>r.name.toLowerCase()===name.toLowerCase()&&r.price===price&&(r.dose||'')===dose);
-  if(same)same.qty+=qty;else rows.push({name:m?m.name:name,qty,price,dose,medId:m?m.id:undefined,unit:m&&m.unit?m.unit:''});
-  $('msName').value='';$('msQty').value='';$('msRate').value='';$('msDose').value='';$('msInfo').textContent='';
+  if(bt){const same=rows.find(r=>r.pack==='bottle'&&r.name.toLowerCase()===m.name.toLowerCase()&&r.packPrice===n(rateRaw)&&(r.dose||'')===dose);
+   if(same){same.packQty+=qty;same.qty=same.packQty*same.tpb;}else rows.push({name:m.name,qty:qty*tp,price,dose,medId:m.id,unit:m.unit||'',pack:'bottle',packQty:qty,packPrice:n(rateRaw),tpb:tp});}
+  else{const same=rows.find(r=>!r.pack&&r.name.toLowerCase()===name.toLowerCase()&&r.price===price&&(r.dose||'')===dose);
+  if(same)same.qty+=qty;else rows.push({name:m?m.name:name,qty,price,dose,medId:m?m.id:undefined,unit:m&&m.unit?m.unit:''});}
+  $('msName').value='';$('msQty').value='';$('msRate').value='';$('msDose').value='';$('msInfo').textContent='';{const ub=$('msUnitBox');if(ub)ub.style.display='none';const L=$('msRateL');if(L)L.textContent='Rate (₹, ഒന്നിന്)';window.__msLastM=null;}
   render();$('msName').focus();
  };
  window.msaleClear=function(){if(rows.length&&!confirm('ഈ ലിസ്റ്റ് മായ്ക്കട്ടെ?'))return;editId=null;editBanner();rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msName').value='';$('msQty').value='';$('msRate').value='';$('msInfo').textContent='';msg('');render();};
@@ -5599,7 +5606,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='190';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='191';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
