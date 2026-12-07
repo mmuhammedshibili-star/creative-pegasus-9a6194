@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V186 Loose choice must be picked</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V187 Loose ask for every row</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='186';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='187';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7865,8 +7865,26 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function isMedInput(el){if(!el||el.tagName!=='INPUT'||el.type==='number'||el.type==='date'||el.type==='time')return false;if(el.closest(SKIP))return false;if(['mName','sik2LN','v171N','msCust'].includes(el.id))return false;return el.getAttribute('list')==='medlist'||el.classList.contains('nm')||el.id==='msName'||/medicine/i.test(el.placeholder||'')||(el.getAttribute('list')||'').toLowerCase().includes('med');}
  document.addEventListener('focusin',e=>{if(isMedInput(e.target))refreshMeta();});
  let asking=false;
- document.addEventListener('change',e=>{const el=e.target;if(asking||el.__v185skip||!isMedInput(el))return;const v=el.value.trim();if(!v||isLooseName(v))return;const x=info(v);if(!x)return;ask(el,x);},true);
- function ask(el,x){
+ document.addEventListener('change',e=>{const el=e.target;if(asking||el.__v185skip||!isMedInput(el))return;const v=el.value.trim();if(!v||isLooseName(v))return;const x=info(v);if(!x)return;const k=keyOf(el);if(k&&done.has(k))return;ask(el,x,k);},true);
+ // V187: ask for EVERY row that has both bottle and loose stock — also rows filled by "Generate Bill", pasted / extracted prescriptions,
+ // follow-up copies or the doctor portal (no typing, so no "change" event). A row is asked once; the answer is remembered while the row keeps that medicine.
+ const done=new Set();
+ function rowsOf(tab){return [...tab.querySelectorAll('input')].filter(el=>el.id!=='msName'&&isMedInput(el)&&el.offsetParent);}
+ function keyOf(el){if(el.id==='msName')return 'msale|'+cn(el.value);const tab=el.closest('.tab');if(!tab)return '';const i=rowsOf(tab).indexOf(el);return i<0?'':tab.id+'|'+i+'|'+cn(el.value);}
+ function scan(){
+  if(asking||document.hidden)return;const tab=document.querySelector('.tab.active');if(!tab)return;
+  const ins=rowsOf(tab),keys=new Set();let first=null,fx=null,fk='';
+  ins.forEach((el,i)=>{const v=el.value.trim();if(!v)return;const k=tab.id+'|'+i+'|'+cn(v);keys.add(k);if(first||isLooseName(v)||done.has(k)||document.activeElement===el)return;const x=info(v);if(x){first=el;fx=x;fk=k;}});
+  for(const k of [...done])if(k.startsWith(tab.id+'|')&&!keys.has(k))done.delete(k);
+  if(ins.some(el=>el.value.trim()))refreshMeta();
+  if(first){try{first.scrollIntoView({block:'center'});}catch(_){}ask(first,fx,fk);}
+ }
+ setInterval(scan,700);
+ // Medicine Sale: the row is added from #msName with "+ Add" — ask before adding
+ const msAdd=window.msaleAdd;
+ if(typeof msAdd==='function'){window.msaleAdd=function(){const el=document.getElementById('msName');const v=el?el.value.trim():'';const x=v&&!isLooseName(v)?info(v):null;const k='msale|'+cn(v);
+  if(x&&!done.has(k)&&!asking){ask(el,x,k,()=>{done.delete(k);msAdd.apply(window,arguments);});return;}done.delete(k);return msAdd.apply(this,arguments);};}
+ function ask(el,x,key,after){
   asking=true;const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100000;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px';
   const tb=(n)=>{try{const sp=window.skuSpec&&window.skuSpec(x.base);return sp&&sp.tabs>0&&n!=null?' ≈ '+Math.floor(n/sp.tabs)+' ബോട്ടിൽ':'';}catch(_){return '';}};
   ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:18px"><h3 style="margin:0 0 4px">'+E(x.base)+'</h3><div class="muted" style="margin-bottom:12px">ഈ മരുന്ന് ബോട്ടിലായും ലൂസായും ഉണ്ട്. ഏതിൽ നിന്ന് കൊടുക്കണം? <b>(ഒന്ന് തിരഞ്ഞെടുക്കണം)</b></div>'+
@@ -7877,7 +7895,9 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
   const t0=Date.now();const stop=ev=>{ev.stopPropagation();if(ev.type!=='click')return;};
   ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend'].forEach(t=>ov.addEventListener(t,stop));
   ov.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-v185]');if(!b||Date.now()-t0<400)return;const loose=b.dataset.v185==='l';ov.remove();asking=false;
-   if(loose){el.value=x.loose;el.__v185skip=true;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.__v185skip=false;}});
+   if(key)done.add(key);
+   if(loose){el.value=x.loose;el.__v185skip=true;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.__v185skip=false;}
+   if(after)setTimeout(after,0);});
  }
  // make loose items easy to spot for staff (Dispenser / Packaging cards)
  const css=document.createElement('style');css.textContent='.v185-l{background:#fef3c7;color:#92400e;border-radius:6px;padding:0 5px;font-weight:900}';document.head.appendChild(css);
