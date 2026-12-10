@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V194 Negative stock wording</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V195 Smaller sync</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -1310,12 +1310,14 @@ setTimeout(restoreBillDraft,250);
 
 
 /* V35: medicine instruction recognition and packing display */
-data.packingJobs=Array.isArray(data.packingJobs)?data.packingJobs:[];
+// V195: the old Packing Queue screen is gone and its list (packingJobs) only made every sync bigger — keep it empty
+data.packingJobs=[];
 function packingJobForBill(bill){
  const items=Array.isArray(bill.items)?bill.items:[];
  return {id:'PK-'+String(bill.id),billId:String(bill.id||''),createdAt:new Date().toISOString(),billDate:bill.date||new Date().toISOString(),patient:{name:bill.name||'',age:bill.age||'',reg:bill.reg||'',phone:bill.phone||''},caseType:caseLabelOf(bill),items:items.map((x,i)=>({name:String(x.name||''),qty:Number(x.qty||0),unit:x.unit||'',dose:x.dose||'',duration:x.duration||'',instruction:x.instruction||'',picked:false,index:i})),prescriptionText:String(bill.prescriptionText||''),status:'pending',doneAt:''};
 }
 function ensurePackingJobForBill(bill){
+ return; // V195: packing list no longer kept (Packaging tab works from the bill itself)
  if(!bill||!bill.id)return;
  data.packingJobs=Array.isArray(data.packingJobs)?data.packingJobs:[];
  if(data.packingJobs.some(j=>String(j.billId)===String(bill.id)))return;
@@ -1967,7 +1969,7 @@ updateDash();
     x.meds=Array.isArray(x.meds)?x.meds:[];x.bills=Array.isArray(x.bills)?x.bills:[];
     x.consultations=Array.isArray(x.consultations)?x.consultations:[];x.appointments=Array.isArray(x.appointments)?x.appointments:[];
     x.inventoryMovements=Array.isArray(x.inventoryMovements)?x.inventoryMovements:[];x.rxRows=Array.isArray(x.rxRows)?x.rxRows:[];
-    x.packingJobs=Array.isArray(x.packingJobs)?x.packingJobs:[];x.settings=x.settings||{};return x;
+    x.packingJobs=[];x.settings=x.settings||{};return x;
   }
   window.mergeBackupIntoCloud=function(event){
     const input=event&&event.target, file=input&&input.files&&input.files[0];if(!file)return;
@@ -5599,7 +5601,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='194';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='195';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
