@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V193 Loose counted right</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V194 Negative stock wording</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5599,7 +5599,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='193';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='194';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7680,7 +7680,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
    body=histView();
   }else{
    const low=(data.meds||[]).filter(m=>has(m.stockQty)&&N(m.stockQty)<=N(has(m.lowStockLevel)?m.lowStockLevel:5)).sort((a,b)=>N(a.stockQty)-N(b.stockQty));
-   body=low.length?'<div class="muted" style="margin-bottom:6px">Stock, Low alert എണ്ണത്തിലോ അതിൽ താഴെയോ ഉള്ളവ — ➕ അമർത്തിയാൽ ഫോമിൽ ചേരും</div>'+low.map(m=>'<div class="v172-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+E(m.name)+'</b><br><small style="color:'+(N(m.stockQty)<=0?'#b42318':'#b45309')+'">'+N(m.stockQty)+' '+E(m.unit||'')+' ബാക്കി · alert '+(has(m.lowStockLevel)?E(m.lowStockLevel):'5')+'</small></span><button type="button" class="btn primary" data-v172pick="'+E(m.id)+'">➕</button></div>').join(''):'<div class="muted">എല്ലാം ആവശ്യത്തിന് ഉണ്ട് ✓</div>';
+   body=low.length?'<div class="muted" style="margin-bottom:6px">Stock, Low alert എണ്ണത്തിലോ അതിൽ താഴെയോ ഉള്ളവ — ➕ അമർത്തിയാൽ ഫോമിൽ ചേരും</div>'+low.map(m=>'<div class="v172-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+E(m.name)+'</b><br><small style="color:'+(N(m.stockQty)<=0?'#b42318':'#b45309')+'">'+v194Stk(m)+' · alert '+(has(m.lowStockLevel)?E(m.lowStockLevel):'5')+'</small></span><button type="button" class="btn primary" data-v172pick="'+E(m.id)+'">➕</button></div>').join(''):'<div class="muted">എല്ലാം ആവശ്യത്തിന് ഉണ്ട് ✓</div>';
   }
   box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>📦 Add Stock</h2><button type="button" class="btn" data-v172close aria-label="Close">✕</button></div>'+tabs+body;
  }
@@ -7978,5 +7978,11 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  const rs=window.restockMedicine;
  if(typeof rs==='function'){window.restockMedicine=function(){const r=rs.apply(this,arguments);setTimeout(()=>{const ov=document.getElementById('v172Ov');if(ov)ov.scrollTop=0;const q=document.querySelector('#v172Box .v172-row[data-i]:last-of-type [data-f="qty"]');if(q)try{q.focus({preventScroll:true});}catch(_){}},60);return r;};}
 })();
+</script>
+<script>
+/* V194: low list — clear wording for negative stock and number-only units */
+window.v194Stk=function(m){const q=Number(m&&m.stockQty)||0,u=String(m&&m.unit||'').trim(),un=(!u||/^\d+$/.test(u)||/^tab|^tablet/i.test(u))?'ടാബ്':u;
+ if(q<0)return 'സ്റ്റോക്ക് തീർന്നു — കണക്കിൽ '+Math.abs(q)+' '+un+' കൂടുതൽ കൊടുത്തു (പുതിയ സ്റ്റോക്ക് ചേർത്തിട്ടില്ല?)';
+ if(q===0)return 'സ്റ്റോക്ക് തീർന്നു';return q+' '+un+' ബാക്കി';};
 </script>
 </body></html>
