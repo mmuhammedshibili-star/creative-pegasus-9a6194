@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V195 Smaller sync</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V197 Attendance button, earned popup</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3225,7 +3225,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     const seen=new Map();
     (Array.isArray(window.dispenserBillsView)?window.dispenserBillsView:[]).forEach(b=>{if(b)seen.set(onlyId(b.id),b);});
     (Array.isArray(window.__sideBills)?window.__sideBills:[]).forEach(b=>{if(b&&b.courierSale)seen.set(onlyId(b.id),b);});
-    if(typeof data!=='undefined'&&Array.isArray(data.bills))data.bills.forEach(b=>{if(b&&b.courierSale&&!seen.has(onlyId(b.id)))seen.set(onlyId(b.id),b);});
+    if(typeof data!=='undefined'&&Array.isArray(data.bills))data.bills.forEach(b=>{if(b&&b.courierSale&&!seen.has(onlyId(b.id))){seen.set(onlyId(b.id),b);try{window.v197Orphan&&window.v197Orphan(b);}catch(_){}}});
     return Array.from(seen.values());
   }
   window.__pkgFind=id=>pkgSource().find(x=>onlyId(x.id)===onlyId(id));
@@ -5601,7 +5601,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='195';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='197';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5763,6 +5763,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const month=new Date().toLocaleDateString('en-IN',{month:'long'});
   const isOff=cfg().off.includes(uname);
   const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt,lc=window.v154Cut?window.v154Cut():{n:0,cut:0};
+  try{window.v197Earn&&window.v197Earn(inc,isOff?[]:r.rows,uname);}catch(_){}
   const fuPlain=((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+r.fuCount+'</b></div>':'')+((r.ncRate>0)?'<div class="v123-row"><span>🆕 New cases</span><b>'+r.ncCount+'</b></div>':'');
   const bar=x=>x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>':'');
   const progress=isOff?'':((r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':'')+
@@ -7755,8 +7756,9 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function btn(){const sec=document.getElementById('dashboard');if(!sec)return;let w=document.getElementById('v175Btns');
   if(!isOwner()&&!isStaff()){if(w)w.remove();return;}
   if(!w){w=document.createElement('div');w.id='v175Btns';w.className='v175-btns';sec.insertBefore(w,sec.firstChild);}
-  if(w.dataset.k!=='179'){w.dataset.k='179';
-   w.innerHTML='<button type="button" id="v179Stock" class="v179-b"><span class="ic">📦</span><span>Stock<small>Stock ചേർക്കുക</small></span></button><button type="button" id="v179Low" class="v179-b low"><span class="ic">⚠️</span><span>Low stock<small id="v179LowN">കുറവുള്ളവ കാണുക</small></span></button>';}
+  const k=isStaff()?'197s':'179';
+  if(w.dataset.k!==k){w.dataset.k=k;w.classList.toggle('v197-3',isStaff());
+   w.innerHTML='<button type="button" id="v179Stock" class="v179-b"><span class="ic">📦</span><span>Stock<small>Stock ചേർക്കുക</small></span></button><button type="button" id="v179Low" class="v179-b low"><span class="ic">⚠️</span><span>Low stock<small id="v179LowN">കുറവുള്ളവ കാണുക</small></span></button>'+(isStaff()?'<button type="button" id="v197Att" class="v179-b att" onclick="showTab(\'attendance\')"><span class="ic">🕘</span><span>Attendance<small>Punch / ഹാജർ</small></span></button>':'');}
   if(sec.firstChild!==w)sec.insertBefore(w,sec.firstChild);
  }
  document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#v174Loose'))return;if(window.v171Open)window.v171Open();});
@@ -7986,5 +7988,72 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
 window.v194Stk=function(m){const q=Number(m&&m.stockQty)||0,u=String(m&&m.unit||'').trim(),un=(!u||/^\d+$/.test(u)||/^tab|^tablet/i.test(u))?'ടാബ്':u;
  if(q<0)return 'സ്റ്റോക്ക് തീർന്നു — കണക്കിൽ '+Math.abs(q)+' '+un+' കൂടുതൽ കൊടുത്തു (പുതിയ സ്റ്റോക്ക് ചേർത്തിട്ടില്ല?)';
  if(q===0)return 'സ്റ്റോക്ക് തീർന്നു';return q+' '+un+' ബാക്കി';};
+</script>
+<style id="v197css">
+#v175Btns.v175-btns.v197-3{grid-template-columns:1fr 1fr 1fr!important}
+#v175Btns.v197-3 .v179-b{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;font-size:14px}
+#v175Btns.v197-3 .v179-b small{display:none}
+.v179-b.att{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+#v197Pop{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#v197Pop .bx{background:#fff;border-radius:22px;padding:24px 22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px #0004;animation:v197in .35s ease}
+#v197Pop .em{font-size:54px;line-height:1}
+#v197Pop .t1{font-size:22px;font-weight:900;color:#0b5d3b;margin-top:6px}
+#v197Pop .t2{font-size:34px;font-weight:900;color:#111;margin:4px 0 12px}
+#v197Pop .pb{height:10px;border-radius:9px;background:#e5e7eb;overflow:hidden}
+#v197Pop .pb span{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b)}
+#v197Pop .pl{display:flex;justify-content:space-between;font-size:13px;color:#555;margin-top:5px}
+#v197Pop button{margin-top:16px;border:0;border-radius:12px;background:#0b5d3b;color:#fff;font-weight:900;font-size:16px;padding:10px 30px}
+@keyframes v197in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.v197-only{display:inline-block;margin-left:6px;background:#fde68a;color:#7c2d12;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800}
+</style>
+<script>
+/* V197: (1) staff incentive popup — "Congratulations! You earned ₹X" + small bar to the next target
+         (2) courier sales saved only on this phone (never reached the cloud) are sent again automatically */
+(function(){
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const rs=v=>'₹'+(Math.round(v*100)/100).toLocaleString('en-IN');
+ let base=null,baseKey='';const t0=Date.now();
+ function ready(){return Array.isArray(window.dispenserBillsView)&&window.dispenserBillsView.length>0&&Date.now()-t0>4000;}
+ function pop(d,rows){
+  document.getElementById('v197Pop')?.remove();
+  const nx=(rows||[]).filter(x=>x&&x.next&&x.next.goal>0).sort((a,b)=>a.next.need-b.next.need)[0];
+  const bar=nx?'<div class="pb"><span style="width:'+Math.min(100,Math.round(nx.qty/nx.next.goal*100))+'%"></span></div><div class="pl"><span>🎯 '+nx.qty+' / '+nx.next.goal+'</span><b>ഇനി '+Math.ceil(nx.next.need)+'</b></div>':'';
+  const o=document.createElement('div');o.id='v197Pop';
+  o.innerHTML='<div class="bx"><div class="em">🎉</div><div class="t1">Congratulations!</div><div class="t2">You earned '+rs(d)+'</div>'+bar+'<button type="button">OK</button></div>';
+  o.addEventListener('click',e=>{if(e.target===o||e.target.tagName==='BUTTON')o.remove();});
+  document.body.appendChild(o);
+ }
+ window.v197Earn=function(inc,rows,uname){
+  if(window.misriyyaRole!=='staff'||window.misriyyaDoctor)return;
+  const k=String(uname||'')+'|'+new Date().toISOString().slice(0,7);
+  if(!ready())return;
+  if(baseKey!==k||base===null){baseKey=k;base=N(inc);return;}
+  const d=Math.round((N(inc)-base)*100)/100;
+  if(d>0.009){base=N(inc);pop(d,rows);}else if(d<0)base=N(inc);
+ };
+ // ---- phone-only courier sales: send again once per session ----
+ const tried=new Set();let busy=false;const q=[];
+ window.v197Orphan=function(b){
+  if(window.misriyyaRole!=='staff'||!b||!b.id||tried.has(String(b.id)))return;
+  if(!Array.isArray(window.__sideBills)||!Array.isArray(window.dispenserBillsView)||!window.dispenserBillsView.length)return; // cloud list not loaded yet
+  tried.add(String(b.id));q.push(b);run();
+ };
+ async function run(){
+  if(busy)return;busy=true;
+  try{
+   while(q.length){
+    const b=q.shift();
+    try{await window.dispenserCall({action:'update',operation:'create_bill',bill:JSON.parse(JSON.stringify(b))});}
+    catch(e){
+     if(/deleted by Owner/i.test(String(e&&e.message||''))){ // Owner deleted it → remove the stale copy from this phone
+      try{data.bills=(data.bills||[]).filter(x=>String(x&&x.id)!==String(b.id));if(typeof save==='function')save();}catch(_){}
+     }
+    }
+   }
+   try{await window.refreshDispenserQueue();}catch(_){}
+   try{window.renderPackaging&&window.renderPackaging();}catch(_){}
+  }finally{busy=false;}
+ }
+})();
 </script>
 </body></html>
