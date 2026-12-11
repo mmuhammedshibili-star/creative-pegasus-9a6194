@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V197 Attendance button, earned popup</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V198 Draft prompt fix</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -1018,9 +1018,14 @@ function setBillDirty(v){
 }
 function saveBillDraft(){try{
  const d={pasteBill:document.getElementById('pasteBill')?.value||'',discountType:document.getElementById('discountType')?.value||'percent',discountValue:document.getElementById('discountValue')?.value||'0',fixedBillAmount:document.getElementById('fixedBillAmount')?.value||'',bName:document.getElementById('bName')?.value||'',bAge:document.getElementById('bAge')?.value||'',bReg:document.getElementById('bReg')?.value||'',bPhone:document.getElementById('bPhone')?.value||'',billFollowup:document.getElementById('billFollowup')?.value||'',billDays:document.getElementById('billDays')?.value||'',consult:document.getElementById('consult')?.value||'0',courier:document.getElementById('courier')?.value||'0',items:window.billItems||[],sourceText:window.billSourceText||'',prescriptionSnapshot:window.billPrescriptionSnapshot||null,sourceMeta:window.billSourceMeta||{},editingBillId:window.ownerEditingBillId||''};
- localStorage.setItem(MISRIYYA_DRAFT_KEY,JSON.stringify(d));
+ d.savedAt=Date.now();localStorage.setItem(MISRIYYA_DRAFT_KEY,JSON.stringify(d));
  }catch(e){}}
-function restoreBillDraft(){try{const raw=localStorage.getItem(MISRIYYA_DRAFT_KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||!Array.isArray(d.items))return;if(!confirm('An unsaved bill draft was found. Restore it?'))return;
+function restoreBillDraft(){try{const raw=localStorage.getItem(MISRIYYA_DRAFT_KEY);if(!raw)return;const d=JSON.parse(raw);
+ // V198: ask only for a real draft (patient name or a medicine), less than 2 days old; Cancel throws it away so it never asks again
+ const drop=()=>{try{localStorage.removeItem(MISRIYYA_DRAFT_KEY);}catch(_){}};
+ const real=d&&Array.isArray(d.items)&&(String(d.bName||'').trim()||String(d.pasteBill||'').trim()||d.items.some(r=>String(r&&r.name||'').trim()));
+ if(!real||(d.savedAt&&Date.now()-Number(d.savedAt)>2*864e5)){drop();return;}
+ if(!confirm('സേവ് ചെയ്യാത്ത ഒരു ബിൽ ഉണ്ട്'+(d.bName?' ('+String(d.bName).slice(0,40)+')':'')+'. തിരികെ എടുക്കണോ?\n\nCancel = അത് കളയുക')){drop();return;}
  for(const id of ['pasteBill','bName','bAge','bReg','bPhone','billFollowup','billDays','consult','courier','fixedBillAmount'])if(document.getElementById(id)&&d[id]!=null)document.getElementById(id).value=d[id];window.billItems=d.items;window.billSourceText=d.sourceText||'';window.billPrescriptionSnapshot=d.prescriptionSnapshot||null;window.billSourceMeta=d.sourceMeta||{};if(document.getElementById('discountType'))document.getElementById('discountType').value=d.discountType||'percent';if(document.getElementById('discountValue'))document.getElementById('discountValue').value=d.discountValue??'0';renderBill();if(d.editingBillId&&(data.bills||[]).some(b=>String(b.id)===String(d.editingBillId))){window.ownerEditingBillId=d.editingBillId;setOwnerEditBanner('✏️ Bill '+d.editingBillId+' തിരുത്തുന്നു (draft). Save Bill = ഇതേ ബിൽ അപ്ഡേറ്റ് ആകും; Clear = റദ്ദാക്കാം.');}setBillDirty(billHasContent());
  }catch(e){}}
 async function printDailyReport(){
@@ -5601,7 +5606,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='197';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='198';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
