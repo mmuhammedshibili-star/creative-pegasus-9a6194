@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V198 Draft prompt fix</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V199 Bottle sale stock</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -965,7 +965,12 @@ function clearMedicineForm(){['mName','mUnit','mPrice','mStockQty','mPurchasePri
 function editMed(id){const m=data.meds.find(x=>String(x.id)===String(id));if(!m)return;document.getElementById('mName').value=m.name||'';document.getElementById('mUnit').value=m.unit||'';document.getElementById('mPrice').value=m.price??0;document.getElementById('mStockQty').value=m.stockQty??'';document.getElementById('mPurchasePrice').value=m.purchasePrice??'';document.getElementById('mLowStock').value=m.lowStockLevel??'';document.getElementById('mExpiry').value=m.expiryDate||'';{const c=document.getElementById('mCat');if(c)c.value=m.cat||'';}{const t=document.getElementById('mTpb');if(t){t.value=window.v183Tpb?(window.v183Tpb(m)||''):(m.tabsPerBottle||'');}if(window.v183SyncB)window.v183SyncB();}showTab('meds');document.getElementById('mName').focus()}
 function restockMedicine(id){const m=data.meds.find(x=>String(x.id)===String(id));if(!m)return;const raw=prompt('How many '+(m.unit||'units')+' are being added to stock for '+m.name+'?');if(raw===null)return;const q=Number(raw);if(!Number.isFinite(q)||q<=0){alert('Enter a positive stock quantity.');return}if(m.stockQty===null||m.stockQty===undefined||m.stockQty==='')m.stockQty=0;m.stockQty=Number(m.stockQty)+q;const cost=prompt('Purchase cost per '+(m.unit||'unit')+' (₹). Leave blank to keep current cost:',m.purchasePrice??'');if(cost!==null&&String(cost).trim()!==''&&Number.isFinite(Number(cost)))m.purchasePrice=Number(cost);data.inventoryMovements=data.inventoryMovements||[];data.inventoryMovements.push({date:new Date().toISOString(),medicineId:m.id,medicineName:m.name,change:q,unit:m.unit||'',reason:'Stock received',note:'Manual stock addition'});save()}
 function resolveMedicineForBillRow(r){if(r.medId){const explicit=data.meds.find(m=>String(m.id)===String(r.medId));if(explicit)return explicit}const m=matchMed(r.name||'');return m||null}
-function stockPlanForItems(items){const plan=[];for(const r of items){const m=resolveMedicineForBillRow(r);if(!m||m.stockQty===null||m.stockQty===undefined||m.stockQty==='')continue;const q=Number(r.qty||0);if(q<=0)continue;plan.push({m,q})}return plan}
+// V199: a row sold at a bottle rate (e.g. 1 × ₹480 Omega) takes a full bottle of tabs from stock (bills from V199 on only)
+const V199_CUT='2026-12-13T03:45:00Z';
+function v199Units(m,r,when){const q=Number(r&&r.qty||0);try{if(String(when||new Date().toISOString())<V199_CUT)return q;if(!m||m.looseOf!=null||/\(loose\)/i.test(String(r&&r.name||'')))return q;
+ const tpb=Number(m.tabsPerBottle)||(window.v183Tpb?Number(window.v183Tpb(m))||0:0);if(!(tpb>1))return q;
+ const bottle=Number(m.bottlePrice)||Number(m.price)*tpb,pr=Number(r&&r.price||0);return bottle>0&&pr>=0.6*bottle?q*tpb:q;}catch(_){return q;}}
+function stockPlanForItems(items,when){const plan=[];for(const r of items){const m=resolveMedicineForBillRow(r);if(!m||m.stockQty===null||m.stockQty===undefined||m.stockQty==='')continue;const q=v199Units(m,r,when);if(q<=0)continue;plan.push({m,q})}return plan}
 function saveBill(){
  const items=(window.billItems||[]).filter(r=>String(r.name||'').trim()).map(r=>({...r,name:String(r.name).trim(),qty:Number(r.qty||0),price:Number(r.price||0)}));
  if(!items.length){alert('Add at least one medicine.');return}if(items.some(r=>!Number.isFinite(r.qty)||r.qty<=0||!Number.isFinite(r.price)||r.price<0)){alert('Please check that all quantities are positive and rates are non-negative.');return}
@@ -3717,8 +3722,8 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const items=rows.map(r=>({...r}));
   if(window.misriyyaRole==='owner'&&String(b.createdByRole||'')!=='staff'&&!b.courierSale){
    data.inventoryMovements=data.inventoryMovements||[];
-   for(const x of stockPlanForItems(oldItems)){x.m.stockQty=Number(x.m.stockQty)+x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:x.q,unit:x.m.unit||'',reason:'Medicine sale edited (old reversed)',note:b.id});}
-   for(const x of stockPlanForItems(items)){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale edited (new)',note:b.id});}
+   for(const x of stockPlanForItems(oldItems,b.date)){x.m.stockQty=Number(x.m.stockQty)+x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:x.q,unit:x.m.unit||'',reason:'Medicine sale edited (old reversed)',note:b.id});}
+   for(const x of stockPlanForItems(items,b.date)){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale edited (new)',note:b.id});}
   }
   const __v140B=window.v140Snap?window.v140Snap(b):null;
   b.items=items;b.subtotal=gross();Object.assign(b,discFields());b.total=tot;
@@ -4353,7 +4358,7 @@ window.addFeeRecord=function(info){
       for(const b of data.bills){
         if(!b||!b.saleOnly||b.kind==='fee'||b.newCase||b.courierSale||String(b.createdByRole||'')!=='staff')continue;
         if(!(new Date(b.date).getTime()>=since))continue;
-        const plan=stockPlanForItems(Array.isArray(b.items)?b.items:[]);
+        const plan=stockPlanForItems(Array.isArray(b.items)?b.items:[],b.date);
         const snap=JSON.stringify(plan.map(x=>[String(x.m.id),x.q]));
         // V180: only a real edit of the sale moves stock again — not a medicine that just started being tracked
         const isig=JSON.stringify((Array.isArray(b.items)?b.items:[]).map(x=>[String(x&&x.name||''),Number(x&&x.qty||0)]));
@@ -5606,7 +5611,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='198';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='199';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7101,6 +7106,8 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    // keep past special dates (last 2 months) so old records still make sense
    const keepPast=Object.fromEntries(Object.entries(st.dates||{}).filter(([d])=>d<today()));
    m.style.color='#344054';m.textContent='Saving…';
+   {const early=[ss,...Object.values(week||{}).map(x=>x&&x.start),...Object.values(dates||{}).map(x=>x&&x.start)].filter(t=>/^\d{2}:\d{2}/.test(String(t||''))&&String(t)<'06:00');
+    if(early.length&&!confirm('⚠ '+early[0]+' — ഇത് പുലർച്ചെ (AM) സമയമാണ്. ശരിയാണോ?\n\nവൈകുന്നേരമാണെങ്കിൽ Cancel അമർത്തി PM തിരഞ്ഞെടുക്കുക.'))return;}
    try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:st.uid,monthly_salary:Number(sal),shift_start:ss,shift_end:se,grace_override:g===''?null:Number(g),shift_week:week,shift_dates:{...keepPast,...dates}});close();try{await window.renderStaffAccounts();}catch(_){}}
    catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);}};
  },true);
