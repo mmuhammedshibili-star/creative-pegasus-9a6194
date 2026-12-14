@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V200 Bottle rate in Medicine Sale</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V201 Late grace per staff</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5619,7 +5619,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='200';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='201';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7221,12 +7221,28 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  function graceUI(){
   if(!isOwner())return;const sec=document.getElementById('attendance');if(!sec||document.getElementById('v165Grace'))return;
   const d=document.createElement('div');d.className='v165-card';d.id='v165Grace';
-  d.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>⏰ Late grace:</b> Shift സമയം കഴിഞ്ഞ് <input type="number" id="v165G" min="0" max="120" style="width:70px" value=""> മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ Late <button type="button" class="btn primary" id="v165GSave">Save</button><span id="v165GM" class="muted"></span></div>';
+  d.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>⏰ Late grace (എല്ലാവർക്കും):</b> Shift സമയം കഴിഞ്ഞ് <input type="number" id="v165G" min="0" max="120" style="width:70px" value=""> മിനിറ്റിൽ കൂടുതൽ വൈകിയാൽ Late <button type="button" class="btn primary" id="v165GSave">Save</button><span id="v165GM" class="muted"></span></div>'+
+   '<div style="margin-top:10px"><b>👤 ഓരോ സ്റ്റാഫിനും വേറെ</b> <span class="muted" style="font-size:12px">(ഒഴിച്ചിട്ടാൽ മുകളിലെ സമയം)</span><div id="v201List" class="muted" style="margin-top:6px">Loading…</div></div>';
+  setTimeout(v201Load,50);
   (sec.querySelector('.grid')||sec).insertAdjacentElement('beforebegin',d);
   try{window.misriyyaAttendanceApi({action:'me'}).then(r=>{const g=r&&r.profile&&r.profile.late_grace_min;document.getElementById('v165G').value=g==null?5:g;}).catch(()=>{document.getElementById('v165G').value=5;});}catch(_){}
  }
  document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('#v165GSave')))return;const m=document.getElementById('v165GM'),v=document.getElementById('v165G').value;
   m.textContent='Saving…';try{const r=await window.misriyyaAttendanceApi({action:'set_late_grace',minutes:Number(v)});m.textContent='✓ '+r.minutes+' മിനിറ്റ് സേവ് ചെയ്തു — അടുത്ത Punch മുതൽ';}catch(err){m.textContent=err.message||String(err);}});
+ // V201: late grace per staff member (blank = the common value above)
+ let v201Staff=[];
+ async function v201Load(){const box=document.getElementById('v201List');if(!box)return;
+  try{const r=await window.misriyyaAttendanceApi({action:'list_staff'});const def=Number(r.grace??5);
+   v201Staff=(r.staff||[]).filter(x=>!x.is_doctor&&x.is_active!==false);
+   if(!v201Staff.length){box.textContent='സ്റ്റാഫ് ഇല്ല';return;}
+   box.innerHTML=v201Staff.map((x,i)=>'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #eef2ef;color:#111"><span style="min-width:120px;font-weight:700">'+String(x.display_name||x.username||'').replace(/[<>&]/g,'')+'</span><input type="number" min="0" max="180" data-v201="'+i+'" style="width:70px" placeholder="'+def+'" value="'+(x.grace_override==null?'':x.grace_override)+'"> മിനിറ്റ് <button type="button" class="btn" data-v201s="'+i+'">Save</button><span class="muted" data-v201m="'+i+'"></span></div>').join('');
+  }catch(e){box.textContent=e.message||String(e);}}
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-v201s]');if(!b)return;const i=b.dataset.v201s,x=v201Staff[i];if(!x)return;
+  const inp=document.querySelector('[data-v201="'+i+'"]'),m=document.querySelector('[data-v201m="'+i+'"]'),v=String(inp.value).trim();
+  if(v!==''&&!(Number(v)>=0&&Number(v)<=180)){m.textContent='0–180';return;}
+  m.textContent='Saving…';
+  try{await window.misriyyaAttendanceApi({action:'update_staff',user_id:x.user_id,monthly_salary:Number(x.monthly_salary||0),shift_start:String(x.shift_start||'09:30').slice(0,5),shift_end:String(x.shift_end||'17:30').slice(0,5),grace_override:v===''?null:Number(v)});
+   x.grace_override=v===''?null:Number(v);m.textContent='✓ സേവ് ചെയ്തു';}catch(err){m.textContent=err.message||String(err);}});
  // ---- 2) cash by staff in Collection Reports ----
  const dk=d=>{const x=new Date(d);if(isNaN(x))return '';return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  function cashCard(){
