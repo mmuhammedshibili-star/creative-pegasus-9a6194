@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V201 Late grace per staff</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V203 GPay details and report</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -410,7 +410,7 @@
 <div id="skuEdit" style="display:none;margin-top:12px"><p class="muted">ഓരോ വരിയിലും ഒരു മെഡിസിൻ. ബില്ലിൽ വേറെ രൂപത്തിൽ എഴുതാറുണ്ടെങ്കിൽ ആ പേരുകൾ <b>|</b> ഇട്ട് ചേർക്കുക. ഉദാ: <i>Orthogen Pain Free | Orthogen</i><br>ബോട്ടിൽ കണക്കിന്: വരിയുടെ അവസാനം <b>| =ബോട്ടിൽ റേറ്റ്/ടാബ് എണ്ണം@ഒരു ടാബിന്റെ റേറ്റ്</b> ചേർക്കുക. ഉദാ: <i>Infinity | =650/10@65</i></p><textarea id="skuText" rows="16" style="width:100%"></textarea><div class="actions" style="margin-top:8px"><button class="btn primary" onclick="skuSaveList()">Save list</button><button class="btn" onclick="skuResetList()">Reset to original</button></div></div>
 </div></section>
 <section class="tab" id="msale"><div class="card"><h2 style="margin:0 0 12px">💊 Medicine Sale</h2>
-<div id="msEditBanner" style="display:none;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin-bottom:10px">✏ ഒരു sale തിരുത്തുകയാണ് — മാറ്റം വരുത്തി "Update medicine sale" അമർത്തുക. <button class="btn" type="button" onclick="msaleEditCancel()">Cancel edit</button></div><div style="margin-bottom:10px"><label>Customer name (വേണമെങ്കിൽ മാത്രം)</label><input id="msCust" placeholder="Medicine sale" autocomplete="off"></div>
+<div id="msEditBanner" style="display:none;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin-bottom:10px">✏ ഒരു sale തിരുത്തുകയാണ് — മാറ്റം വരുത്തി "Update medicine sale" അമർത്തുക. <button class="btn" type="button" onclick="msaleEditCancel()">Cancel edit</button></div><div style="margin-bottom:10px"><label>Customer name (വേണമെങ്കിൽ മാത്രം)</label><input id="msCust" placeholder="Medicine sale" autocomplete="off"><label style="margin-top:8px">Mobile number (GPay റിപ്പോർട്ടിന്)</label><input id="msPhone" inputmode="tel" placeholder="ഉദാ: 9446…" autocomplete="off"></div>
 <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#f9fcfa">
 <label>Medicine</label><input id="msName" list="msMeds" placeholder="മരുന്നിന്റെ പേര്" autocomplete="off" oninput="msalePick()" onchange="msalePick()"><datalist id="msMeds"></datalist>
 <div id="msInfo" style="display:none"></div><div style="height:8px"></div>
@@ -2717,6 +2717,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   function tokenSub(t){try{return JSON.parse(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch(_){return '';}}
   window.dispenserRawRequest=(b)=>rawRequest(b);
   async function rawRequest(body){
+    try{if(window.v203Body)body=window.v203Body(body);}catch(_){}
     let token=localStorage.getItem(ACCESS_KEY);if(!token){loadCache=null;throw new Error('Cloud login ആവശ്യമുണ്ട്. വീണ്ടും login ചെയ്ത് ശ്രമിക്കുക.');}
     const isLoad=!!(body&&body.action==='load'&&body.since===undefined);
     const sub=isLoad?tokenSub(token):'';
@@ -3736,10 +3737,11 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const __v140B=window.v140Snap?window.v140Snap(b):null;
   b.items=items;b.subtotal=gross();Object.assign(b,discFields());b.total=tot;
   b.name=$('msCust').value.trim()||(b.courierSale?b.name:'Medicine sale');
+  if($('msPhone')&&$('msPhone').value.trim())b.phone=$('msPhone').value.replace(/[^0-9+]/g,'').slice(0,15);
   const keep=(Array.isArray(b.payments)?b.payments:[]).filter(p=>!(p&&p.source==='sale'));
   const old=(Array.isArray(b.payments)?b.payments:[]).find(p=>p&&p.source==='sale');
-  if(window.v140Split&&window.v140Split.on()){window.v140Split.payments((old&&old.date)||now,(old&&old.receivedBy)||who()).forEach(p=>keep.push(Object.assign(p,{editedAt:now,editedBy:who()})));}
-  else if(recv>0)keep.push({date:(old&&old.date)||now,amount:recv,method:$('msMode').value||'cash',receivedBy:(old&&old.receivedBy)||who(),source:'sale',editedAt:now,editedBy:who()});
+  if(window.v140Split&&window.v140Split.on()){window.v140Split.payments((old&&old.date)||now,(old&&old.receivedBy)||who()).forEach(p=>keep.push(Object.assign(p,{editedAt:now,editedBy:who()},(p.method==='googlepay'&&old&&old.gp&&!p.gp)?{gp:old.gp}:{})));}
+  else if(recv>0)keep.push(Object.assign({date:(old&&old.date)||now,amount:recv,method:$('msMode').value||'cash',receivedBy:(old&&old.receivedBy)||who(),source:'sale',editedAt:now,editedBy:who()},(($('msMode').value==='googlepay')&&old&&old.gp)?{gp:old.gp}:{}));
   b.payments=keep;b.lastEditedBy=who();b.lastEditedAt=now;
   const __v140E=window.v140MakeEdit?window.v140MakeEdit('sale','Medicine sale തിരുത്തി',__v140B,b):null;
   if(__v140E&&window.misriyyaRole!=='staff')window.v140PushLog(b,__v140E);
@@ -3772,14 +3774,14 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(short.length&&!confirm('ചില മരുന്നുകളുടെ stock കുറവാണ്:\n'+short.map(x=>x.m.name+': stock '+x.m.stockQty+', വിൽക്കുന്നത് '+x.q).join('\n')+'\nStock പൂജ്യത്തിൽ താഴെ പോയാലും സേവ് ചെയ്യട്ടെ?'))return;
   if(window.misriyyaRole==='owner'){try{offerAddNewMeds(items);}catch(e){}}
   const now=new Date(),nowIso=now.toISOString();
-  const bill={id:'B'+Date.now(),date:nowIso,caseType:'sale',saleOnly:true,createdBy:window.misriyyaRole==='owner'?'':who(),name:$('msCust').value.trim()||'Medicine sale',age:'',reg:'',phone:'',followupDate:'',consult:0,courier:chg,subtotal:gross(),...discFields(),total:tot,items,prescriptionText:'',prescriptionSnapshot:null,payments:(window.v140Split&&window.v140Split.on())?window.v140Split.payments(nowIso,who()):(recv>0?[{date:nowIso,amount:recv,method:$('msMode').value||'cash',receivedBy:who(),source:'sale'}]:[])};
+  const bill={id:'B'+Date.now(),date:nowIso,caseType:'sale',saleOnly:true,createdBy:window.misriyyaRole==='owner'?'':who(),name:$('msCust').value.trim()||'Medicine sale',age:'',reg:'',phone:(($('msPhone')&&$('msPhone').value)||'').replace(/[^0-9+]/g,'').slice(0,15),followupDate:'',consult:0,courier:chg,subtotal:gross(),...discFields(),total:tot,items,prescriptionText:'',prescriptionSnapshot:null,payments:(window.v140Split&&window.v140Split.on())?window.v140Split.payments(nowIso,who()):(recv>0?[{date:nowIso,amount:recv,method:$('msMode').value||'cash',receivedBy:who(),source:'sale'}]:[])};
   const cr=window.__msCourier;
   if(cr&&cr.address){bill.courierSale=true;bill.courierService=String(cr.service||'').slice(0,40);bill.name=cr.name||bill.name;bill.phone=cr.phone||'';bill.online={packaging:true,packagingBy:who(),packagingAt:nowIso,address:cr.address,addressBy:who(),addressAt:nowIso};}
   data.bills.push(bill);
   data.inventoryMovements=data.inventoryMovements||[];
   if(!bill.courierSale)for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
   const ok=save();
-  lastSale=bill;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
+  lastSale=bill;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';if($('msPhone'))$('msPhone').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
   if(window.misriyyaRole==='staff'&&window.dispenserSendRecord){
    const sp=window.dispenserSendRecord(bill,'Medicine sale');
    if(bill.courierSale&&sp&&sp.then)sp.then(async r=>{
@@ -5619,7 +5621,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='201';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='203';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7399,6 +7401,9 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
 #reports[data-v168p="total"] [data-v168]:not([data-v168="total"]):not([data-v168="all"]),
 #reports[data-v168p="edit"] [data-v168]:not([data-v168="edit"]):not([data-v168="all"]){display:none!important}
 #reports[data-v168p="edit"] > .card:not(#v140EditList){display:none!important}
+#reports[data-v168p="gpay"] [data-v168]:not([data-v168="gpay"]):not([data-v168="all"]){display:none!important}
+#reports[data-v168p="gpay"] > .card:not(#v203Card){display:none!important}
+#reports:not([data-v168p="gpay"]) > #v203Card{display:none!important}
 #reports.v168-today #reportDate{display:none}
 #reports.v168-today label[for="reportDate"]{display:none}
 .v168-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -7411,7 +7416,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
  const rs=v=>'₹'+Math.round(N(v)).toLocaleString('en-IN');
- const PANES=[['today','⭐ ഇന്ന്'],['day','📅 തീയതി'],['month','🗓 മാസം'],['total','📊 ആകെ കണക്ക്'],['edit','✎ Edit history']];
+ const PANES=[['today','⭐ ഇന്ന്'],['day','📅 തീയതി'],['month','🗓 മാസം'],['total','📊 ആകെ കണക്ക്'],['edit','✎ Edit history'],['gpay','💳 GPay']];
  function arrange(){
   const sec=document.getElementById('reports');if(!sec||window.misriyyaRole!=='owner')return;
   const main=[...sec.children].find(c=>c.classList.contains('card')&&c.querySelector('#dailyPayBreak'));if(!main)return;
@@ -8090,6 +8095,137 @@ window.v194Stk=function(m){const q=Number(m&&m.stockQty)||0,u=String(m&&m.unit||
    try{window.renderPackaging&&window.renderPackaging();}catch(_){}
   }finally{busy=false;}
  }
+})();
+</script>
+<script>
+/* V202: Owner adds a Punch In / Out for a staff member who forgot to punch. */
+(function(){
+ const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function ensure(){
+  if(window.misriyyaRole!=='owner')return;const list=document.getElementById('attendanceRecordsList');if(!list||document.getElementById('v202Add'))return;
+  const b=document.createElement('button');b.type='button';b.id='v202Add';b.className='btn primary';b.style.cssText='margin:8px 0';b.textContent='＋ മറന്ന Punch ചേർക്കുക';
+  list.parentNode.insertBefore(b,list);
+ }
+ setInterval(ensure,1500);
+ document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target.closest('#v202Add');if(!t||window.misriyyaRole!=='owner')return;e.preventDefault();
+  let staff=[];try{const r=await window.misriyyaAttendanceApi({action:'list_staff'});staff=(r.staff||[]).filter(x=>x.is_active!==false);}catch(err){alert(err.message||err);return;}
+  const d=(document.getElementById('attendanceDateFilter')||{}).value||new Date().toISOString().slice(0,10);
+  const ov=document.createElement('div');ov.className='v159-ov';
+  ov.innerHTML='<div class="v159-box" style="max-width:380px"><h3 style="margin:0 0 8px">മറന്ന Punch ചേർക്കുക</h3>'+
+   '<label style="font-weight:700">സ്റ്റാഫ്</label><select id="v202S" style="width:100%;margin-bottom:8px">'+staff.map(x=>'<option value="'+E(x.user_id)+'">'+E(x.display_name||x.username)+'</option>').join('')+'</select>'+
+   '<label style="font-weight:700">തീയതി</label><input type="date" id="v202D" value="'+E(d)+'" style="width:100%;margin-bottom:8px">'+
+   '<label style="font-weight:700">Punch In</label><input type="time" id="v202I" style="width:100%;margin-bottom:8px">'+
+   '<label style="font-weight:700">Punch Out (ഓപ്ഷണൽ)</label><input type="time" id="v202O" style="width:100%">'+
+   '<div class="muted" style="font-size:12px;margin-top:6px">ആ ദിവസം Punch ഒന്നും ഇല്ലാത്തവർക്കേ ചേർക്കാൻ പറ്റൂ. Late shift സമയവും grace മിനിറ്റും വെച്ച് കണക്കാക്കും.</div>'+
+   '<div id="v202M" style="font-weight:700;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="v202No">Cancel</button><button type="button" class="btn primary" id="v202Ok">Save</button></div></div>';
+  document.body.appendChild(ov);ov.querySelector('#v202No').onclick=()=>ov.remove();
+  ov.querySelector('#v202Ok').onclick=async()=>{const m=ov.querySelector('#v202M'),g=id=>ov.querySelector(id).value;
+   if(!g('#v202S')||!g('#v202D')||!g('#v202I')){m.style.color='#b42318';m.textContent='സ്റ്റാഫ്, തീയതി, Punch In സമയം കൊടുക്കുക.';return;}
+   m.style.color='#344054';m.textContent='Saving…';
+   try{const r=await window.misriyyaAttendanceApi({action:'add_punch',staff_id:g('#v202S'),date:g('#v202D'),in_time:g('#v202I'),out_time:g('#v202O')});
+    ov.remove();alert('✅ ചേർത്തു'+(r.is_late?' (Late '+r.late_minutes+' മിനിറ്റ്)':' (On time)'));
+   }catch(err){m.style.color='#b42318';m.textContent=err.message||String(err);return;}
+   try{await window.renderAttendance();}catch(_){}};
+ });
+})();
+</script>
+<script>
+/* V203: GPay details (QR account, last 4 digits, date, time) on every GPay receipt + owner tick + GPay report. */
+(function(){
+ const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ACCT={owner:'ഡോ. ഷിബിലി',nida:'ഡോ. നിത'};window.v203Acct=ACCT;
+ const IST=d=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);const g=k=>(p.find(x=>x.type===k)||{}).value;return {date:g('year')+'-'+g('month')+'-'+g('day'),time:g('hour')+':'+g('minute')};};
+ const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+ let pend=null;const fresh=()=>pend&&Date.now()-pend.ts<15*60000;
+ window.v203Gp=()=>fresh()?{acct:pend.acct,last4:pend.last4,at:pend.at}:null;
+ function chime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC();if(c.state==='suspended')c.resume();const t0=c.currentTime+0.02;[[1046.5,0],[1568,0.16],[2093,0.32]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.35,t0+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.55);o.connect(g);g.connect(c.destination);o.start(t0+d);o.stop(t0+d+0.6);});}catch(_){}try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(_){}}
+ // ---- popup shown before any Google Pay amount is saved ----
+ window.gpayGate=function(amount){
+  return new Promise(res=>{
+   chime();const now=IST(new Date());let acct='owner';
+   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(10,25,20,.62);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+   ov.innerHTML='<div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:18px 16px;box-shadow:0 20px 60px #0006;margin:auto">'+
+    '<div style="font-weight:800;font-size:14px;color:#1a73e8;text-align:center">G&nbsp;Pay · Google Pay</div>'+
+    '<div style="font-size:38px;font-weight:900;color:#0b3d2e;text-align:center;margin:6px 0 0">'+inr(amount)+'</div>'+
+    '<div style="font-size:14px;font-weight:700;color:#17352b;text-align:center;margin-bottom:10px">ഫോണിൽ GPay-ൽ ഈ തുക കിട്ടിയെന്ന് ഉറപ്പാക്കൂ</div>'+
+    '<div style="font-weight:700;font-size:13px">ഏത് QR-ലേക്കാണ് അയച്ചത്?</div><div id="g3A" style="display:flex;gap:8px;margin:4px 0 10px"></div>'+
+    '<label style="font-weight:700;font-size:13px">Transaction ID അവസാന 4 അക്കം</label><input id="g3L" inputmode="numeric" maxlength="4" placeholder="ഉദാ: 4821" style="width:100%;font-size:20px;letter-spacing:6px;text-align:center;margin:4px 0 10px">'+
+    '<div style="display:flex;gap:8px"><div style="flex:1"><label style="font-weight:700;font-size:13px">തീയതി</label><input type="date" id="g3D" value="'+now.date+'" style="width:100%"></div><div style="flex:1"><label style="font-weight:700;font-size:13px">സമയം</label><input type="time" id="g3T" value="'+now.time+'" style="width:100%"></div></div>'+
+    '<div id="g3Q" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>'+
+    '<div id="g3M" style="color:#b42318;font-weight:700;font-size:13px;min-height:16px"></div>'+
+    '<div style="display:flex;gap:10px;margin-top:8px"><button type="button" id="g3N" style="flex:1;padding:13px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;font-weight:800">ഇല്ല / Cancel</button><button type="button" id="g3Y" style="flex:2;padding:13px;border-radius:12px;border:0;background:#0b5d3b;color:#fff;font-weight:800">അതെ, കിട്ടി</button></div></div>';
+   document.body.appendChild(ov);const $=id=>ov.querySelector(id);
+   const accBox=$('#g3A');Object.keys(ACCT).forEach(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=ACCT[k];b.style.cssText='flex:1;padding:10px;border-radius:12px;font-weight:800;border:2px solid #cfdcd5;background:#fff';accBox.appendChild(b);});
+   const paint=()=>accBox.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===acct;b.style.background=on?'#0b5d3b':'#fff';b.style.color=on?'#fff':'#17352b';b.style.borderColor=on?'#0b5d3b':'#cfdcd5';});paint();
+   accBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;acct=b.dataset.k;paint();};
+   [['ഇപ്പോൾ',0],['5 മിനിറ്റ് മുമ്പ്',5],['10 മിനിറ്റ്',10],['30 മിനിറ്റ്',30],['1 മണിക്കൂർ',60]].forEach(([l,m])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.style.cssText='padding:7px 10px;border-radius:999px;border:1px solid #cfdcd5;background:#f4f8f6;font-weight:700;font-size:12.5px';b.onclick=()=>{const t=IST(new Date(Date.now()-m*60000));$('#g3D').value=t.date;$('#g3T').value=t.time;};$('#g3Q').appendChild(b);});
+   const done=v=>{try{ov.remove();}catch(_){}res(v);};
+   $('#g3L').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);});
+   $('#g3N').onclick=()=>done(false);
+   $('#g3Y').onclick=()=>{
+    const l=$('#g3L').value,d=$('#g3D').value,t=$('#g3T').value,m=$('#g3M');
+    if(!/^\d{4}$/.test(l)){m.textContent='Transaction ID-യുടെ അവസാന 4 അക്കം അടിക്കണം.';$('#g3L').focus();return;}
+    if(!d||!t){m.textContent='തീയതിയും സമയവും കൊടുക്കുക.';return;}
+    const at=new Date(d+'T'+t+':00+05:30');if(isNaN(at.getTime())||at.getTime()>Date.now()+120000){m.textContent='ഭാവിയിലെ സമയം കൊടുക്കാൻ പറ്റില്ല.';return;}
+    pend={acct,last4:l,at:at.toISOString(),ts:Date.now()};
+    try{if(window.misriyyaRole!=='owner'&&window.v179Push)window.v179Push({action:'gpay_done',amount:Number(amount)||0,acct,last4:l,at:at.toISOString()}).catch(()=>{});}catch(_){}
+    done(true);
+   };
+  });
+ };
+ // ---- put the details on the GPay payments that were just created ----
+ function stamp(){
+  if(!fresh()||typeof data==='undefined'||!Array.isArray(data.bills))return false;let n=0;const g=window.v203Gp();
+  for(const b of data.bills){if(!Array.isArray(b.payments))continue;for(const p of b.payments){if(p&&String(p.method)==='googlepay'&&!p.gp&&Number(p.amount)>0&&Date.now()-new Date(p.editedAt||p.date).getTime()<10*60000){p.gp=Object.assign({},g);n++;}}}
+  if(n)pend=null;return n>0;
+ }
+ const s0=window.save;if(typeof s0==='function')window.save=function(){try{stamp();}catch(_){}return s0.apply(this,arguments);};
+ window.v203Body=function(body){
+  if(!body||body.action!=='update'||!fresh())return body;const g=window.v203Gp(),isG=x=>x&&String(x.method)==='googlepay'&&Number(x.amount)>0;
+  if(body.operation==='create_bill'&&body.bill&&Array.isArray(body.bill.payments)){body.bill.payments.forEach(p=>{if(isG(p)&&!p.gp&&Date.now()-new Date(p.editedAt||p.date).getTime()<10*60000)p.gp=Object.assign({},g);});}
+  else if(String(body.method)==='googlepay'||(Array.isArray(body.splits)&&body.splits.some(isG)))body.gp=g;
+  return body;
+ };
+ // ---- GPay report (Reports → 💳 GPay) ----
+ const dayKey=v=>{try{return IST(new Date(v)).date;}catch(_){return '';}};
+ const hm=v=>{try{const t=IST(new Date(v));return t.time;}catch(_){return '';}};
+ const t12=t=>{const [h,m]=String(t).split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM');};
+ function rowsFor(mode,key){
+  const out=[];for(const b of (data.bills||[])){if(!Array.isArray(b.payments))continue;b.payments.forEach((p,i)=>{if(!p||String(p.method)!=='googlepay'||!(Number(p.amount)>0))return;const when=(p.gp&&p.gp.at)||p.date||b.date,k=dayKey(p.date||b.date);if(mode==='day'?k!==key:k.slice(0,7)!==key)return;
+   out.push({b,p,i,staff:String(p.receivedBy||p.recordedBy||b.createdBy||'Owner'),amt:Number(p.amount),when,k});});}
+  out.sort((a,c)=>new Date(a.when)-new Date(c.when));return out;
+ }
+ function render(){
+  const card=document.getElementById('v203Card');if(!card)return;const mode=card.querySelector('#v203Mode').value,inp=card.querySelector(mode==='day'?'#v203D':'#v203M');
+  card.querySelector('#v203D').style.display=mode==='day'?'':'none';card.querySelector('#v203M').style.display=mode==='day'?'none':'';
+  const key=inp.value;if(!key)return;const rows=rowsFor(mode,key),out=card.querySelector('#v203Out');
+  if(!rows.length){out.innerHTML='<p class="muted">ഈ കാലയളവിൽ GPay പേയ്മെന്റ് ഒന്നുമില്ല.</p>';return;}
+  const accTot={owner:[0,0],nida:[0,0],none:[0,0]};rows.forEach(r=>{const a=(r.p.gp&&r.p.gp.acct)||'none';accTot[a][0]+=r.amt;if(r.p.gp&&r.p.gp.ok)accTot[a][1]+=r.amt;});
+  const total=rows.reduce((t,r)=>t+r.amt,0),ticked=rows.filter(r=>r.p.gp&&r.p.gp.ok).reduce((t,r)=>t+r.amt,0);
+  const by={};rows.forEach(r=>{(by[r.staff]=by[r.staff]||[]).push(r);});
+  let h='<div class="v203-sum"><b>ആകെ GPay '+inr(total)+'</b> · '+rows.length+' എണ്ണം · ✔ കിട്ടിയത് '+inr(ticked)+' · ബാക്കി '+inr(total-ticked)+'</div>';
+  h+='<div class="tablewrap"><table><thead><tr><th>Account</th><th style="text-align:right">ആകെ</th><th style="text-align:right">✔ കിട്ടി</th></tr></thead><tbody>'+['owner','nida','none'].filter(k=>accTot[k][0]>0).map(k=>'<tr><td>'+E(k==='none'?'QR രേഖപ്പെടുത്തിയിട്ടില്ല (പഴയത്)':ACCT[k])+'</td><td style="text-align:right">'+inr(accTot[k][0])+'</td><td style="text-align:right">'+inr(accTot[k][1])+'</td></tr>').join('')+'</tbody></table></div>';
+  h+='<h4 style="margin:14px 0 6px">സ്റ്റാഫ് തിരിച്ച്</h4><div class="tablewrap"><table><thead><tr><th>Staff</th><th style="text-align:right">എണ്ണം</th><th style="text-align:right">GPay തുക</th></tr></thead><tbody>'+Object.keys(by).map(s=>'<tr><td>'+E(s)+'</td><td style="text-align:right">'+by[s].length+'</td><td style="text-align:right">'+inr(by[s].reduce((t,r)=>t+r.amt,0))+'</td></tr>').join('')+'</tbody></table></div>';
+  let n=0;
+  Object.keys(by).forEach(s=>{h+='<h4 style="margin:16px 0 4px">'+E(s)+' — '+by[s].length+' sale · '+inr(by[s].reduce((t,r)=>t+r.amt,0))+'</h4><div class="tablewrap"><table class="v203-t"><thead><tr><th>#</th><th>Patient / മൊബൈൽ</th><th style="text-align:right">തുക</th><th>ID</th><th>സമയം</th><th>Account</th><th>✔</th></tr></thead><tbody>'+
+   by[s].map(r=>{n++;const g=r.p.gp||{};const ph=r.b.phone||(r.b.online&&r.b.online.phone)||'';return '<tr'+(g.ok?' style="background:#edf8f0"':'')+'><td>'+n+'</td><td>'+E(r.b.name||'')+(ph?'<br><small>'+E(ph)+'</small>':'')+'</td><td style="text-align:right">'+inr(r.amt)+'</td><td>'+(g.last4?E(g.last4):'<span style="color:#b42318">—</span>')+'</td><td>'+(mode==='month'?E(dayKey(r.when).slice(8))+'/'+E(dayKey(r.when).slice(5,7))+'<br>':'')+E(t12(hm(r.when)))+'</td><td>'+E(g.acct?ACCT[g.acct]:'—')+'</td><td><input type="checkbox" data-v203t="'+E(r.b.id)+'|'+r.i+'" '+(g.ok?'checked':'')+' style="width:22px;height:22px"></td></tr>';}).join('')+'</tbody></table></div>';});
+  out.innerHTML=h;
+ }
+ document.addEventListener('change',e=>{
+  const c=e.target.closest&&e.target.closest('[data-v203t]');
+  if(c){const [id,i]=c.dataset.v203t.split('|');const b=(data.bills||[]).find(x=>String(x.id)===id),p=b&&b.payments&&b.payments[Number(i)];if(!p)return;p.gp=p.gp||{};if(c.checked)p.gp.ok={by:'Owner',at:new Date().toISOString()};else delete p.gp.ok;try{save();}catch(_){}render();return;}
+  if(e.target.closest&&e.target.closest('#v203Card'))render();
+ });
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v203Print')){const o=document.getElementById('v203Out');const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><meta charset="utf-8"><title>GPay Report</title><style>body{font-family:sans-serif;font-size:12px}table{border-collapse:collapse;width:100%;margin-bottom:10px}td,th{border:1px solid #999;padding:4px}</style></head><body><h3>MISRIYYA HEALTH CARE — GPay Report</h3>'+o.innerHTML.replace(/<input[^>]*checked[^>]*>/g,'✔').replace(/<input[^>]*>/g,'☐')+'</body></html>');w.document.close();w.print();}});
+ function ensure(){
+  if(window.misriyyaRole!=='owner')return;const sec=document.getElementById('reports');if(!sec||document.getElementById('v203Card'))return;
+  const c=document.createElement('div');c.className='card';c.id='v203Card';c.style.marginTop='12px';const t=IST(new Date());
+  c.innerHTML='<h3 style="margin:0 0 8px">💳 GPay റിപ്പോർട്ട്</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><select id="v203Mode"><option value="day">ദിവസം</option><option value="month">മാസം</option></select><input type="date" id="v203D" value="'+t.date+'"><input type="month" id="v203M" value="'+t.date.slice(0,7)+'" style="display:none"><button type="button" class="btn" id="v203Print">🖨 Print</button></div><p class="muted" style="font-size:12px">പണം GPay-യിൽ കിട്ടിയെന്ന് ഉറപ്പായാൽ ✔ ടിക് ചെയ്യുക. Medicine Sale, Online, Courier, Consultation — എല്ലാ GPay പേയ്മെന്റും ഇതിൽ വരും.</p><div id="v203Out"></div>';
+  sec.appendChild(c);render();
+ }
+ setInterval(()=>{ensure();const sec=document.getElementById('reports');if(sec&&sec.dataset.v168p==='gpay'&&document.getElementById('v203Card')&&!document.activeElement.closest?.('#v203Card'))render();},3000);
+ const css=document.createElement('style');css.textContent='.v203-sum{background:#f1f8f4;border:1px solid #cfe5d8;border-radius:10px;padding:8px 10px;margin:8px 0}.v203-t td,.v203-t th{font-size:12.5px;padding:6px 4px}';document.head.appendChild(css);
 })();
 </script>
 </body></html>
