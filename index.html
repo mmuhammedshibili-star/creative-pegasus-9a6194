@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V203 GPay details and report</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V204 bottle and loose split</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -491,7 +491,7 @@ function caseLabelOf(b){if(b&&b.saleOnly)return b.kind==='fee'?(b.newCase?'Onlin
 function v111AutoCourier(){try{
  if(window.ownerEditingBillId)return;
  const c=document.getElementById('courier');if(!c)return;
- const online=registrationInfo(document.getElementById('bReg')?.value||'').type==='online';
+ const k=window.v146Kind&&window.v146Kind();const online=(k||registrationInfo(document.getElementById('bReg')?.value||'').type)==='online'; // V204: also when "Online" is chosen by hand
  const cur=Number(c.value||0);
  if(online&&!(cur>0)){c.value=90;window.__autoCourier=true;if(typeof renderBill==='function')renderBill();}
  else if(!online&&window.__autoCourier&&cur===90){c.value=0;window.__autoCourier=false;if(typeof renderBill==='function')renderBill();}
@@ -549,9 +549,30 @@ function editDistance(a,b){
   }
   return prev[b.length];
 }
+// V204: "----x---- MEDICINE" on a prescription line means the medicine is NOT wanted
+const V204_X=/^\s*(?:\d+\s*[.),-]?\s*)?[-_\u2013\u2014]+\s*[x\u00d7]\s*[-_\u2013\u2014]+/i;
+// V204: "NAME 30/ BT 3G", "NAME 200/ BT OVAL", "NAME 30/ MP 6X" → the rate is that of the item after the slash
+function v204Vehicle(name){
+  const t=String(name||'');if(t.indexOf('/')<0||/\/\s*\d+\s*D\b/i.test(t))return null;
+  const find=n=>{const q=canonicalMedName(n);return (data.meds||[]).find(m=>m&&canonicalMedName(m.name)===q)||null;};
+  for(const seg of t.split('/').slice(1)){
+    const g=seg.trim();
+    if(/^BT\s*-?\s*OVAL/i.test(g)||/^OVAL\b/i.test(g))return find('BT OVAL')||{name:'BT OVAL',price:5,unit:'tablet'};
+    if(/^BT\s*-?\s*3\s*(?:G|GR|GRAINS?)?(?![A-Z0-9])/i.test(g))return find('BT 3G')||{name:'BT 3G',price:5,unit:'tablet'};
+    if(/^BT\s*-?\s*1\s*(?:G|GR|GRAINS?)?(?![A-Z0-9])/i.test(g))return find('BT 1G')||find('1 GRAIN TABS')||{name:'BT 1G',price:1,unit:'tablet'};
+    const m=g.match(/^([A-Z][A-Z .]{0,24}?)\s*(\d{1,2})\s*X(?![A-Z0-9])/i);
+    if(m){
+      // sold by weight / "hourly" without a count: the number of tablets is not known, so no automatic per-tablet rate
+      if(/\bHOU?L?R?L?Y\b|\bHOURLY\b|=\s*\d+\s*G\b/i.test(t)&&!/\d+\s*TABS?\b/i.test(t))return null;
+      const f=find(m[1].trim()+' '+m[2]+'X');if(f)return f;
+    }
+  }
+  return null;
+}
 function matchMed(name){
   const q=canonicalMedName(name);
   if(!q)return null;
+  const veh=v204Vehicle(name);if(veh)return veh;
   let m=data.meds.find(x=>canonicalMedName(x.name)===q);
   if(m)return m;
   // Ignore common pack suffix differences, e.g. Infinity and Infinity X1.
@@ -560,13 +581,14 @@ function matchMed(name){
   m=data.meds.find(x=>stripPack(canonicalMedName(x.name))===qNoPack);
   if(m)return m;
   // Existing substring matching, but only accept a unique best candidate.
-  const contains=data.meds.filter(x=>{const n=canonicalMedName(x.name);return n&&(q.includes(n)||n.includes(q));});
+  const noLoose=!/\bloose\b/.test(q); // V204: "OMEGA 3 FA 1000" is the bottle medicine, never its (Loose) twin
+  const contains=data.meds.filter(x=>{if(noLoose&&x.looseOf!=null)return false;const n=canonicalMedName(x.name);return n&&(q.includes(n)||n.includes(q));});
   if(contains.length===1)return contains[0];
   // Fuzzy matching for 1–2 mistyped/missing/extra letters. Do not guess if two medicines are similarly close.
   const compact=v=>stripPack(v).replace(/\s+/g,'');
   const qc=compact(qNoPack);
   if(qc.length<5)return null;
-  const scored=data.meds.map(x=>{
+  const scored=data.meds.filter(x=>!(noLoose&&x.looseOf!=null)).map(x=>{
     const original=canonicalMedName(x.name), n=compact(original);
     const qTokens=qNoPack.split(/\s+/).filter(Boolean), nTokens=stripPack(original).split(/\s+/).filter(Boolean);
     const dist=editDistance(qc,n), maxLen=Math.max(qc.length,n.length), similarity=1-dist/maxLen;
@@ -624,7 +646,7 @@ function parseText(txt){
     const dm=l.match(/(\d+)\s*days?\b/i);if(dm && !/^\d+\s*[.)-]/.test(l))days=dm[1];
   }
   const isDivider=l=>/^[-_=*\s]{5,}$/.test(l);
-  const header=lines.find(l=>!isDivider(l)&&!/^\d+\s*[.)-,]/.test(l)&&!/^\+?\d[\d\s-]{7,}$/.test(l)&&!/^\*?Dr\.?/i.test(l)&&!/^misriyya\s+healthcare/i.test(l)&&!/(?:age|aged)\s*[:=-]?\s*\d/i.test(l)&&!/(?:reg(?:istration)?|mrn|patient\s*id)\s*[:#-]?/i.test(l)&&!/^\d+\s*days?\b/i.test(l));
+  const header=lines.find(l=>!isDivider(l)&&!V204_X.test(l)&&!/^\d+\s*[.)-,]/.test(l)&&!/^\+?\d[\d\s-]{7,}$/.test(l)&&!/^\*?Dr\.?/i.test(l)&&!/^misriyya\s+healthcare/i.test(l)&&!/(?:age|aged)\s*[:=-]?\s*\d/i.test(l)&&!/(?:reg(?:istration)?|mrn|patient\s*id)\s*[:#-]?/i.test(l)&&!/^\d+\s*days?\b/i.test(l));
   if(header && !reg){
     const tokens=header.split(/\s+/);
     const firstReg=/^[A-Za-z]\d{3,}$/i.test(tokens[0]||'');
@@ -644,10 +666,11 @@ function parseText(txt){
     if(!reg && /^[A-Za-z]\d{3,}$/i.test(toks[0]||'')){reg=toks[0];name=toks.slice(1).join(' ')}
     else if(!reg && /^[A-Za-z]\d{3,}$/i.test(toks[toks.length-1]||'')){reg=toks[toks.length-1];name=toks.slice(0,-1).join(' ')}
   }
-  const meds=[];
+  const meds=[],skipped=[];
   for(const l of lines){
+    if(V204_X.test(l)){skipped.push(l.replace(V204_X,'').split('==')[0].trim());continue;}
     // Do not mistake a course-duration line like "15 DAYS" or "15 DAYS = ..." for item #15.
-    if(/^\d+\s*days?\b/i.test(l))continue;
+    if(/^\d+\s*(?:days?|years?|yrs?)\b/i.test(l))continue;
     const mm=l.match(/^\d+\s*[.) ,-]\s*(.+)$/);if(!mm)continue;
     // Ignore comments after == (e.g. reminders for the dispenser) when parsing the billing item.
     let rest=mm[1].split('==')[0].trim();
@@ -688,12 +711,14 @@ function parseText(txt){
     // Explicit volume (e.g. 15 mL), sachet count (7D), and pack marker (X1) take priority.
     let qty=explicitQty;
     if(qty===null && rule?.qty!==undefined)qty=rule.qty;
+    if(qty===null&&v204Vehicle(medName)){const tb=l.match(/\b(\d{1,3})\s*(?:tabs?|tablets?|nos?)\b/i);if(tb)qty=Number(tb[1]);}
     if(qty===null){const calculated=calculateCourseQty(dose,days,unit);qty=calculated===null?1:calculated;}
     // Clinic fixed-dose rules (₹20 per homoeopathic dose) override any potency-specific
     // Medicine Master match. Otherwise, Medicine Master is the source of truth for rates.
     const price=rule?.overridePrice ? Number(rule.price||0) : ((m && Number(m.price)>0) ? Number(m.price) : Number(rule?.price||0));
     meds.push({name:medName,dose,qty,price,unit,duration:days?days+' days':'',instruction});
   }
+  window.v204Skipped=skipped;
   // Values printed after "15 DAYS = ..." are not used for billing. The app computes totals from item quantities and Medicine Master rates.
   return {reg,name,phone,age,followup,courier,statedTotal:null,days,breakdown:[],meds,raw:txt};
 }
@@ -1746,15 +1771,16 @@ function v40ExtractCaseNoteData(source){
   // Diagnosis is filled only when the source explicitly labels it; otherwise keep the source narrative as notes.
   let diagnosis='';
   for(const l of noteLines){const d=l.match(/^(?:diagnosis|clinical impression)\s*[:=-]\s*(.+)$/i);if(d){diagnosis=d[1].trim();break;}}
-  const medicines=[];
+  const medicines=[];window.v204Skipped=[];
   for(let medicineIndex=0;medicineIndex<medLineIndexes.length;medicineIndex++){
     const idx=medLineIndexes[medicineIndex];
     const nextMedicineIndex=medLineIndexes[medicineIndex+1]??lines.length;
+    if(V204_X.test(lines[idx])){window.v204Skipped.push(lines[idx].replace(V204_X,'').split('==')[0].trim());continue;}
     let raw=lines[idx].replace(/^\s*\d+\s*[.)]\s*/, '').trim();
     // Join wrapped administration instructions (common in copied case notes) to the medicine above.
     for(let j=idx+1;j<nextMedicineIndex;j++){
       const continuation=lines[j];
-      if(!continuation||divider(continuation))break;
+      if(!continuation||divider(continuation)||V204_X.test(continuation))break;
       if(/^\s*\d+\s*(?:weeks?|wks?|days?)\b/i.test(continuation))break;
       if(/(?:₹|rs\.?\s*)?[\d,]+(?:\.\d{1,2})?\s*\/\-\s*$/.test(continuation))break;
       raw+=' '+continuation.trim();
@@ -2717,6 +2743,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   function tokenSub(t){try{return JSON.parse(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch(_){return '';}}
   window.dispenserRawRequest=(b)=>rawRequest(b);
   async function rawRequest(body){
+    if(window.v204Gate&&body&&body.action==='update')await window.v204Gate(body);
     try{if(window.v203Body)body=window.v203Body(body);}catch(_){}
     let token=localStorage.getItem(ACCESS_KEY);if(!token){loadCache=null;throw new Error('Cloud login ആവശ്യമുണ്ട്. വീണ്ടും login ചെയ്ത് ശ്രമിക്കുക.');}
     const isLoad=!!(body&&body.action==='load'&&body.since===undefined);
@@ -3193,7 +3220,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     try{
       let saved=false,serverErr=null;
       try{await rawRequest({action:'update',operation:'online_status',billId:safe,field,value:!!value,by:who});saved=true;}
-      catch(e){serverErr=e;}
+      catch(e){if(e&&e.v204)throw e;serverErr=e;}
       if(!saved){
         if(window.misriyyaRole==='owner'&&typeof data!=='undefined'&&Array.isArray(data.bills)){
           const lb=data.bills.find(x=>onlyId(x.id)===safe);
@@ -5086,7 +5113,7 @@ details.v140-hist li{margin-bottom:6px}
  const sel=()=>$('v146Kind');
  function auto(){const e=sel();if(!e||manual)return;const t=registrationInfo(($('bReg')||{}).value||'').type;if(t==='online'||t==='offline')e.value=t;}
  document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='bReg')auto();});
- document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='v146Kind'){manual=true;ev.target.style.borderColor='';}});
+ document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='v146Kind'){manual=true;ev.target.style.borderColor='';setTimeout(v111AutoCourier,0);}});
  // follow the form: loading a bill for editing, and clearing after a save
  setInterval(()=>{
   const e=sel();if(!e)return;
@@ -5621,7 +5648,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='203';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='204';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -6734,13 +6761,14 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  let rx=null;
  const blankRow=()=>({name:'',dose:'',days:'',instr:'',qty:'',price:'',unit:'',qtyTouched:false,priceTouched:false});
  function openRx(pt,isNew,last){
-  rx={pt,isNew,rows:[blankRow(),blankRow(),blankRow()],complaints:'',diagnosis:'',advice:'',followup:'',fee:'',courier:''};
+  rx={pt,isNew,rows:[blankRow(),blankRow(),blankRow()],complaints:'',diagnosis:'',advice:'',followup:'',fee:'',courier:'90'};
   try{const f=localStorage.getItem('v155fee_'+pt.caseType);if(f)rx.fee=f;}catch(_){}
   if(last){rx.lastRx=String(last.prescriptionText||'');}
   go('docrx');
  }
  window.v155OpenRx=openRx;
- function med(name){const t=String(name||'').trim().toLowerCase();return t?((typeof data!=='undefined'&&data.meds)||[]).find(m=>String(m.name||'').trim().toLowerCase()===t)||null:null;}
+ window.v155RxApi={rows:()=>rx?rx.rows:null,blank:()=>blankRow(),render:()=>{readTop();renderRx();}};
+ function med(name){const t=String(name||'').trim().toLowerCase();return t?((typeof data!=='undefined'&&data.meds)||[]).find(m=>String(m.name||'').trim().toLowerCase()===t)||(typeof v204Vehicle==='function'?v204Vehicle(name):null)||null:null;}
  function perDay(d){const s=String(d||'').trim();if(!s)return 0;const parts=s.split(/[-–+,\s]+/).filter(Boolean);if(parts.length>1&&parts.every(x=>/^\d+(\.\d+)?$|^½$/.test(x)))return parts.reduce((a,x)=>a+(x==='½'?0.5:Number(x)),0);const m=/^(\d+)\s*(?:x|times|tds|bd|od)?$/i.exec(s);if(m)return Number(m[1]);if(/^od$/i.test(s))return 1;if(/^bd$/i.test(s))return 2;if(/^tds$/i.test(s))return 3;return 0;}
  function totals(){const items=rx.rows.filter(r=>r.name.trim());const medT=items.reduce((s,r)=>s+N(r.qty)*N(r.price),0);const fee=N(rx.fee),cour=rx.pt.caseType==='online'?N(rx.courier):0;return {medT,fee,cour,total:medT+fee+cour,items};}
  function renderRx(){
@@ -6812,13 +6840,13 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   if(!t.items.length&&!(t.fee>0)&&!confirm('മരുന്നും fee-യും ഇല്ല. എങ്കിലും സേവ് ചെയ്യട്ടെ?'))return;
   saving=true;const btn=$('v155SaveRx');if(btn){btn.disabled=true;btn.textContent='Saving…';}
   try{
-   const now=new Date().toISOString(),rows=t.items,courseDays=Math.max(0,...rows.map(r=>N(r.days)));
+   const now=new Date().toISOString(),rows=t.items,rxRows=window.v204Merge?window.v204Merge(rows):rows,courseDays=Math.max(0,...rows.map(r=>N(r.days)));
    const bill={id:'B'+Date.now()+String(Math.floor(Math.random()*90)+10),date:now,name:p.name,age:p.age,sex:p.sex||'',phone:p.phone||'',place:p.place||'',reg:p.reg,caseType:p.caseType,
     followupDate:rx.followup||'',consult:t.fee,courier:t.cour,subtotal:t.total,discountType:'percent',discountValue:0,discountAmount:0,total:t.total,
     items:rows.map(r=>({name:r.name.trim(),unit:r.unit||((med(r.name)||{}).unit)||'',qty:N(r.qty),price:N(r.price),dose:r.dose||'',duration:N(r.days)?N(r.days)+' days':'',instruction:r.instr||''})),
-    complaints:rx.complaints.trim(),prescriptionText:'',prescriptionSnapshot:{name:p.name,age:p.age,reg:p.reg,diagnosis:rx.diagnosis.trim(),complaints:rx.complaints.trim(),advice:rx.advice.trim(),rows:rows.map(r=>({name:r.name.trim(),dose:r.dose||'',duration:N(r.days)?N(r.days)+' days':'',instruction:r.instr||''}))},
+    complaints:rx.complaints.trim(),prescriptionText:'',prescriptionSnapshot:{name:p.name,age:p.age,reg:p.reg,diagnosis:rx.diagnosis.trim(),complaints:rx.complaints.trim(),advice:rx.advice.trim(),rows:rxRows.map(r=>({name:r.name.trim(),dose:r.dose||'',duration:N(r.days)?N(r.days)+' days':'',instruction:r.instr||''}))},
     courseDays:courseDays||undefined,payments:[],doctorId:me.id,doctorName:me.name,doctorCode:me.code,doctorTitle:(drName(me.name)+(me.degree?' '+me.degree:'')).trim(),newPatient:!!rx.isNew};
-   bill.prescriptionText=rxText(bill,rows);
+   bill.prescriptionText=rxText(bill,rxRows);
    data.bills=Array.isArray(data.bills)?data.bills:[];data.bills.push(bill);try{save();}catch(_){}
    try{const m=/^([AB][A-Z]+)(\d+)$/.exec(String(p.reg).toUpperCase());if(m)localStorage.setItem('v155last_'+m[1],m[2]);localStorage.setItem('v155fee_'+p.caseType,String(t.fee||''));}catch(_){}
    let ok=true;if(window.dispenserSendRecord){const r=await window.dispenserSendRecord(bill,'Prescription');ok=!(r&&r.ok===false);}
@@ -7922,10 +7950,21 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  window.v185LooseOut=function(row){
   if(row.medId==null)return;const lm=(data.meds||[]).find(m=>String(m.id)===String(row.medId));if(!lm)return;
   lm.stockQty=N(lm.stockQty)-N(row.qty);data.inventoryMovements=data.inventoryMovements||[];data.inventoryMovements.push({date:new Date().toISOString(),medicineId:lm.id,medicineName:lm.name,change:-N(row.qty),unit:lm.unit||'',reason:'Loose stock entry removed',note:row.id});
+  if(row.opened!=null){const bm=(data.meds||[]).find(m=>String(m.id)===String(row.opened));if(bm){bm.stockQty=N(bm.stockQty)+N(row.qty);data.inventoryMovements.push({date:new Date().toISOString(),medicineId:bm.id,medicineName:bm.name,change:N(row.qty),unit:bm.unit||'',reason:'Bottle opening undone',note:row.id});}}
  };
  // loose stock info: owner from this phone; staff / doctor from one small call (refreshed at most every 5 minutes)
- let meta={},metaAt=0,metaBusy=false;
- function refreshMeta(){if(isOwner()||metaBusy||Date.now()-metaAt<300000||!window.v179Push)return;metaBusy=true;window.v179Push({action:'stock_meta'}).then(r=>{meta={};for(const [k,v] of Object.entries((r&&r.loose)||{}))meta[cn(k)]=v;metaAt=Date.now();}).catch(()=>{}).finally(()=>{metaBusy=false;});}
+ let meta={},tpbM={},metaAt=0,metaBusy=false;
+ function refreshMeta(force){if((!force&&(isOwner()||metaBusy||Date.now()-metaAt<300000))||!window.v179Push)return Promise.resolve(false);metaBusy=true;return Promise.resolve(window.v179Push({action:'stock_meta'})).then(r=>{if(!r||!r.loose)return false;meta={};tpbM={};for(const [k,v] of Object.entries(r.loose||{}))meta[cn(k)]=v;for(const [k,v] of Object.entries(r.tpb||{}))tpbM[cn(k)]=N(v);metaAt=Date.now();return true;}).catch(()=>false).finally(()=>{metaBusy=false;});}
+ // V204: bottle + loose facts of one medicine (also for close spellings). srv = use the fresh server figures
+ window.v185Refresh=()=>refreshMeta(true);
+ window.v185Info=function(name,srv){
+  const q=String(name||'').replace(/\s*\(loose\)\s*/ig,' ').trim();if(!q||q.length<3)return null;
+  let b=baseFor(q);if(!b){try{const m=matchMed(q);if(m&&m.id!=null&&m.looseOf==null&&!isLooseName(m.name)&&!v204Vehicle(q))b=m;}catch(_){}}
+  const bn=b?b.name:q,v=meta[cn(bn)];
+  if(isOwner()&&!(srv&&v)){if(!b)return null;const l=looseOf(b);if(!l)return null;return {base:b.name,loose:l.name,ls:N(l.stockQty),bs:b.stockQty==null||b.stockQty===''?null:N(b.stockQty),tpb:N(window.v183Tpb&&window.v183Tpb(b))};}
+  if(!v)return null;let t=tpbM[cn(bn)]||0;if(!t)try{const sp=window.skuSpec&&window.skuSpec(bn);t=N(sp&&sp.tabs);}catch(_){}
+  return {base:bn,loose:v.name,ls:N(v.stock),bs:v.bottle==null?null:N(v.bottle),tpb:t};
+ };
  function info(name){
   if(isOwner()){const b=baseFor(name);if(!b)return null;const l=looseOf(b);if(!l||!(N(l.stockQty)>0))return null;return {base:b.name,loose:l.name,ls:N(l.stockQty),bs:b.stockQty==null||b.stockQty===''?null:N(b.stockQty),unit:b.unit||''};}
   const v=meta[cn(name)];if(!v||!(N(v.stock)>0))return null;return {base:String(name),loose:v.name,ls:N(v.stock),bs:v.bottle==null?null:N(v.bottle),unit:v.unit||''};
@@ -7934,16 +7973,16 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function isMedInput(el){if(!el||el.tagName!=='INPUT'||el.type==='number'||el.type==='date'||el.type==='time')return false;if(el.closest(SKIP))return false;if(['mName','sik2LN','v171N','msCust'].includes(el.id))return false;return el.getAttribute('list')==='medlist'||el.classList.contains('nm')||el.id==='msName'||/medicine/i.test(el.placeholder||'')||(el.getAttribute('list')||'').toLowerCase().includes('med');}
  document.addEventListener('focusin',e=>{if(isMedInput(e.target))refreshMeta();});
  let asking=false;
- document.addEventListener('change',e=>{const el=e.target;if(asking||el.__v185skip||!isMedInput(el))return;const v=el.value.trim();if(!v||isLooseName(v))return;const x=info(v);if(!x)return;const k=keyOf(el);if(k&&done.has(k))return;ask(el,x,k);},true);
+ document.addEventListener('change',e=>{const el=e.target;if(asking||el.__v185skip||!isMedInput(el))return;const v=el.value.trim();if(!v||isLooseName(v))return;if(window.v204Skip&&window.v204Skip(el,v))return;const x=info(v);if(!x)return;const k=keyOf(el);if(k&&done.has(k))return;ask(el,x,k);},true);
  // V187: ask for EVERY row that has both bottle and loose stock — also rows filled by "Generate Bill", pasted / extracted prescriptions,
  // follow-up copies or the doctor portal (no typing, so no "change" event). A row is asked once; the answer is remembered while the row keeps that medicine.
  const done=new Set();
  function rowsOf(tab){return [...tab.querySelectorAll('input')].filter(el=>el.id!=='msName'&&isMedInput(el)&&el.offsetParent);}
  function keyOf(el){if(el.id==='msName')return 'msale|'+cn(el.value);const tab=el.closest('.tab');if(!tab)return '';const i=rowsOf(tab).indexOf(el);return i<0?'':tab.id+'|'+i+'|'+cn(el.value);}
  function scan(){
-  if(asking||document.hidden)return;const tab=document.querySelector('.tab.active');if(!tab)return;
+  if(asking||document.hidden||window.v204Open)return;const tab=document.querySelector('.tab.active');if(!tab)return;
   const ins=rowsOf(tab),keys=new Set();let first=null,fx=null,fk='';
-  ins.forEach((el,i)=>{const v=el.value.trim();if(!v)return;const k=tab.id+'|'+i+'|'+cn(v);keys.add(k);if(first||isLooseName(v)||done.has(k)||document.activeElement===el)return;const x=info(v);if(x){first=el;fx=x;fk=k;}});
+  ins.forEach((el,i)=>{const v=el.value.trim();if(!v)return;const k=tab.id+'|'+i+'|'+cn(v);keys.add(k);if(first||isLooseName(v)||done.has(k)||document.activeElement===el||(window.v204Skip&&window.v204Skip(el,v)))return;const x=info(v);if(x){first=el;fx=x;fk=k;}});
   for(const k of [...done])if(k.startsWith(tab.id+'|')&&!keys.has(k))done.delete(k);
   if(ins.some(el=>el.value.trim()))refreshMeta();
   if(first){try{first.scrollIntoView({block:'center'});}catch(_){}ask(first,fx,fk);}
@@ -7978,10 +8017,10 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  function looseItems(b){return (Array.isArray(b&&b.items)?b.items:[]).filter(i=>isLooseName(i&&i.name)).map(i=>({name:String(i.name).replace(/\s*\(loose\)\s*/i,'').trim(),qty:N(i.qty)}));}
  function alerts(tab){
   for(const card of tab.querySelectorAll('[data-dispenser-card],[data-online-card],[data-pkg-card]')){
-   const id=card.dataset.dispenserCard||card.dataset.onlineCard||card.dataset.pkgCard;const L=looseItems(billById(id));
-   const sig=L.map(x=>x.name+'×'+x.qty).join('|');if(card.dataset.v188===sig)continue;card.dataset.v188=sig;
-   card.querySelectorAll('.v188-b,.v188-a').forEach(x=>x.remove());if(!L.length)continue;
-   const al=document.createElement('div');al.className='v188-a';al.innerHTML='<b>⚠️ ഇവ ലൂസ് സ്റ്റോക്കിൽ നിന്നാണ് എടുക്കേണ്ടത് (ബോട്ടിൽ പൊട്ടിക്കരുത്)</b><ul>'+L.map(x=>'<li>'+E(x.name)+(x.qty?' — '+x.qty+' എണ്ണം':'')+'</li>').join('')+'</ul>';
+   const id=card.dataset.dispenserCard||card.dataset.onlineCard||card.dataset.pkgCard;const B=billById(id),X=window.v204Card?window.v204Card(B):{sig:'',html:'',names:[]};const L=looseItems(B).filter(x=>!X.names.includes(cn(x.name)));
+   const sig=X.sig+'#'+L.map(x=>x.name+'×'+x.qty).join('|');if(card.dataset.v188===sig)continue;card.dataset.v188=sig;
+   card.querySelectorAll('.v188-b,.v188-a').forEach(x=>x.remove());if(!L.length&&!X.html)continue;
+   const al=document.createElement('div');al.className='v188-a';al.innerHTML=X.html+(!L.length?'':'<b>⚠️ ഇവ ലൂസ് സ്റ്റോക്കിൽ നിന്നാണ് എടുക്കേണ്ടത് (ബോട്ടിൽ പൊട്ടിക്കരുത്)</b><ul>'+L.map(x=>'<li>'+E(x.name)+(x.qty?' — '+x.qty+' എണ്ണം':'')+'</li>').join('')+'</ul>');
    const sum=card.querySelector('.cz-sum');if(sum)sum.insertAdjacentElement('afterend',al);else card.prepend(al);
   }}
  setInterval(()=>{for(const id of ['dispenser','online','packaging']){const t=document.getElementById(id);if(t&&t.classList.contains('active'))try{alerts(t);mark(t);}catch(_){}}},1200);
@@ -8228,4 +8267,194 @@ window.v194Stk=function(m){const q=Number(m&&m.stockQty)||0,u=String(m&&m.unit||
  const css=document.createElement('style');css.textContent='.v203-sum{background:#f1f8f4;border:1px solid #cfe5d8;border-radius:10px;padding:8px 10px;margin:8px 0}.v203-t td,.v203-t th{font-size:12.5px;padding:6px 4px}';document.head.appendChild(css);
 })();
 </script>
+<script>
+/* V204: medicines kept both in bottles and loose (e.g. Omega 3).
+   - Bill / doctor prescription: the total is split into "unopened bottles" + "loose"; the doctor can change it.
+   - Dispenser / Online / Packaging: the card shows both numbers; both must be ticked before Dispensed / Packed / Sent.
+   - "Bottle opened": bottle stock −1 bottle, loose stock +1 bottle of tabs, and the whole bottle goes to the Sikanjabeen account then. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
+ const cn=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const isL=n=>/\(loose\)/i.test(String(n||''));
+ const CUT='2026-12-24T15:00:00Z';
+ function split(name,srv){const x=window.v185Info&&window.v185Info(name,srv);return x&&x.tpb>1?x:null;}
+ function perBottle(x,price){try{const sp=window.skuSpec&&window.skuSpec(x.base);return !!(sp&&sp.rate>0&&N(price)>=0.6*sp.rate);}catch(_){return false;}}
+ // the old "bottle or loose?" question is replaced by the split window in these two tabs (and not asked while writing the Rx itself)
+ window.v204Skip=(el,v)=>!!(el.closest&&el.closest('#bill,#docrx,#rx')&&split(v));
+
+ const css=document.createElement('style');css.textContent=`
+.v204-ov{position:fixed;inset:0;z-index:100001;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.v204-box{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:18px;max-height:92vh;overflow:auto;box-sizing:border-box}
+.v204-box h3{margin:0 0 4px;font-size:19px}
+.v204-r{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin-top:10px}
+.v204-r.b{background:#e9f7ef;border:2px solid #16a34a}.v204-r.l{background:#fff7e0;border:2px solid #f59e0b}
+.v204-r>span{flex:1;font-weight:900}.v204-r small{display:block;font-weight:600;color:#475467}
+.v204-r button{width:46px;height:46px;border-radius:12px;border:0;font-size:24px;font-weight:900;background:#0b5d3b;color:#fff;flex:none;cursor:pointer}
+.v204-r input,.v204-t input{width:70px!important;text-align:center;font-size:20px;font-weight:900;padding:8px 4px}
+.v204-n{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;font-weight:700;font-size:14px}
+.v204-ok{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#0b5d3b;color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer}.v204-ok:disabled{background:#98a2b3}
+.v204-c{width:100%;margin-top:8px;padding:11px;border:0;background:none;color:#475467;font:inherit;font-weight:800;cursor:pointer}
+.v204-k{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;margin-top:8px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;color:#1f2937;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.v204-k i{width:28px;height:28px;border-radius:8px;border:2px solid #94a3b8;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff}
+.v204-k.on{border-color:#16a34a;background:#e9f7ef}.v204-k.on i{background:#16a34a;border-color:#16a34a}
+.v204-line{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.v204-line span{border-radius:10px;padding:6px 10px;font-weight:900;font-size:16px}
+.v204-line .b{background:#16a34a;color:#fff}.v204-line .l{background:#f59e0b;color:#fff}
+.v204-op{border:2px solid #b45309;background:#fff;color:#92400e;border-radius:10px;padding:7px 12px;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer}
+body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css);
+
+ function overlay(html){window.v204Open=true;const ov=document.createElement('div');ov.className='v204-ov';ov.innerHTML='<div class="v204-box">'+html+'</div>';
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','input','change'].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation()));
+  document.body.appendChild(ov);try{document.activeElement&&document.activeElement.blur();}catch(_){}
+  ov.close=()=>{ov.remove();window.v204Open=!!document.querySelector('.v204-ov');};return ov;}
+
+ // ---------- 1. split window (doctor / owner) ----------
+ function askSplit(x,total,cur,done){
+  const auto=t=>({b:Math.floor(t/x.tpb),l:Math.round((t-Math.floor(t/x.tpb)*x.tpb)*100)/100});
+  let v=cur||auto(total),want=total;
+  const ov=overlay('<h3>'+E(x.base)+'</h3><div class="muted">ഒരു ബോട്ടിലിൽ '+x.tpb+' ഗുളിക. ബോട്ടിലും ലൂസും എത്ര വീതം എന്ന് നോക്കുക.</div>'+
+   '<div class="v204-t" style="display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:900">ആകെ വേണ്ടത് <input type="number" inputmode="numeric" min="1" data-t value="'+E(total)+'"> ഗുളിക</div>'+
+   '<div class="v204-r b"><span>📦 ബോട്ടിൽ<small>സ്റ്റോക്ക്: '+(x.bs==null?'—':Math.max(0,Math.floor(x.bs/x.tpb))+' ബോട്ടിൽ')+'</small></span><button type="button" data-s="b-">−</button><input type="number" inputmode="numeric" min="0" data-b><button type="button" data-s="b+">+</button></div>'+
+   '<div class="v204-r l"><span>🟡 ലൂസ്<small>സ്റ്റോക്ക്: '+Math.max(0,x.ls)+' ഗുളിക</small></span><input type="number" inputmode="numeric" min="0" data-l></div>'+
+   '<div data-m></div><button type="button" class="v204-ok">✔ ശരി</button>');
+  const q=s=>ov.querySelector(s);
+  function draw(skip){if(skip!=='b')q('[data-b]').value=v.b;if(skip!=='l')q('[data-l]').value=v.l;if(skip!=='t')q('[data-t]').value=want;
+   const sum=v.b*x.tpb+v.l,m=[];
+   if(sum!==want)m.push('<div class="v204-n">ഇപ്പോൾ '+sum+' ഗുളികയേ ആകുന്നുള്ളൂ / ആകെ വേണ്ടത് '+want+'. രണ്ടും ഒന്നാക്കുക.</div>');
+   else if(v.l>Math.max(0,x.ls))m.push('<div class="v204-n">🔴 ലൂസ് തികയില്ല (ഉള്ളത് '+Math.max(0,x.ls)+'). സ്റ്റാഫ് '+Math.ceil((v.l-Math.max(0,x.ls))/x.tpb)+' ബോട്ടിൽ പൊട്ടിക്കണം. ഇത് സ്റ്റാഫിന്റെ കാർഡിൽ കാണിക്കും.</div>');
+   q('[data-m]').innerHTML=m.join('');q('.v204-ok').disabled=sum!==want||!(sum>0);}
+  ov.addEventListener('input',e=>{const t=e.target,val=Math.max(0,N(t.value));if(t.matches('[data-t]')){want=val;v=auto(want);draw('t');}else if(t.matches('[data-b]')){v.b=Math.floor(val);if(v.b*x.tpb<=want)v.l=want-v.b*x.tpb;draw('b');}else if(t.matches('[data-l]')){v.l=val;draw('l');}},true);
+  const t0=Date.now();
+  ov.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-t0<350)return;const s=e.target.closest('[data-s]');
+   if(s){const nb=Math.max(0,v.b+(s.dataset.s==='b+'?1:-1));if(nb*x.tpb>want)want=nb*x.tpb;v.b=nb;v.l=want-nb*x.tpb;draw();return;}
+   if(e.target.closest('.v204-ok')&&!q('.v204-ok').disabled){ov.close();done(v);}});
+  draw();
+ }
+ // where the rows live: owner / staff bill form, or the doctor portal
+ function ctx(){
+  const t=document.querySelector('.tab.active');if(!t)return null;
+  if(t.id==='bill'){
+   if(window.ownerEditingBillId){const b=(data.bills||[]).find(z=>String(z.id)===String(window.ownerEditingBillId));if(b&&String(b.date||'')<CUT)return null;}
+   return {rows:window.billItems||[],box:'#billRows .rxrow',render:()=>renderBill(),num:v=>v};}
+  if(t.id==='docrx'&&window.v155RxApi){const r=window.v155RxApi.rows();if(r)return {rows:r,box:'#docrx .v155-med:not(.v155-medh)',render:()=>window.v155RxApi.render(),num:v=>String(v),doc:true};}
+  return null;
+ }
+ function pending(c,ignoreFocus){
+  const a=document.activeElement,els=ignoreFocus?[]:[...document.querySelectorAll(c.box)];
+  for(let i=0;i<c.rows.length;i++){const r=c.rows[i],name=String(r&&r.name||'').trim(),q=N(r&&r.qty);
+   if(!name||!(q>0)||isL(name))continue;if(els[i]&&a&&els[i].contains(a))continue;
+   const x=split(name);if(!x||perBottle(x,r.price))continue;
+   const li=c.rows.findIndex(z=>z&&isL(z.name)&&cn(z.name)===cn(x.loose));
+   if(q%x.tpb===0&&(r.sp||li>=0))continue;
+   return {i,x,q,li};}
+  return null;
+ }
+ function open(c,p){
+  const r=c.rows[p.i],L=p.li>=0?c.rows[p.li]:null;
+  askSplit(p.x,p.q+(L?N(L.qty):0),null,v=>{
+   const mk=(name,qty)=>{const o=Object.assign({},r,{name,qty:c.num(qty),sp:1});delete o.medId;if(c.doc)o.qtyTouched=true;return o;};
+   const nw=[];if(v.b>0)nw.push(mk(p.x.base,v.b*p.x.tpb));if(v.l>0)nw.push(mk(p.x.loose,v.l));
+   const i=c.rows.indexOf(r);if(i<0)return;c.rows.splice(i,1,...nw);if(L){const j=c.rows.indexOf(L);if(j>=0)c.rows.splice(j,1);}
+   c.render();});
+ }
+ function check(ignoreFocus){if(window.v204Open)return true;const c=ctx();if(!c||!c.rows.length)return false;const p=pending(c,ignoreFocus);if(p){open(c,p);return true;}return false;}
+ // staff / doctor phones: one small call for bottle + loose figures, at most every 30 minutes (egress)
+ let lastRef=0;
+ const needMeta=()=>{if(window.misriyyaRole!=='staff'||Date.now()-lastRef<1800000||!window.v185Refresh)return Promise.resolve(false);lastRef=Date.now();return window.v185Refresh().then(ok=>{if(!ok)lastRef=Date.now()-1740000;return ok;});};
+ setInterval(()=>{try{if(document.hidden||window.v204Open)return;const t=document.querySelector('.tab.active');if(t&&['dispenser','online','packaging','msale','bill','docrx'].includes(t.id))needMeta();if(!ctx())return;check(false);}catch(e){console.warn('v204',e);}},700);
+ // never save while a row is still waiting for its split
+ const sb=window.saveBill;if(typeof sb==='function')window.saveBill=function(){try{if(check(true))return;}catch(_){}return sb.apply(this,arguments);};
+ window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v155SaveRx')){let w=false;try{w=check(true);}catch(_){}if(w){e.preventDefault();e.stopImmediatePropagation();}}},true);
+ // one medicine = one line on the prescription, whatever the bottle / loose split
+ window.v204Merge=function(rows){const out=[];for(const r of rows||[]){const x=r&&r.sp?split(r.name):null;if(!x){out.push(r);continue;}
+  const o=out.find(z=>z.__m===cn(x.base));if(o)o.qty=String(N(o.qty)+N(r.qty));else out.push(Object.assign({},r,{name:x.base,__m:cn(x.base)}));}return out;};
+ // course days changed: join the two rows first, so the new quantity is worked out (and asked) once
+ const rc=window.recalculateBillQuantities;
+ if(typeof rc==='function'){window.recalculateBillQuantities=recalculateBillQuantities=function(){try{const it=window.billItems||[];if(it.some(r=>r&&r.sp)){window.billItems=window.v204Merge(it).map(r=>{const o=Object.assign({},r);if(o.__m){o.qty=N(o.qty);delete o.__m;delete o.sp;}return o;});}}catch(_){}return rc.apply(this,arguments);};}
+
+ // ---------- 2. cards ----------
+ function parts(b,srv){const m=new Map();
+  for(const it of (Array.isArray(b&&b.items)?b.items:[])){const x=split(it&&it.name,srv);if(!x||!(N(it.qty)>0))continue;const k=cn(x.base);const o=m.get(k)||{x,b:0,l:0,old:0};
+   if(isL(it.name))o.l+=N(it.qty);else if(perBottle(x,it.price))o.b+=N(it.qty);else if(N(it.qty)%x.tpb===0)o.b+=N(it.qty)/x.tpb;else o.old+=N(it.qty);m.set(k,o);}
+  return [...m.values()].filter(o=>o.b||o.l||o.old);}
+ const viaPack=b=>!!b.courierSale||(!b.saleOnly&&caseTypeOf(b)==='online');
+ const taken=b=>{const o=b.online||{};return viaPack(b)?!!(o.packed||o.courierSent):!!(b.dispensing&&b.dispensing.completed);};
+ window.v204Card=function(b){
+  if(!b)return {sig:'',html:'',names:[]};const P=parts(b).filter(o=>o.b||o.l);const dn=taken(b);
+  const html=P.map(o=>{const tot=o.b*o.x.tpb+o.l+o.old,short=!dn&&window.misriyyaRole!=='owner'&&o.l>Math.max(0,o.x.ls);
+   return '<b>⚠️ '+E(o.x.base)+' — ആകെ '+tot+' ഗുളിക</b><div class="v204-line">'+(o.b?'<span class="b">📦 പൊട്ടിക്കാത്ത ബോട്ടിൽ: '+o.b+'</span>':'')+(o.l?'<span class="l">🟡 ലൂസിൽ നിന്ന്: '+o.l+'</span>':'')+(o.old?'<span class="b">ബോട്ടിലിൽ നിന്ന്: '+o.old+' ഗുളിക</span>':'')+'</div>'+
+    (short?'<div class="v204-n" style="margin:0 0 8px">🔴 ലൂസ് തികയില്ല (ഉള്ളത് '+Math.max(0,o.x.ls)+'). ഒരു ബോട്ടിൽ പൊട്ടിച്ച് എടുത്ത്, ബാക്കി ലൂസ് പാത്രത്തിൽ ഇടുക.</div>':'')+
+    (dn?'':'<button type="button" class="v204-op" data-v204op="'+E(o.x.base)+'" data-bill="'+E(b.id)+'">🔓 ബോട്ടിൽ പൊട്ടിച്ചു</button>');}).join('');
+  return {sig:P.map(o=>[o.x.base,o.b,o.l,o.old,o.l>Math.max(0,o.x.ls),dn].join('/')).join('|'),html,names:P.map(o=>cn(o.x.base))};
+ };
+
+ // ---------- 3. bottle opened ----------
+ async function openBottle(base,count,billId,id){
+  const body={action:'update',operation:'open_bottle',name:base,count,sourceBill:billId||'',entryId:id||('L'+Date.now()+String(Math.floor(Math.random()*90)+10))};
+  let r;for(let k=0;;k++){try{r=await window.dispenserCall(body);break;}catch(e){if(!(e&&e.conflict)||k>1)throw e;}}
+  try{await window.v185Refresh();}catch(_){}
+  return r;}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v204op]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const base=b.dataset.v204op,x=split(base);if(!x)return;let n=1,busy=false;
+  const ov=overlay('<h3>🔓 ബോട്ടിൽ പൊട്ടിച്ചു</h3><div style="font-weight:800">'+E(x.base)+'</div><div class="v204-r b"><span>എത്ര ബോട്ടിൽ?<small>ഒരു ബോട്ടിൽ = '+x.tpb+' ഗുളിക</small></span><button type="button" data-s="-">−</button><input type="number" readonly data-n value="1"><button type="button" data-s="+">+</button></div><div class="muted" data-m style="margin-top:10px"></div><div data-e></div><button type="button" class="v204-ok">✔ രേഖപ്പെടുത്തുക</button><button type="button" class="v204-c">വേണ്ട</button>');
+  const id='L'+Date.now()+String(Math.floor(Math.random()*90)+10);
+  const dr=()=>{ov.querySelector('[data-n]').value=n;ov.querySelector('[data-m]').textContent='ബോട്ടിൽ സ്റ്റോക്ക് '+n+' കുറയും, ലൂസ് '+(n*x.tpb)+' ഗുളിക കൂടും.';};dr();
+  const t0=Date.now();
+  ov.addEventListener('click',async ev=>{ev.stopPropagation();if(busy||Date.now()-t0<350)return;const s=ev.target.closest('[data-s]');if(s){n=Math.min(20,Math.max(1,n+(s.dataset.s==='+'?1:-1)));dr();return;}
+   if(ev.target.closest('.v204-c')){ov.close();return;}
+   if(ev.target.closest('.v204-ok')){busy=true;const k=ov.querySelector('.v204-ok');k.disabled=true;k.textContent='സേവ് ചെയ്യുന്നു…';
+    try{await openBottle(base,n,b.dataset.bill,id);ov.close();alert('✓ രേഖപ്പെടുത്തി. ലൂസിലേക്ക് '+(n*x.tpb)+' ഗുളിക ചേർത്തു.');}
+    catch(er){busy=false;k.disabled=false;k.textContent='✔ വീണ്ടും ശ്രമിക്കുക';ov.querySelector('[data-e]').innerHTML='<div class="v204-n">സേവ് ആയില്ല: '+E(er&&er.message||er)+'</div>';}}});
+ },true);
+ // the same button on the Medicine Sale tab (loose sold over the counter)
+ setInterval(()=>{try{const sec=document.getElementById('msale');if(!sec||!sec.classList.contains('active'))return;const L=[...new Set((data.meds||[]).filter(m=>m&&!isL(m.name)&&split(m.name)).map(m=>m.name))];let c=document.getElementById('v204Ms');
+  if(!L.length||window.misriyyaDoctor){if(c)c.remove();return;}const sig=L.join('|');if(c&&c.dataset.s===sig)return;if(!c){c=document.createElement('div');c.id='v204Ms';c.className='card';c.style.cssText='margin:14px 0;padding:12px 16px';sec.appendChild(c);}c.dataset.s=sig;
+  c.innerHTML='<b>ലൂസായി കൊടുക്കാൻ ബോട്ടിൽ പൊട്ടിച്ചാൽ ഇവിടെ അമർത്തുക</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+L.map(n=>'<button type="button" class="v204-op" data-v204op="'+E(n)+'">🔓 '+E(n)+'</button>').join('')+'</div>';}catch(_){}},2000);
+
+ // ---------- 4. both ticks before Dispensed / Packed / Sent ----------
+ const passed=new Map();
+ window.v204Gate=async function(body){
+  const op=body.operation,isPay=op==='payment',isDone=op==='complete'&&body.completed===true,isPack=op==='online_status'&&body.value===true&&(body.field==='packed'||body.field==='courier');
+  if(!isPay&&!isDone&&!isPack)return;
+  const id=String(body.billId||'');const b=[...(window.dispenserBillsView||[]),...((typeof data!=='undefined'&&data.bills)||[])].find(z=>z&&String(z.id)===id);
+  if(!b||(b.saleOnly&&!b.courierSale)||b.newCase||taken(b)||viaPack(b)!==isPack)return;
+  if(Date.now()-(passed.get(id)||0)<900000)return;
+  if(window.misriyyaRole==='staff'&&!lastRef)try{await Promise.race([needMeta(),new Promise(r=>setTimeout(r,5000))]);}catch(_){}
+  let P=parts(b).filter(o=>o.b||o.l);if(!P.length)return;
+  let fresh=false;if(P.some(o=>o.l>0)){try{fresh=await Promise.race([window.v185Refresh(),new Promise(r=>setTimeout(()=>r(false),6000))]);}catch(_){}if(fresh)P=parts(b,true).filter(o=>o.b||o.l);}
+  const ok=await new Promise(res=>{
+   const st=P.map(o=>{const have=Math.max(0,o.x.ls),short=(fresh||window.misriyyaRole==='owner')&&o.l>have;return {o,have,need:short?Math.ceil((o.l-have)/o.x.tpb):0,tb:!o.b,tl:!o.l,c:'',id:'L'+Date.now()+String(Math.floor(Math.random()*90)+10)};});
+   let busy=false,err='';
+   const ov=overlay('');const box=ov.firstChild;
+   const full=()=>st.every(s=>s.tb&&s.tl&&(!s.need||s.c));
+   const K=(on,k,i,t)=>'<button type="button" class="v204-k'+(on?' on':'')+'" data-k="'+k+'" data-i="'+i+'"><i>'+(on?'✓':'')+'</i><span>'+t+'</span></button>';
+   const draw=()=>{box.innerHTML='<h3>'+E(b.name||'')+'</h3><div class="muted">എടുത്തത് ടിക് ചെയ്യുക. എല്ലാം ടിക് ചെയ്താലേ '+(isPack?'Packed':'Dispensed')+' ആകൂ.</div>'+st.map((s,i)=>'<div style="margin-top:14px"><b>'+E(s.o.x.base)+' — ആകെ '+(s.o.b*s.o.x.tpb+s.o.l+s.o.old)+' ഗുളിക</b>'+
+     (s.need?'<div class="v204-n">🔴 കണക്കിൽ ലൂസ് '+s.have+' മാത്രം, വേണ്ടത് '+s.o.l+'. ഒന്ന് തിരഞ്ഞെടുക്കുക:</div>'+K(s.c==='o','o',i,'🔓 '+s.need+' ബോട്ടിൽ പൊട്ടിച്ചു (ബാക്കി ലൂസ് പാത്രത്തിൽ ഇട്ടു)')+K(s.c==='h','h',i,'ലൂസ് പാത്രത്തിൽ ആവശ്യത്തിന് ഉണ്ട്'):'')+
+     (s.o.b?K(s.tb,'b',i,'📦 '+s.o.b+' ബോട്ടിൽ എടുത്തു'):'')+(s.o.l?K(s.tl,'l',i,'🟡 '+s.o.l+' ലൂസ് എടുത്തു'):'')+'</div>').join('')+
+     (err?'<div class="v204-n">'+E(err)+'</div>':'')+'<button type="button" class="v204-ok"'+(full()&&!busy?'':' disabled')+'>'+(busy?'സേവ് ചെയ്യുന്നു…':'✔ തുടരുക')+'</button><button type="button" class="v204-c">വേണ്ട, തിരികെ</button>';};
+   draw();const t0=Date.now();
+   ov.addEventListener('click',async e=>{e.stopPropagation();if(busy||Date.now()-t0<350)return;const k=e.target.closest('[data-k]');
+    if(k){const s=st[Number(k.dataset.i)],c=k.dataset.k;if(c==='b')s.tb=!s.tb;else if(c==='l')s.tl=!s.tl;else s.c=c;draw();return;}
+    if(e.target.closest('.v204-c')){ov.close();res(false);return;}
+    if(e.target.closest('.v204-ok')&&full()){busy=true;err='';draw();
+     try{for(const s of st)if(s.need&&s.c==='o'&&!s.done){await openBottle(s.o.x.base,s.need,id,s.id);s.done=true;}ov.close();res(true);}
+     catch(x){busy=false;err='ബോട്ടിൽ പൊട്ടിച്ചത് സേവ് ആയില്ല: '+(x&&x.message||x)+'. വീണ്ടും ശ്രമിക്കുക.';draw();}}});
+  });
+  if(!ok){const e=new Error('ബോട്ടിൽ / ലൂസ് ടിക് പൂർത്തിയാക്കിയില്ല.');e.v204=true;throw e;}
+  passed.set(id,Date.now());
+ };
+
+ // ---------- 5. show which "---x---" medicines were left out ----------
+ const pp=parsePaste;
+ parsePaste=function(target){window.v204Skipped=[];const r=pp.apply(this,arguments);try{const ta=document.getElementById(target==='rx'?'pasteRx':'pasteBill');let n=document.getElementById('v204Sk_'+target);const L=(window.v204Skipped||[]).filter(Boolean);
+  if(!L.length){if(n)n.remove();return r;}if(!n){n=document.createElement('div');n.id='v204Sk_'+target;n.className='notice';n.style.marginTop='8px';ta.insertAdjacentElement('afterend',n);}
+  n.innerHTML='<b>❌ ---x--- ഇട്ടതിനാൽ ബില്ലിൽ ചേർത്തിട്ടില്ല:</b><br>'+L.map(E).join('<br>');}catch(_){}
+  if(target==='bill')try{setTimeout(v111AutoCourier,900);}catch(_){}
+  return r;};
+ window.parsePaste=parsePaste;
+ const sr=window.sendRxToBill;if(typeof sr==='function')window.sendRxToBill=function(){const r=sr.apply(this,arguments);try{setTimeout(v111AutoCourier,900);}catch(_){}return r;};
+ const cb2=window.clearBill;if(typeof cb2==='function')window.clearBill=function(){const n=document.getElementById('v204Sk_bill');if(n)n.remove();return cb2.apply(this,arguments);};
+})();
+</script>
+
 </body></html>
