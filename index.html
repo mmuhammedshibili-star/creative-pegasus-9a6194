@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V219 patient photos</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V220 patient photos</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5672,7 +5672,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='219';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='220';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8909,7 +8909,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
    data.consultations.push({id:'C'+Date.now(),date:dk(),createdAt:new Date().toISOString(),name:p.name,age:p.age,sex:p.sex,place:p.place,reg:p.reg,phone:p.phone,caseType:p.type,followupDate:S.fu,diagnosis:'',clinicalNotes:S.cc.trim(),sourceText:S.rows.some(r=>r.n.trim())?T.t:'',rows:[]});save();
    S=fresh();draw();keepDraft();return say('✓ '+E(p.name)+' — പരിശോധന സേവ് ചെയ്തു (ബില്ല് ഇല്ല).');}
   if(W.length&&!confirm('ഇവ ഒന്ന് നോക്കുക:\n'+W.map(z=>'• '+z.c.nm+' — '+({rate:'rate ഇല്ല (₹0)',ml:'എത്ര ml എന്ന് എഴുതിയിട്ടില്ല',days:'എത്ര ദിവസം എന്ന് എഴുതിയിട്ടില്ല'}[z.c.warn])).join('\n')+'\n\nഎങ്കിലും സേവ് ചെയ്യട്ടെ?'))return;
-  busy=true;
+  busy=true;['t','d','i'].forEach(k=>S.rows.forEach(r=>{if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f===k)learn(k,r[k]);}));flushW();
   const items=[];for(const {r,c} of t.it){const o={name:c.nm,qty:c.qty,price:c.price,unit:c.unit,dose:isD(r.t)?r.t:r.d,duration:N(r.y)?N(r.y)+' days':'',instruction:r.i};
    if(c.sp){if(c.sp.b)items.push(Object.assign({},o,{name:c.sp.x.base,qty:c.sp.b*c.sp.x.tpb,sp:1}));if(c.sp.l)items.push(Object.assign({},o,{name:c.sp.x.loose,qty:c.sp.l,sp:1}));}else items.push(o);}
   // borrow the Billing form (anything unsaved there is put back afterwards)
@@ -9017,23 +9017,32 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 
  // ---------- suggestions ----------
  let sg=null,ds=null;const ud=()=>{data.settings=data.settings||{};const o=data.settings.rxInstr;return o&&Array.isArray(o.list)?o:{list:[]};};
+ // V220: whatever is typed in Tab / Repeat / Instructions is remembered by itself and offered next time.
+ // Kept on this device at once; goes to the Cloud together with the next saved prescription (no extra call).
+ const UK={i:'list',d:'d',t:'t'},LK='misriyya_rx_words_v220';
+ const lw=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'{}');return o&&typeof o==='object'?o:{};}catch(_){return {};}};
+ const lset=o=>{try{localStorage.setItem(LK,JSON.stringify(o));}catch(_){}};
+ const uList=f=>[...new Set([...(lw()[f]||[]),...(ud()[UK[f]]||[])])];
+ const base=f=>f==='i'?INS:f==='d'?DOSE:TABS;
+ function learn(f,v){v=String(v||'').trim();if(!UK[f]||v.length<(f==='t'?2:3)||v.length>80||base(f).includes(v)||(f==='t'&&isD(v))||uList(f).includes(v))return;const o=lw();o[f]=[v,...(o[f]||[])].slice(0,60);lset(o);}
+ function flushW(){if(window.misriyyaRole!=='owner')return;const o=lw();if(!Object.values(o).some(a=>a&&a.length))return;const s=ud(),n={...s,updatedAt:new Date().toISOString()};for(const f in UK)n[UK[f]]=uList(f).slice(0,100);data.settings.rxInstr=n;lset({});}
+ function forget(f,v){const o=lw();if(o[f]){o[f]=o[f].filter(x=>x!==v);lset(o);}const s=ud(),k=UK[f];if((s[k]||[]).includes(v)){data.settings.rxInstr={...s,[k]:s[k].filter(x=>x!==v),updatedAt:new Date().toISOString()};save();}}
  function closeS(){if(sg){sg.box.remove();sg=null;}}
  function openS(inp){
   const f=inp.dataset.f,q=inp.value.trim().toUpperCase();let L=[];
   if(f==='n'){if(!q)return closeS();const A=names(),s=A.filter(o=>o.s.startsWith(q)),c=q.length>1?A.filter(o=>!o.s.startsWith(q)&&o.s.includes(q)):[];L=[...s,...c].slice(0,9).map(o=>({v:o.s}));if(L.length===1&&L[0].v===q)return closeS();}
-  else if(f==='t')L=TABS.filter(x=>!q||x.startsWith(q)||x.replace(/ /g,'').startsWith(q.replace(/ /g,''))).map(v=>({v}));
-  else if(f==='d')L=DOSE.filter(x=>!q||x.startsWith(q)||x.replace(/-/g,'').startsWith(q)).map(v=>({v}));
-  else if(f==='i'){const u=ud().list;const M=x=>!q||x.toUpperCase().includes(q);L=[...u.filter(M).map(v=>({v,u:true})),...INS.filter(x=>M(x)&&!u.includes(x)).map(v=>({v}))];if(q&&q.length>2&&![...u,...INS].includes(q))L.push({v:q,add:true});}
+  else if(UK[f]){const u=uList(f),z=x=>x.toUpperCase().replace(/[- ]/g,''),zq=z(q),M=x=>!q||(f==='i'?x.toUpperCase().includes(q):z(x).startsWith(zq));
+   L=[...u.filter(M).map(v=>({v,u:true})),...base(f).filter(x=>M(x)&&!u.includes(x)).map(v=>({v}))];const r=o=>!q?0:o.v===q?0:o.v.toUpperCase().startsWith(q)||z(o.v).startsWith(zq)?1:2;L=L.map((o,i)=>({o,i})).sort((x,y)=>r(x.o)-r(y.o)||x.i-y.i).map(x=>x.o);}
   if(!L.length||(L.length===1&&!L[0].add&&L[0].v===q))return closeS();
   if(!sg||sg.inp!==inp){closeS();const b=document.createElement('div');b.className='p5-sg';document.body.appendChild(b);sg={inp,box:b,L,at:-1};
-   b.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-j]');if(!d)return;const o=sg.L[Number(d.dataset.j)];if(e.target.closest('i')){const s=ud();data.settings.rxInstr={list:s.list.filter(x=>x!==o.v),updatedAt:new Date().toISOString()};save();openS(inp);return;}pick(o);});}
+   b.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-j]');if(!d)return;const o=sg.L[Number(d.dataset.j)];if(e.target.closest('i')){forget(inp.dataset.f,o.v);openS(inp);return;}pick(o);});}
   sg.L=L;sg.at=-1;
   // Enter takes the first match only when it is safe: never one that adds a potency the doctor has not typed
   if(f==='n'&&L[0].v.startsWith(q)&&(!/\s(?:\d+|\d+M|CM)$/.test(L[0].v)||/\d/.test(q)))sg.at=0;else if(q&&f!=='n'&&!L[0].add&&(L[0].v.startsWith(q)||L[0].v.replace(/[- ]/g,'').startsWith(q.replace(/[- ]/g,''))))sg.at=0;
   drawSg();}
  function drawSg(){const r=sg.inp.getBoundingClientRect();sg.box.style.left=(r.left+scrollX)+'px';sg.box.style.top=(r.bottom+scrollY+3)+'px';sg.box.style.minWidth=Math.max(r.width,170)+'px';
   sg.box.innerHTML=sg.L.map((o,j)=>'<div data-j="'+j+'" class="'+(j===sg.at?'on ':'')+(o.add?'add':'')+'">'+(o.add?'<span>＋ സേവ്: '+E(o.v)+'</span>':'<span>'+E(o.v)+'</span>')+(o.u?'<i title="നീക്കുക">×</i>':'')+'</div>').join('');const a=sg.box.querySelector('.on');if(a)a.scrollIntoView({block:'nearest'});}
- function pick(o,key){const inp=sg.inp,f=inp.dataset.f,w=inp.closest('.p5-m');if(o.add){const s=ud();data.settings.rxInstr={list:[...s.list,o.v].slice(-60),updatedAt:new Date().toISOString()};save();}
+ function pick(o,key){const inp=sg.inp,f=inp.dataset.f,w=inp.closest('.p5-m');
   inp.value=o.v;closeS();inp.__pick=true;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.__pick=false;closeS();
   // repetition chosen and the days are already known → straight to the next medicine
   if(f==='d'&&key){const i=Number(w.dataset.i);if(N(S.rows[i].y)){addRow(i);return;}}
@@ -9055,7 +9064,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   if(t.dataset.s){const k=t.dataset.s;if(/^p\d+$/.test(k)){S.rows[Number(k.slice(1))].p=t.value;upRow(Number(k.slice(1)));}else S[k]=t.value;drawS();keepDraft();return;}
   if(t.id==='p5CC'){S.cc=t.value;t.style.height='auto';t.style.height=Math.min(420,t.scrollHeight+2)+'px';keepDraft();}else if(t.id==='p5Fu'){S.fu=t.value;keepDraft();}else if(t.id==='p5Q'){pq=t.value;pi=0;drawL();}else if(t.id==='p5Pa'){oTake();oDraw();}else if(t.dataset.of&&oF){oF[t.dataset.of]=t.value;oNote();}});
  root.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.f&&'tdi'.includes(t.dataset.f)&&!t.value)openS(t);else if(sg&&sg.inp!==t)closeS();if(window.misriyyaRole!=='owner'&&t.dataset.f==='n'&&window.v185Refresh&&!window.__p5m){window.__p5m=1;window.v185Refresh();}});
- root.addEventListener('focusout',e=>{const t=e.target,f=t.dataset.f;setTimeout(()=>{if(sg&&document.activeElement!==sg.inp)closeS();},120);if(!f||f==='sb')return;const w=t.closest('.p5-m'),r=S.rows[Number(w.dataset.i)];if(!r)return;norm(r,f);for(const k of ['n','t','d','i'])w.querySelector('[data-f="'+k+'"]').value=r[k];w.classList.toggle('off',r.x);upRow(Number(w.dataset.i));if(!$('p5S').contains(e.relatedTarget)){clearTimeout(ds);ds=setTimeout(()=>{if(!$('p5S').contains(document.activeElement))drawS();},260);}keepDraft();});
+ root.addEventListener('focusout',e=>{const t=e.target,f=t.dataset.f;setTimeout(()=>{if(sg&&document.activeElement!==sg.inp)closeS();},120);if(!f||f==='sb')return;const w=t.closest('.p5-m'),r=S.rows[Number(w.dataset.i)];if(!r)return;norm(r,f);if(f!=='n'&&f!=='q'&&f!=='y')learn(f,r[f]);for(const k of ['n','t','d','i'])w.querySelector('[data-f="'+k+'"]').value=r[k];w.classList.toggle('off',r.x);upRow(Number(w.dataset.i));if(!$('p5S').contains(e.relatedTarget)){clearTimeout(ds);ds=setTimeout(()=>{if(!$('p5S').contains(document.activeElement))drawS();},260);}keepDraft();});
  root.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let b;
   if((b=q('[data-sg]'))&&q('button')){const v=q('button').dataset.v,k=b.dataset.sg;if(k==='type')setType(v);else if(k==='sex'){S.pt.sex=S.pt.sex===v?'':v;b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.pt.sex));keepDraft();}else{S.dt=v;drawS();keepDraft();}return;}
   if((b=q('[data-od]')))return void oDel(b.dataset.ok,Number(b.dataset.od));
