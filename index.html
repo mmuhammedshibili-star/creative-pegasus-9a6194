@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V216 patient photos</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V217 patient photos</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -622,7 +622,16 @@ function clinicPriceRule(medName, dose, days){
 }
 // Convert a conventional daily schedule (e.g. 1-0-1 = 2 units/day) into total units for the course.
 // Do not treat liquid-volume instructions such as 0-0-30 as tablets/capsules.
-function calculateCourseQty(dose, days, unit){
+// V217: medicines given only as whole packs have the unit "strip of 4" / "bottle of 30" — quantity is the number of packs
+function packOf(unit){const m=/^\s*(strip|bottle)\s+of\s+(\d+)/i.exec(String(unit||''));return m?{type:m[1].toLowerCase(),n:Number(m[2])}:null;}
+function calculateCourseQty(dose, days, unit, text){
+  const pk=packOf(unit);
+  if(pk&&pk.n>0){
+    let a=calculateCourseQty(dose,days,'tablet');if(a===null)return null;
+    const dd=Number(String(days||'').match(/\d+/)?.[0]||0),t=String(text||'');
+    if(/week/i.test(t)&&dd>0)a=a/dd*Math.max(1,Math.floor(dd/7));else if(/alternate|every other/i.test(t))a=Math.ceil(a/2);
+    return Math.max(1,Math.ceil(a/pk.n-1e-9));
+  }
   const d=Number(String(days||'').match(/\d+/)?.[0]||0);
   const u=norm(unit||'');
   const m=String(dose||'').trim().match(/^(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})$/);
@@ -712,7 +721,7 @@ function parseText(txt){
     let qty=explicitQty;
     if(qty===null && rule?.qty!==undefined)qty=rule.qty;
     if(qty===null&&v204Vehicle(medName)){const tb=l.match(/\b(\d{1,3})\s*(?:tabs?|tablets?|nos?)\b/i);if(tb)qty=Number(tb[1]);}
-    if(qty===null){const calculated=calculateCourseQty(dose,days,unit);qty=calculated===null?1:calculated;}
+    if(qty===null){const calculated=calculateCourseQty(dose,days,unit,l);qty=calculated===null?1:calculated;}
     // Clinic fixed-dose rules (₹20 per homoeopathic dose) override any potency-specific
     // Medicine Master match. Otherwise, Medicine Master is the source of truth for rates.
     const price=rule?.overridePrice ? Number(rule.price||0) : ((m && Number(m.price)>0) ? Number(m.price) : Number(rule?.price||0));
@@ -743,7 +752,7 @@ function parsePaste(target){
     document.getElementById('billDays').value=p.days||'';
     window.billItems=p.meds.length?p.meds:[{name:'',qty:1,price:0,unit:''}];
     // Apply the parsed course duration immediately, not only when the user edits the days field.
-    if(Number(p.days)>0){window.billItems.forEach(r=>{const q=calculateCourseQty(r.dose,Number(p.days),r.unit||'');if(q!==null)r.qty=q;});}
+    if(Number(p.days)>0){window.billItems.forEach(r=>{const q=calculateCourseQty(r.dose,Number(p.days),r.unit||'',(r.name||'')+' '+(r.instruction||''));if(q!==null)r.qty=q;});}
     renderBill();
   }
 }
@@ -768,7 +777,7 @@ function billDiscountInfo(subtotal){
 }
 function renderBillCore(){const box=document.getElementById('billRows');if(!box)return;if(!window.billItems.length)window.billItems=[{name:'',qty:1,price:0,unit:''}];box.innerHTML=window.billItems.map((r,i)=>`<div class="rxrow" style="grid-template-columns:1.7fr .7fr .8fr .8fr auto"><div><label>Medicine</label><input value="${esc(r.name)}" list="medlist" oninput="billChange(${i},'name',this.value)"></div><div><label>Qty</label><input type="text" inputmode="numeric" pattern="[0-9]*" value="${r.qty ?? 1}" data-billfield="qty-${i}" oninput="billChange(${i},'qty',this.value)"></div><div><label>Rate</label><input type="text" inputmode="decimal" value="${r.price ?? 0}" data-billfield="price-${i}" oninput="billChange(${i},'price',this.value)"></div><div><label>Amount</label><input id="billAmount-${i}" value="${money((r.qty||0)*(r.price||0))}" disabled></div><button class="btn danger remove" onclick="window.billItems.splice(${i},1);renderBill()">×</button></div>`).join('');const medTotal=window.billItems.reduce((s,r)=>s+Number(r.qty||0)*Number(r.price||0),0),consult=Number(document.getElementById('consult').value||0),courier=Number(document.getElementById('courier')?.value||0),gross=medTotal+consult+courier,discount=billDiscountInfo(gross),grand=discount.total;const sm=window.billSourceMeta||{};document.getElementById('billSummary').innerHTML=`<div class="tablewrap"><table class="tbl"><tbody>${window.billItems.filter(r=>r.name).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qty}</td><td class="right">${money(r.qty*r.price)}</td></tr>`).join('')}</tbody></table></div>${sm.breakdown?.length?`<div class="notice" style="margin-top:10px">Source amount breakdown: ${sm.breakdown.map(x=>money(x)).join(' + ')}${sm.statedTotal!=null?' = '+money(sm.statedTotal):''}<br><span class="muted">Clinic pricing recognized: Sleep Aid ₹270/15 days; Passiflora Q ₹60/15 mL; Nux Vom 200 ₹20/dose; BT 3G & BT Oval ₹5/tablet.</span></div>`:''}<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Medicine total</span><b>${money(medTotal)}</b></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Consultation</span><b>${money(consult)}</b></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Courier</span><b>${money(courier)}</b></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span>Subtotal</span><b>${money(gross)}</b></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>${(window.__v148d=discount,'')}${discount.fixed?(discount.amount>0&&discount.subtotal>0?'Discount '+(Math.round(discount.amount/discount.subtotal*1000)/10)+'% (fixed bill amount)':'Fixed bill amount — adjustment'):'Discount ('+(discount.type==='amount'?'fixed':discount.value+'%')+')'}</span><b>${discount.amount<0?'+ '+money(-discount.amount):'− '+money(discount.amount)}</b></div>${sm.statedTotal!=null?`<div style="display:flex;justify-content:space-between;margin-top:7px"><span>Source stated medicine total</span><b>${money(sm.statedTotal)}</b></div>`:''}<hr><div style="display:flex;justify-content:space-between;font-size:20px"><b>Grand total</b><b>${money(grand)}</b></div>${sm.statedTotal!=null?`<div class="muted" style="margin-top:8px">If medicine prices are not in Medicine Master, review the item rates or use the source-stated total before finalizing.</div>`:''}`}
 
-function recalculateBillQuantities(){const days=Number(document.getElementById('billDays')?.value||0);if(!days)return;window.billItems.forEach(r=>{if(r.dose){const q=calculateCourseQty(r.dose,days,r.unit||'');if(q!==null)r.qty=q;}});renderBill()}
+function recalculateBillQuantities(){const days=Number(document.getElementById('billDays')?.value||0);if(!days)return;window.billItems.forEach(r=>{if(r.dose){const q=calculateCourseQty(r.dose,days,r.unit||'',(r.name||'')+' '+(r.instruction||''));if(q!==null)r.qty=q;}});renderBill()}
 function billChange(i,k,v){const row=window.billItems[i];if(!row)return;row[k]=v;if(k==='name'){const m=matchMed(v);if(m){row.price=m.price;const priceInput=document.querySelector(`[data-billfield=\"price-${i}\"]`);if(priceInput)priceInput.value=String(m.price??0)}}updateBillTotalsOnly()}
 function updateBillTotalsOnlyCore(){const items=window.billItems||[];items.forEach((r,i)=>{const amount=document.getElementById('billAmount-'+i);if(amount)amount.value=money(Number(r.qty||0)*Number(r.price||0));});const medTotal=items.reduce((s,r)=>s+Number(r.qty||0)*Number(r.price||0),0),consult=Number(document.getElementById('consult')?.value||0),courier=Number(document.getElementById('courier')?.value||0),gross=medTotal+consult+courier,discount=billDiscountInfo(gross),grand=discount.total;const sum=document.getElementById('billSummary');if(sum){const sm=window.billSourceMeta||{};sum.innerHTML=`<div class="tablewrap"><table class="tbl"><tbody>${items.filter(r=>r.name).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qty}</td><td class="right">${money(r.qty*r.price)}</td></tr>`).join('')}</tbody></table></div>${sm.breakdown?.length?`<div class="notice" style="margin-top:10px">Source amount breakdown: ${sm.breakdown.map(x=>money(x)).join(' + ')}${sm.statedTotal!=null?' = '+money(sm.statedTotal):''}<br><span class="muted">Clinic pricing recognized: Sleep Aid ₹270/15 days; Passiflora Q ₹60/15 mL; Nux Vom 200 ₹20/dose; BT 3G & BT Oval ₹5/tablet.</span></div>`:''}<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Medicine total</span><b>${money(medTotal)}</b></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Consultation</span><b>${money(consult)}</b></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Courier</span><b>${money(courier)}</b></div><div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid #0a6b52"><span>Grand total</span><b>${money(grand)}</b></div>`}}
 function offerAddNewMeds(items){
@@ -1830,7 +1839,7 @@ function v40ExtractCaseNoteData(source){
     unit=matched?.unit||'';
     const isLiquidOrTopical=/(?:\bQ\b|\boil\b|\bointment\b|\bcream\b|\blotion\b|\btincture\b|\bsyrup\b|\bdropper\b|\bml\b)/i.test(medName+' '+instruction);
     if(dose && durationDays && !/\b\d+\s*D\b/i.test(dose) && !isLiquidOrTopical){
-      const qtyCalc=calculateCourseQty(dose,durationDays,unit||'');if(qtyCalc!==null)qty=qtyCalc;
+      const qtyCalc=calculateCourseQty(dose,durationDays,unit||'',medName+' '+instruction);if(qtyCalc!==null)qty=qtyCalc;
     }
     medicines.push({name:medName,dose,qty,price:Number(matched?.price||0),unit,duration:durationLabel||'',instruction});
   }
@@ -3969,7 +3978,7 @@ window.addFeeRecord=function(info){
     const q=Number(it.qty||0),p=Number(it.price||0),a=q*p,s=e.spec;
     const r=rows.get(e.name)||{name:e.name,spec:s,bot:0,tab:0,plain:0,amt:0,warn:false};
     let kind='plain';
-    if(s&&s.rate>0&&s.tabs===0)kind='bot';
+    if(s&&s.rate>0&&s.tabs===0)kind=p>0&&p<s.rate*0.4?'plain':'bot';
     else if(s&&s.rate===0&&s.per>0)kind='tab';
     else if(s&&s.rate>0&&s.tabs>0){const per=s.per>0?s.per:s.rate/s.tabs;kind=(p>=(s.rate+per)/2)?'bot':'tab';}
     const sv=kind==='bot'?q*s.rate:kind==='tab'?q*(s.per>0?s.per:(s.tabs>0?s.rate/s.tabs:0)):a;r.sv=(r.sv||0)+sv;svT+=sv;
@@ -5656,7 +5665,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='216';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='217';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7563,7 +7572,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  const unitsOf=(s,o)=>!s?o.plain:(s.rate>0&&s.tabs>0)?o.bot*s.tabs+o.tab:s.rate>0?o.bot:s.per>0?o.tab:o.plain;
  const rowPay=r=>{let t=0;for(const [k,o] of Object.entries(r.days||{})){const q=medRule(r.name,k);t+=q.t==='rs'?unitsOf(r.spec,o)*N(q.v):N(o.sv)*N(q.v)/100;}return r2(t);};
  const salePay=c=>r2(c.rows.reduce((s,r)=>s+rowPay(r),0));
- const rowRules=r=>[...new Set(Object.keys(r.days||{}).sort().map(k=>{const q=medRule(r.name,k);return q.t==='rs'?rs(q.v)+(byTab(r.spec)?' / ടാബ്':' / ബോട്ടിൽ'):N(q.v)+'%';}))].join(' → ');
+ const rowRules=r=>[...new Set(Object.keys(r.days||{}).sort().map(k=>{const q=medRule(r.name,k);return q.t==='rs'?rs(q.v)+(byTab(r.spec)?' / ടാബ്':' each'):N(q.v)+'%';}))].join(' → ');
  const same=(a,b)=>(a.t==='rs'?'rs':'pct')===(b.t==='rs'?'rs':'pct')&&N(a.v)===N(b.v);
  async function persist(){const p=P();p.updatedAt=new Date().toISOString();try{save();}catch(_){}try{window.pushClinicNow&&await window.pushClinicNow();}catch(_){}}
  const PANES=[['sum','📊 മാസം'],['day','📅 ദിവസം'],['loose','📦 Loose stock'],['pay','💸 Payments'],['list','💊 Medicines']];
@@ -7644,7 +7653,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  }
  function stockTxt(r){
   const m=r.m;if(!m)return '—';const lm=(data.meds||[]).find(x=>x&&String(x.looseOf)===String(m.id));
-  const t=window.v183Tpb?N(window.v183Tpb(m)):0;let a=has(m.stockQty)?(t>1?Math.floor(N(m.stockQty)/t)+' ബോട്ടിൽ'+(N(m.stockQty)%t?' + '+r2(N(m.stockQty)%t):''):String(N(m.stockQty))):'—';
+  const pk=packOf(m.unit),t=window.v183Tpb?N(window.v183Tpb(m)):0;let a=has(m.stockQty)?(t>1?Math.floor(N(m.stockQty)/t)+' ബോട്ടിൽ'+(N(m.stockQty)%t?' + '+r2(N(m.stockQty)%t):''):N(m.stockQty)+(pk||/^(strip|bottle)$/i.test(m.unit||'')?' '+(pk?pk.type:m.unit)+(N(m.stockQty)===1?'':'s'):'')):'—';
   return a+(lm&&N(lm.stockQty)?' · ലൂസ് '+N(lm.stockQty):'');
  }
  function medsPane(today){
@@ -7653,54 +7662,101 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    '<div class="muted" style="font-size:12.5px;margin:6px 0">വില, കൊടുക്കേണ്ട നിരക്ക്, സ്റ്റോക്ക് എല്ലാം ✏️ അമർത്തി ഇവിടെത്തന്നെ മാറ്റാം. പ്രത്യേകം വെക്കാത്തവയ്ക്ക് '+P().disc+'%.</div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="search" id="sik2MQ" value="'+E(window.__sik2q||'')+'" placeholder="പേര് തിരയുക…" style="max-width:260px"><span style="font-size:12.5px">സാധാരണ നിരക്ക്: <input type="number" id="sik2Disc" value="'+E(P().disc)+'" min="0" max="100" style="width:70px"> % <button type="button" class="btn" id="sik2DiscSave" style="padding:4px 10px">Save</button></span></div>'+
    '<div class="tablewrap"><table class="tbl" id="sik2MT"><thead><tr><th>Medicine</th><th style="text-align:right">ബോട്ടിൽ പ്രൈസ് ₹</th><th style="text-align:right">ടാബ്</th><th style="text-align:right">ടാബ് ₹</th><th>കൊടുക്കേണ്ടത്</th><th style="text-align:right">വിൽക്കുന്ന ₹</th><th>Stock</th><th></th></tr></thead><tbody>'+
-   rows.map((r,i)=>{const sp=r.e&&r.e.spec,u=medRule(r.name,today),noRate=!sp||!(sp.rate>0||sp.per>0);return '<tr data-n="'+E(nk(r.name+' '+(r.e?r.e.names.join(' '):'')))+'"><td><b>'+E(r.name)+'</b>'+(noRate?'<div style="font-size:11px;color:#b54708">⚠ Sikanjabeen വില ചേർത്തിട്ടില്ല</div>':'')+'</td><td style="text-align:right">'+(sp&&sp.rate?rs(sp.rate):'—')+'</td><td style="text-align:right">'+(sp&&sp.tabs?sp.tabs:'—')+'</td><td style="text-align:right">'+(sp&&sp.per?rs(sp.per):'—')+'</td><td><b>'+(u.t==='rs'?rs(u.v)+' / എണ്ണം':N(u.v)+'%')+'</b></td><td style="text-align:right">'+(r.m?rs(r.m.price):'—')+'</td><td style="font-size:12px">'+E(stockTxt(r))+'</td><td><button type="button" class="btn" data-sik2me="'+i+'" style="padding:3px 9px">✏️</button></td></tr>';}).join('')+'</tbody></table></div>';
+   rows.map((r,i)=>{const sp=r.e&&r.e.spec,u=medRule(r.name,today),noRate=!sp||!(sp.rate>0||sp.per>0);return '<tr data-n="'+E(nk(r.name+' '+(r.e?r.e.names.join(' '):'')))+'"><td><b>'+E(r.name)+'</b>'+(noRate?'<div style="font-size:11px;color:#b54708">⚠ Sikanjabeen വില ചേർത്തിട്ടില്ല</div>':'')+'</td><td style="text-align:right">'+(sp&&sp.rate?rs(sp.rate):'—')+'</td><td style="text-align:right">'+(sp&&sp.tabs?sp.tabs:r.m&&packOf(r.m.unit)?packOf(r.m.unit).n:'—')+'</td><td style="text-align:right">'+(sp&&sp.per?rs(sp.per):'—')+'</td><td><b>'+(u.t==='rs'?(sp&&sp.tabs>1?rs(u.v*sp.tabs)+' / bottle':rs(u.v)+' / '+(r.m&&packOf(r.m.unit)?packOf(r.m.unit).type:'each')):N(u.v)+'%')+'</b></td><td style="text-align:right">'+(r.m?rs(r.m.price):'—')+'</td><td style="font-size:12px">'+E(stockTxt(r))+'</td><td><button type="button" class="btn" data-sik2me="'+i+'" style="padding:3px 9px">✏️</button></td></tr>';}).join('')+'</tbody></table></div>';
  }
  function medFilter(){const q=nk(window.__sik2q);document.querySelectorAll('#sik2MT tbody tr').forEach(tr=>tr.style.display=!q||tr.dataset.n.includes(q)?'':'none');}
+ // V217: one plain form — how it comes, how many inside, MRP, what the company takes, what arrived today
+ const PN={strip:['strip','strips'],bottle:['bottle','bottles'],piece:['piece','pieces']};
+ function packState(r){
+  const m=r.m,sp=(r.e&&r.e.spec)||{},pk=m&&packOf(m.unit),tpb=m?(window.v183Tpb?N(window.v183Tpb(m)):N(m.tabsPerBottle)):0;
+  const n=pk?pk.n:(N(sp.tabs)||N(m&&m.tabsPerBottle)||0);let mrp=N(sp.rate)||N(m&&m.bottlePrice);
+  const price=N(m&&m.price);
+  if(!mrp&&price)mrp=price;
+  const whole=!!pk||!(n>1)||(price>0&&mrp>0&&price>=0.6*mrp);
+  const u=String(m&&m.unit||'');const type=pk?pk.type:/strip|pack/i.test(u)?'strip':/piece|unit|tube/i.test(u)&&!(n>1)?'piece':'bottle';
+  return {type,n:n>1?n:'',mrp:mrp||'',give:whole?'whole':'loose',per:pk?1:(tpb>1?tpb:1),legacy:whole&&!pk&&tpb>1};
+ }
  function medForm(i){
-  const r=i>=0?window.__sik2rows[i]:{name:'',e:null,m:null},sp=(r.e&&r.e.spec)||{},m=r.m,today=dk(new Date()),u=r.name?medRule(r.name,today):{t:'def',v:N(P().disc)},ru=u.t==='def'?{t:'pct',v:u.v}:u;
+  const r=i>=0?window.__sik2rows[i]:{name:'',e:null,m:null},m=r.m,today=dk(new Date()),st=packState(r);if(i<0)st.give='loose';
+  const u=r.name?medRule(r.name,today):{t:'def',v:N(P().disc)},sp=(r.e&&r.e.spec)||{};
+  const co=u.t==='rs'?{t:'rs',v:r2(N(u.v)*(sp.tabs>1?sp.tabs:1))}:{t:'pct',v:u.v};
+  const lowP=m&&has(m.lowStockLevel)?(has(m.stockQty)?Math.round(N(m.lowStockLevel)/st.per*10)/10:m.lowStockLevel):15;
+  window.__sik2f={i,st,co,lowP};
   let ov=document.getElementById('sik2Ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='sik2Ov';ov.style.cssText='position:fixed;inset:0;background:#0007;z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 8px';
-  const inp=(id,l,v,t)=>'<div style="flex:1;min-width:120px"><label>'+l+'</label><input id="'+id+'" type="'+(t||'number')+'"'+(t?'':' min="0" step="any" inputmode="decimal"')+' value="'+E(has(v)?v:'')+'" style="width:100%"></div>';
-  const row=h=>'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+h+'</div>',head=t=>'<div style="font-weight:900;margin:12px 0 6px;color:#0b3d27">'+t+'</div>';
+  const inp=(id,l,v,t)=>'<div style="flex:1;min-width:140px"><label id="'+id+'L">'+l+'</label><input id="'+id+'" type="'+(t||'number')+'"'+(t?'':' min="0" step="any" inputmode="decimal"')+' value="'+E(has(v)?v:'')+'" style="width:100%"></div>';
+  const row=h=>'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end">'+h+'</div>';
+  const seg=(k,v,o)=>'<div class="sik2seg" data-seg="'+k+'" style="display:flex;gap:6px;flex-wrap:wrap">'+o.map(([a,l])=>'<button type="button" class="btn'+(a===v?' primary':'')+'" data-sg2="'+a+'" style="flex:1;min-width:90px">'+l+'</button>').join('')+'</div>';
   const ml=new Date(today+'T12:00:00').toLocaleDateString('en-IN',{month:'long'});
-  ov.innerHTML='<div class="card" style="max-width:520px;width:100%;margin:auto"><h3 style="margin:0 0 8px">'+(r.name?E(r.name):'പുതിയ Sikanjabeen മരുന്ന്')+'</h3>'+
-   row(inp('sik2FN','മരുന്നിന്റെ പേര്',r.e?r.e.names[0]:r.name,'text')+inp('sik2FA','ബില്ലിൽ എഴുതുന്ന മറ്റു പേരുകൾ ( , ഇട്ട്)',r.e?r.e.names.slice(1).join(', '):'','text'))+
-   head('Sikanjabeen വില')+row(inp('sik2FR','ബോട്ടിൽ പ്രൈസ് ₹',sp.rate||'')+inp('sik2FT','ഒരു ബോട്ടിലിൽ ടാബ്',sp.tabs||'')+inp('sik2FP','ഒരു ടാബ് ₹',sp.per||''))+
-   '<div class="muted" style="font-size:11.5px">വില മാറ്റിയാൽ പഴയ മാസങ്ങളിലെ കണക്കും പുതിയ വിലയിലാകും.</div>'+
-   head('കൊടുക്കേണ്ടത്')+'<div style="display:flex;gap:6px;flex-wrap:wrap">'+ruleInputs('sik2FU',ru)+'<select id="sik2FF" style="min-width:170px"><option value="month">'+ml+' 1 മുതൽ</option><option value="today">ഇന്ന് മുതൽ</option><option value="all">പഴയതും ഉൾപ്പെടെ എല്ലാം</option></select></div>'+
-   head(m?'ക്ലിനിക്കിലെ സ്റ്റോക്ക് (Medicine Master)':'Medicine Master-ലും ചേർക്കാൻ (വിൽക്കുന്ന വില കൊടുക്കുക)')+
-   row(inp('sik2FS','വിൽക്കുന്ന വില ₹ (ഒന്നിന്)',m?m.price:'')+inp('sik2FQ','Stock (ടാബ് / എണ്ണം)',m?m.stockQty:'')+inp('sik2FL','Low alert',m?m.lowStockLevel:'')+inp('sik2FX','Expiry',m?m.expiryDate:'','date'))+
-   '<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:12px">'+(r.e||r.m?'<button type="button" class="btn" id="sik2FDel" data-i="'+i+'" style="color:#b42318">ലിസ്റ്റിൽ നിന്ന് മാറ്റുക</button>':'<span></span>')+'<span><button type="button" class="btn" id="sik2EX">Cancel</button> <button type="button" class="btn primary" id="sik2FSave" data-i="'+i+'">Save</button></span></div></div>';
-  document.body.appendChild(ov);
+  ov.innerHTML='<div class="card" style="max-width:520px;width:100%;margin:auto"><h3 style="margin:0 0 10px">'+(r.name?E(r.name):'New Sikanjabeen medicine')+'</h3>'+
+   (r.name?'':row(inp('sik2FN','Medicine name','','text')))+
+   '<div style="margin-bottom:12px"><label>How does it come?</label>'+seg('type',st.type,[['bottle','Bottle'],['strip','Strip'],['piece','Syrup / oil / other']])+'</div>'+
+   row(inp('sik2FT','',st.n)+inp('sik2FR','',st.mrp))+
+   '<div id="sik2FGw" style="margin-bottom:12px"><label id="sik2FGL"></label>'+seg('give',st.give,[['whole',''],['loose','']])+'</div>'+
+   '<div style="margin-bottom:12px"><label id="sik2FCL"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><div style="flex:1.4;min-width:150px">'+seg('co',co.t,[['pct','% of MRP'],['rs','₹ amount']])+'</div><input id="sik2FC" type="number" min="0" step="any" inputmode="decimal" value="'+E(co.v)+'" style="flex:1;min-width:100px"></div></div>'+
+   '<div id="sik2FSum" style="background:#ecfdf3;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:800;font-size:14px;line-height:1.6"></div>'+
+   row(inp('sik2FA2','','')+inp('sik2FX','Expiry',m?m.expiryDate:'','date'))+
+   '<div id="sik2FNow" class="muted" style="margin:-4px 0 12px;font-weight:700"></div>'+
+   '<details style="margin-bottom:6px"><summary style="cursor:pointer;font-weight:800">More</summary><div style="margin-top:10px">'+
+    (r.name?row(inp('sik2FN','Medicine name',r.e?r.e.names[0]:r.name,'text')):'')+row(inp('sik2FA','Other names used in bills (comma separated)',r.e?r.e.names.slice(1).join(', '):'','text'))+
+    row(inp('sik2FL','',lowP)+inp('sik2FQ','Correct the stock (only if it is wrong)',''))+
+    '<label>Company amount applies from</label><select id="sik2FF" style="width:100%"><option value="month">'+ml+' 1</option><option value="today">Today</option><option value="all">All entries, including old ones</option></select>'+
+    (r.e||r.m?'<button type="button" class="btn" id="sik2FDel" data-i="'+i+'" style="color:#b42318;margin-top:12px">Remove from Sikanjabeen list</button>':'')+'</div></details>'+
+   '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="sik2EX">Cancel</button><button type="button" class="btn primary" id="sik2FSave" data-i="'+i+'">Save</button></div></div>';
+  document.body.appendChild(ov);medDraw();
+ }
+ const segV=k=>{const b=document.querySelector('#sik2Ov [data-seg="'+k+'"] .primary');return b?b.dataset.sg2:'';};
+ function medRead(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};const type=segV('type'),n=type==='piece'?0:Math.round(N(g('sik2FT')));
+  const give=n>1?segV('give'):'whole';return {type,n,mrp:N(g('sik2FR')),give,co:segV('co'),cv:g('sik2FC'),add:N(g('sik2FA2')),q:g('sik2FQ'),low:g('sik2FL'),g};
+ }
+ function medDraw(){
+  const F=window.__sik2f;if(!F||!document.getElementById('sik2FR'))return;const f=medRead(),[one,many]=PN[f.type],T=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;},Up=x=>x[0].toUpperCase()+x.slice(1);
+  document.getElementById('sik2FT').parentElement.style.display=f.type==='piece'?'none':'';
+  T('sik2FTL','How many tablets / capsules in one '+one);T('sik2FRL','MRP of one '+one+' ₹');
+  document.getElementById('sik2FGw').style.display=f.n>1?'':'none';T('sik2FGL','How do you give it to patients?');
+  const gb=document.querySelectorAll('#sik2Ov [data-seg="give"] button');if(gb[0].textContent!=='Full '+one+' only')gb[0].textContent='Full '+one+' only';if(gb[1].textContent!=='By tablet count')gb[1].textContent='By tablet count';
+  T('sik2FCL','Company takes for one '+one);T('sik2FA2L',Up(many)+' received today');T('sik2FLL','Low alert ('+many+')');
+  const c=f.co==='rs'?N(f.cv):f.mrp*N(f.cv)/100;
+  document.getElementById('sik2FSum').innerHTML=f.mrp>0?'1 '+one+': sold '+rs(f.mrp)+' · company '+rs(c)+' · clinic '+rs(f.mrp-c)+(f.give==='loose'?'<br>1 tablet: '+rs(f.mrp/f.n):'')+(f.add>0?'<br>'+f.add+' '+(f.add===1?one:many)+' received: company value '+rs(c*f.add):''):'Enter the MRP';
+  const r=F.i>=0?window.__sik2rows[F.i]:null;T('sik2FNow',r&&r.m?'Stock now: '+(has(r.m.stockQty)?Math.round(N(r.m.stockQty)/F.st.per*10)/10+' '+many:'not entered yet'):'');
  }
  async function medSave(i){
-  const r=i>=0?window.__sik2rows[i]:{name:'',e:null,m:null},g=id=>document.getElementById(id).value.trim(),today=dk(new Date());
-  const name=g('sik2FN'),al=g('sik2FA').split(',').map(x=>x.replace(/[|=]/g,' ').trim()).filter(Boolean),clean=name.replace(/[|=]/g,' ').trim();
-  if(!clean)return alert('മരുന്നിന്റെ പേര് കൊടുക്കുക.');
-  for(const id of ['sik2FR','sik2FT','sik2FP','sik2FS','sik2FQ','sik2FL'])if(N(g(id))<0)return alert('സംഖ്യകൾ 0-യോ അതിൽ കൂടുതലോ ആയിരിക്കണം.');
-  const u=readRule('sik2FU');if(!u)return alert('കൊടുക്കേണ്ട % (0–100) അല്ലെങ്കിൽ ₹ കൊടുക്കുക.');
-  if(i<0&&medRows().some(x=>nk(x.name)===nk(clean)))return alert('ഈ മരുന്ന് ലിസ്റ്റിൽ ഉണ്ട്. അതിന്റെ ✏️ അമർത്തി മാറ്റുക.');
-  const spec={rate:N(g('sik2FR')),tabs:N(g('sik2FT')),per:N(g('sik2FP'))};
-  if(spec.rate>0&&spec.tabs>0&&!spec.per)spec.per=r2(spec.rate/spec.tabs);
-  const oldNames=r.e?r.e.names:(r.name?[r.name]:[]);const names=[clean,...al];
+  const r=i>=0?window.__sik2rows[i]:{name:'',e:null,m:null},F=window.__sik2f,st=F.st,f=medRead(),g=f.g,today=dk(new Date());
+  const clean=g('sik2FN').replace(/[|=]/g,' ').trim(),al=g('sik2FA').split(',').map(x=>x.replace(/[|=]/g,' ').trim()).filter(Boolean);
+  if(!clean)return alert('Enter the medicine name.');
+  if(!(f.mrp>0))return alert('Enter the MRP of one '+PN[f.type][0]+'.');
+  if([f.n,f.add,N(f.q),N(f.low)].some(x=>x<0)||f.cv===''||!(N(f.cv)>=0)||(f.co==='pct'&&N(f.cv)>100))return alert('Check the numbers entered.');
+  if(f.co==='rs'&&N(f.cv)>f.mrp&&!confirm('Company amount '+rs(f.cv)+' is more than the MRP '+rs(f.mrp)+'. Is that right?'))return;
+  if(i<0&&medRows().some(x=>nk(x.name)===nk(clean)))return alert('This medicine is already in the list. Use its ✏️ button.');
+  const loose=f.give==='loose',oldNames=r.e?r.e.names:(r.name?[r.name]:[]),names=[clean,...al];
   // old spelling stays as another name so earlier bills still count
   if(oldNames[0]&&nk(oldNames[0])!==nk(clean)&&!names.some(x=>nk(x)===nk(oldNames[0])))names.push(oldNames[0]);
-  const prevRule=r.name?medRule(r.name,today):{t:'def',v:N(P().disc)},pr=prevRule.t==='def'?{t:'pct',v:prevRule.v}:prevRule;
-  const prevHist=r.name?(P().rates||{})[mkey(r.name)]||(P().rates||{})[rkey(r.name)]:null;
-  const o=(r.e&&r.e.spec)||{},specChanged=N(o.rate)!==spec.rate||N(o.tabs)!==spec.tabs||N(o.per)!==spec.per||!r.e||names.join('|')!==r.e.names.join('|');
-  if(specChanged&&(r.e||spec.rate>0||spec.per>0))window.skuSetEntry(r.e?r.e.i:-1,names,spec);
+  const prevRule=r.name?medRule(r.name,today):{t:'def',v:N(P().disc)},prevHist=r.name?(P().rates||{})[mkey(r.name)]||(P().rates||{})[rkey(r.name)]:null;
+  const packCh=!r.m||f.type!==st.type||f.give!==st.give||N(f.n)!==N(st.n)||(st.legacy&&!has(r.m.stockQty)),mrpCh=f.mrp!==N(st.mrp),keepLegacy=st.legacy&&!packCh;
+  const o=(r.e&&r.e.spec)||{};let spec;
+  if(r.e&&!packCh&&!mrpCh)spec=o;else spec=loose||keepLegacy?{rate:f.mrp,tabs:f.n,per:r2(f.mrp/f.n)}:{rate:f.mrp,tabs:0,per:0};
+  if(!r.e||N(o.rate)!==N(spec.rate)||N(o.tabs)!==N(spec.tabs)||N(o.per)!==N(spec.per)||names.join('|')!==r.e.names.join('|'))window.skuSetEntry(r.e?r.e.i:-1,names,spec);
   if(prevHist){const k=mkey(clean);if(!P().rates[k])P().rates[k]={...prevHist,name:clean,at:new Date().toISOString()};}
-  const from=g('sik2FF');
-  if(!same(u,pr)||(from==='all'&&u.t==='rs')){if(from!=='all'||confirm(clean+': പഴയ കണക്കും പുതിയ നിരക്കിൽ ആകും. ശരിയാണോ?'))setMed(clean,u.t,u.v,from==='all'?'':from==='today'?today:today.slice(0,7)+'-01');}
-  let m=r.m;const price=g('sik2FS'),stock=g('sik2FQ'),low=g('sik2FL'),exp=g('sik2FX');
-  if(!m&&price!==''){m={id:Date.now()+Math.random(),name:clean,unit:spec.tabs>0?'tablet':'bottle',price:N(price),stockQty:stock===''?null:N(stock),purchasePrice:null,lowStockLevel:low===''?15:N(low),expiryDate:exp,cat:'sik'};if(spec.tabs>1){m.tabsPerBottle=Math.round(spec.tabs);if(spec.rate>0)m.bottlePrice=spec.rate;}data.meds.push(m);}
-  else if(m){
-   if(price!=='')m.price=N(price);
-   if(spec.rate>0&&spec.tabs>1&&N(o.rate)!==spec.rate)m.bottlePrice=spec.rate;
-   if(stock!==''&&(!has(m.stockQty)||N(m.stockQty)!==N(stock))){data.inventoryMovements=data.inventoryMovements||[];data.inventoryMovements.push({date:new Date().toISOString(),medicineId:m.id,medicineName:m.name,change:r2(N(stock)-N(m.stockQty)),unit:m.unit||'',reason:'Stock corrected',note:'Sikanjabeen window'});m.stockQty=N(stock);}
-   if(low!=='')m.lowStockLevel=N(low);m.expiryDate=exp;m.cat='sik';
-   if(N(o.tabs)!==spec.tabs){if(spec.tabs>1)m.tabsPerBottle=Math.round(spec.tabs);else delete m.tabsPerBottle;}
-  }
-  document.getElementById('sik2Ov').remove();await persist();render();
+  const u=f.co==='rs'?{t:'rs',v:Math.round(N(f.cv)/(spec.tabs>1?spec.tabs:1)*10000)/10000}:{t:'pct',v:N(f.cv)},pr=prevRule.t==='def'?{t:'pct',v:prevRule.v}:prevRule,from=g('sik2FF');
+  if(!same(u,pr)||from==='all'){if(from!=='all'||confirm(clean+': old months will also be recalculated with this company amount. Continue?'))setMed(clean,u.t,u.v,from==='all'?'':from==='today'?today:today.slice(0,7)+'-01');}
+  let m=r.m;const now=new Date().toISOString(),isNew=!m;data.inventoryMovements=data.inventoryMovements||[];
+  if(!m){m={id:Date.now()+Math.random(),name:clean,unit:'',price:0,stockQty:null,purchasePrice:null,lowStockLevel:null,expiryDate:'',cat:'sik'};data.meds.push(m);}
+  const per=loose||keepLegacy?f.n:1; // stock units in one pack
+  if(packCh){
+   const packs=has(m.stockQty)?N(m.stockQty)/st.per:null;
+   if(loose){m.unit='tablet';m.price=Math.round(f.mrp/f.n*10000)/10000;m.tabsPerBottle=f.n;m.bottlePrice=f.mrp;m.tabRate=1;}
+   else{m.unit=f.n>1?f.type+' of '+f.n:f.type;m.price=f.mrp;delete m.tabsPerBottle;delete m.bottlePrice;m.tabRate=1;}
+   if(packs!=null)m.stockQty=r2(packs*per);
+  }else if(mrpCh){m.price=loose?Math.round(f.mrp/f.n*10000)/10000:f.mrp;if(loose||keepLegacy)m.bottlePrice=f.mrp;}
+  if(f.q!==''){const nv=r2(N(f.q)*per);data.inventoryMovements.push({date:now,medicineId:m.id,medicineName:m.name,change:r2(nv-N(m.stockQty)),unit:m.unit||'',reason:'Stock corrected',note:'Sikanjabeen window'});m.stockQty=nv;}
+  const exp=g('sik2FX');
+  if(f.add>0){const q=r2(f.add*per);m.stockQty=r2(N(m.stockQty)+q);
+   data.inventoryMovements.push({date:now,medicineId:m.id,medicineName:m.name,change:q,unit:m.unit||'',reason:'Stock received',note:f.add+' '+PN[f.type][1]+(exp?' · Exp '+exp:'')});
+   data.stockReceipts=data.stockReceipts||[];data.stockReceipts.push({id:'SR'+Date.now(),date:today,supplier:'',inv:'',at:now,by:'Owner',items:[{medId:m.id,name:m.name,qty:q,price:m.price,low:'',batch:'',exp,isNew}],value:r2(f.add*f.mrp)});
+   if(data.stockReceipts.length>200)data.stockReceipts=data.stockReceipts.slice(-200);}
+  if(f.low!==''&&(packCh||N(f.low)!==N(F.lowP)||!has(m.lowStockLevel)))m.lowStockLevel=Math.round(N(f.low)*per);
+  m.expiryDate=exp;m.cat='sik';
+  document.getElementById('sik2Ov').remove();await persist();try{renderMeds();}catch(_){}render();
  }
  async function medRemove(i){
   const r=window.__sik2rows[i];if(!r)return;
@@ -7746,7 +7802,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  window.sik2Render=render;
  function prev(){const g=i=>document.getElementById(i);const q=N((g('sik2LQ')||{}).value),m=N((g('sik2LR')||{}).value),el=g('sik2LPrev');if(!el)return;const r=readRule('sik2LP');el.textContent=q&&m&&r?(q+' × '+rs(m)+' = '+rs(q*m)+' → കൊടുക്കേണ്ടത് '+rs(payBy({qty:q,mrp:m},r))+' ('+rlabel(r)+')'):'';}
  function fill(){const n=document.getElementById('sik2LN'),t=document.getElementById('sik2LPT'),v=document.getElementById('sik2LPV'),d=document.getElementById('sik2LD');if(!n||!t||!v)return;const r=medRule(n.value,d.value);t.value=r.t==='rs'?'rs':'pct';v.value=r.v;}
- document.addEventListener('input',e=>{if(e.target&&(e.target.id==='sik2FR'||e.target.id==='sik2FT')){const g=i=>document.getElementById(i),R=N(g('sik2FR').value),T=N(g('sik2FT').value);if(R>0&&T>1){const v=Math.round(R/T*10000)/10000;g('sik2FP').value=v;g('sik2FS').value=v;}return;}if(e.target&&e.target.id==='sik2MQ'){window.__sik2q=e.target.value;medFilter();return;}const id=e.target&&e.target.id;if(id==='sik2LN'||id==='sik2LD')fill();if(['sik2LQ','sik2LR','sik2LN','sik2LD','sik2LPT','sik2LPV'].includes(id))prev();if(id==='sik2EV'||id==='sik2ET')editPrev();});
+ document.addEventListener('input',e=>{if(e.target&&/^sik2F/.test(e.target.id)){medDraw();return;}if(e.target&&e.target.id==='sik2MQ'){window.__sik2q=e.target.value;medFilter();return;}const id=e.target&&e.target.id;if(id==='sik2LN'||id==='sik2LD')fill();if(['sik2LQ','sik2LR','sik2LN','sik2LD','sik2LPT','sik2LPV'].includes(id))prev();if(id==='sik2EV'||id==='sik2ET')editPrev();});
  document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='sik2RB')window.__sik2ro=e.target.open;},true);
  document.addEventListener('click',async e=>{
   const t=e.target;if(!t.closest)return;
@@ -7771,6 +7827,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   const mr=t.closest('[data-sik2mr]');if(mr){editMed(mr.dataset.sik2mr,pane==='day'?(window.__sik2d||dk(new Date())).slice(0,7):(window.__sik2m||dk(new Date()).slice(0,7)));return;}
   const ms=t.closest('#sik2MSave');if(ms){const n=ms.dataset.n,r=readRule('sik2M2'),from=document.querySelector('input[name=sik2Mf]:checked').value;if(!r)return alert('കൊടുക്കേണ്ട % (0–100) അല്ലെങ്കിൽ ₹ കൊടുക്കുക.');
    if(!from&&!confirm(n+': പഴയ കണക്കും '+rlabel(r)+' ആയി കണക്കാക്കും. ശരിയാണോ?'))return;setMed(n,r.t,r.v,from);document.getElementById('sik2Ov').remove();await persist();render();return;}
+  const sg=t.closest('#sik2Ov [data-sg2]');if(sg){const w=sg.closest('[data-seg]');if(!sg.classList.contains('primary')){w.querySelectorAll('button').forEach(b=>b.classList.toggle('primary',b===sg));if(w.dataset.seg==='co'){const F=window.__sik2f,c=document.getElementById('sik2FC');c.value=sg.dataset.sg2===F.co.t?F.co.v:sg.dataset.sg2==='pct'?P().disc:'';c.focus();}}medDraw();return;}
   const me=t.closest('[data-sik2me]');if(me){medForm(Number(me.dataset.sik2me));return;}
   const fs=t.closest('#sik2FSave');if(fs){await medSave(Number(fs.dataset.i));return;}
   const fd=t.closest('#sik2FDel');if(fd){await medRemove(Number(fd.dataset.i));return;}
@@ -7874,7 +7931,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
  // V216: always counted in bottles / strips; tabs per bottle comes from the medicine, or is typed once when it is not known
  const tOf=r=>tpbOf(r.name)||(needTabs(r)?Math.round(N(r.tabs)):0);
  const r4=v=>Math.round(N(v)*10000)/10000;
- const needTabs=r=>{if(!String(r.name||'').trim()||tpbOf(r.name))return false;const m=findMed(r.name);if(!m)return true;if(m.looseOf!=null||/\(loose\)/i.test(m.name))return false;return !/bottle|ml|tube|roll|dram|drop|dose|packet|syrup|balm|oil/i.test((m.unit||'')+' '+m.name);};
+ const needTabs=r=>{if(!String(r.name||'').trim()||tpbOf(r.name))return false;const m=findMed(r.name);if(!m)return true;if(m.looseOf!=null||/\(loose\)/i.test(m.name))return false;return !/bottle|strip|ml|tube|roll|dram|drop|dose|packet|syrup|balm|oil/i.test((m.unit||'')+' '+m.name);};
  const bMrp=(m,name)=>{const t=tpbOf(name);if(!t&&m&&needTabs({name}))return '';if(!t)return m&&has(m.price)?m.price:'';let v=N(m&&m.bottlePrice);if(!v)try{const sp=window.skuSpec&&window.skuSpec(name);v=N(sp&&sp.rate);}catch(_){}return v||(m&&has(m.price)?Math.round(N(m.price)*t*100)/100:'');};
  const tabsQty=r=>{const t=tOf(r);return t?N(r.qty)*t:N(r.qty);};
  const tabsLow=r=>{if(!has(r.low))return '';const m0=findMed(r.name);if(m0&&needTabs(r)&&String(r.low)===String(lowOf(m0)))return lowOf(m0);const t=tOf(r);return Math.max(0,Math.round(t?N(r.low)*t:N(r.low)));};
@@ -8751,8 +8808,8 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   o.unit=D?'dose/packet':(m&&m.unit)||(rule&&rule.unit)||(/\bQ\b/i.test(nm)?'mL':'');
   o.price=r.p!=null&&r.p!==''?N(r.p):rule&&rule.overridePrice?N(rule.price):m&&N(m.price)>0?N(m.price):N(rule&&rule.price);
   const lm=/\b0\s*\/\s*\d+/.test(nm);o.ml=/ml/i.test(o.unit)||lm;
-  let a=null;if(rule&&rule.qty!==undefined)a=rule.qty;else if(/\bX\s*1\b/i.test(nm))a=1;else if(!o.ml)a=calculateCourseQty(r.d,r.y,o.unit);
-  if(a!=null&&!(rule&&rule.qty!==undefined)){const w=/WEEK/i.test(r.i),al=/ALTERNATE|EVERY OTHER/i.test(r.i);if(/\bVIT\w*\.?\s*D/i.test(nm)&&w)a=1;else if(w)a=Math.ceil(N(r.y)/7)*(a/Math.max(1,N(r.y)));else if(al)a=Math.ceil(a/2);}
+  let a=null;if(rule&&rule.qty!==undefined)a=rule.qty;else if(/\bX\s*1\b/i.test(nm))a=1;else if(!o.ml)a=calculateCourseQty(r.d,r.y,o.unit,nm+' '+(r.i||''));
+  if(a!=null&&!packOf(o.unit)&&!(rule&&rule.qty!==undefined)){const w=/WEEK/i.test(r.i),al=/ALTERNATE|EVERY OTHER/i.test(r.i);if(/\bVIT\w*\.?\s*D/i.test(nm)&&w)a=1;else if(w)a=Math.ceil(N(r.y)/7)*(a/Math.max(1,N(r.y)));else if(al)a=Math.ceil(a/2);}
   o.auto=a==null?1:a;o.need=o.ml&&!lm;
   o.qty=lm?1:N(r.q)>0?N(r.q):o.auto;
   if(!(o.price>0))o.warn='rate';else if(o.need&&!(N(r.q)>0))o.warn='ml';else if(!o.ml&&a==null&&/^\s*\d+\s*-\s*\d+\s*-\s*\d+\s*$/.test(r.d)&&!N(r.y)&&!N(r.q))o.warn='days';
