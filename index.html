@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V210 patient photos</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V211 patient photos</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5654,7 +5654,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='210';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='211';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9109,7 +9109,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   closeWait();const el=document.createElement('div');el.className='ph-w';el.innerHTML='<h3></h3><p id="phMsg">ഫോണിലേക്ക് അയക്കുന്നു…</p><div class="r"><label class="btn">🖼 ഈ ലാപ്പിലെ ഫയൽ<input type="file" accept="image/*" multiple></label><button type="button" class="btn" data-x>അടയ്ക്കുക</button></div><div id="phDir">'+dirTxt()+'</div>';el.querySelector('h3').textContent='📷 '+(t.name||'');document.body.appendChild(el);wait={el,at:'',n0:P.size};
   el.addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeWait();});el.addEventListener('change',async e=>{const F=[...(e.target.files||[])];e.target.value='';for(const f of F)await add(f,t,'');closeWait();});
   const me=wait;try{const L=await rest('?on_conflict=owner_id,id&select=updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({owner_id:sub(),id:'cam-ask',patient_key:t.patient_key,name:t.name||'',reg:t.reg||'',phone:t.phone||'',visit_date:t.visit_date||day(),state:'ask'})});
-   me.at=L[0].updated_at;ping();if(window.v179Push)window.v179Push({action:'camera_ask',name:t.name||''}).catch(()=>{});const m=document.getElementById('phMsg');if(m)m.textContent='ഫോണിൽ ആപ്പ് തുറക്കുക. "ഫോട്ടോ എടുക്കുക" ബട്ടൺ കാണും.';setTimeout(()=>{if(wait===me)closeWait();},600000);}
+   me.at=L[0].updated_at;ping();if(window.v179Push)(async()=>{let ep='';try{const g=await navigator.serviceWorker.getRegistration(),q=g&&await g.pushManager.getSubscription();ep=q?q.endpoint:'';}catch(_){}return window.v179Push({action:'camera_ask',name:t.name||'',endpoint:ep});})().catch(()=>{});const m=document.getElementById('phMsg');if(m)m.textContent='ഫോണിൽ ആപ്പ് തുറക്കുക. "ഫോട്ടോ എടുക്കുക" ബട്ടൺ കാണും.';setTimeout(()=>{if(wait===me)closeWait();},600000);}
   catch(e){const m=document.getElementById('phMsg');if(m)m.textContent='ഫോണിലേക്ക് അയക്കാനായില്ല. Internet നോക്കി വീണ്ടും അമർത്തുക.';}}
  async function chooseDir(){await ready;try{if(!dir){dir=await window.showDirectoryPicker({id:'misriyya-photos',mode:'readwrite',startIn:'documents'});await put('meta','dir',dir);have=new Set();await put('meta','have',[]);}
    perm=dir.requestPermission?await dir.requestPermission({mode:'readwrite'}):'granted';if(perm!=='granted'&&perm!=='prompt'){if(confirm('ഈ ഫോൾഡർ തുറക്കാനായില്ല. മറ്റൊരു ഫോൾഡർ തിരഞ്ഞെടുക്കട്ടെ?')){dir=null;await del('meta','dir');}}
