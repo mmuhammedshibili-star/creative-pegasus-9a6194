@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V217 patient photos</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V218 patient photos</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -631,6 +631,12 @@ function calculateCourseQty(dose, days, unit, text){
     const dd=Number(String(days||'').match(/\d+/)?.[0]||0),t=String(text||'');
     if(/week/i.test(t)&&dd>0)a=a/dd*Math.max(1,Math.floor(dd/7));else if(/alternate|every other/i.test(t))a=Math.ceil(a/2);
     return Math.max(1,Math.ceil(a/pk.n-1e-9));
+  }
+  if(/\(strip\)/i.test(String(unit||''))){
+    let a=calculateCourseQty(dose,days,'tablet');if(a===null)return null;
+    const dd=Number(String(days||'').match(/\d+/)?.[0]||0),t=String(text||'');
+    if(/week/i.test(t)&&dd>0)a=Math.ceil(a/dd*Math.max(1,Math.floor(dd/7))-1e-9);else if(/alternate|every other/i.test(t))a=Math.ceil(a/2);
+    return a;
   }
   const d=Number(String(days||'').match(/\d+/)?.[0]||0);
   const u=norm(unit||'');
@@ -5665,7 +5671,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='217';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='218';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7653,7 +7659,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
  }
  function stockTxt(r){
   const m=r.m;if(!m)return '—';const lm=(data.meds||[]).find(x=>x&&String(x.looseOf)===String(m.id));
-  const pk=packOf(m.unit),t=window.v183Tpb?N(window.v183Tpb(m)):0;let a=has(m.stockQty)?(t>1?Math.floor(N(m.stockQty)/t)+' ബോട്ടിൽ'+(N(m.stockQty)%t?' + '+r2(N(m.stockQty)%t):''):N(m.stockQty)+(pk||/^(strip|bottle)$/i.test(m.unit||'')?' '+(pk?pk.type:m.unit)+(N(m.stockQty)===1?'':'s'):'')):'—';
+  const pk=packOf(m.unit),t=window.v183Tpb?N(window.v183Tpb(m)):0;let a=has(m.stockQty)?(t>1?Math.floor(N(m.stockQty)/t)+(/strip/i.test(m.unit||'')?' strips':' ബോട്ടിൽ')+(N(m.stockQty)%t?' + '+r2(N(m.stockQty)%t):''):N(m.stockQty)+(pk||/^(strip|bottle)$/i.test(m.unit||'')?' '+(pk?pk.type:m.unit)+(N(m.stockQty)===1?'':'s'):'')):'—';
   return a+(lm&&N(lm.stockQty)?' · ലൂസ് '+N(lm.stockQty):'');
  }
  function medsPane(today){
@@ -7662,7 +7668,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
    '<div class="muted" style="font-size:12.5px;margin:6px 0">വില, കൊടുക്കേണ്ട നിരക്ക്, സ്റ്റോക്ക് എല്ലാം ✏️ അമർത്തി ഇവിടെത്തന്നെ മാറ്റാം. പ്രത്യേകം വെക്കാത്തവയ്ക്ക് '+P().disc+'%.</div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="search" id="sik2MQ" value="'+E(window.__sik2q||'')+'" placeholder="പേര് തിരയുക…" style="max-width:260px"><span style="font-size:12.5px">സാധാരണ നിരക്ക്: <input type="number" id="sik2Disc" value="'+E(P().disc)+'" min="0" max="100" style="width:70px"> % <button type="button" class="btn" id="sik2DiscSave" style="padding:4px 10px">Save</button></span></div>'+
    '<div class="tablewrap"><table class="tbl" id="sik2MT"><thead><tr><th>Medicine</th><th style="text-align:right">ബോട്ടിൽ പ്രൈസ് ₹</th><th style="text-align:right">ടാബ്</th><th style="text-align:right">ടാബ് ₹</th><th>കൊടുക്കേണ്ടത്</th><th style="text-align:right">വിൽക്കുന്ന ₹</th><th>Stock</th><th></th></tr></thead><tbody>'+
-   rows.map((r,i)=>{const sp=r.e&&r.e.spec,u=medRule(r.name,today),noRate=!sp||!(sp.rate>0||sp.per>0);return '<tr data-n="'+E(nk(r.name+' '+(r.e?r.e.names.join(' '):'')))+'"><td><b>'+E(r.name)+'</b>'+(noRate?'<div style="font-size:11px;color:#b54708">⚠ Sikanjabeen വില ചേർത്തിട്ടില്ല</div>':'')+'</td><td style="text-align:right">'+(sp&&sp.rate?rs(sp.rate):'—')+'</td><td style="text-align:right">'+(sp&&sp.tabs?sp.tabs:r.m&&packOf(r.m.unit)?packOf(r.m.unit).n:'—')+'</td><td style="text-align:right">'+(sp&&sp.per?rs(sp.per):'—')+'</td><td><b>'+(u.t==='rs'?(sp&&sp.tabs>1?rs(u.v*sp.tabs)+' / bottle':rs(u.v)+' / '+(r.m&&packOf(r.m.unit)?packOf(r.m.unit).type:'each')):N(u.v)+'%')+'</b></td><td style="text-align:right">'+(r.m?rs(r.m.price):'—')+'</td><td style="font-size:12px">'+E(stockTxt(r))+'</td><td><button type="button" class="btn" data-sik2me="'+i+'" style="padding:3px 9px">✏️</button></td></tr>';}).join('')+'</tbody></table></div>';
+   rows.map((r,i)=>{const sp=r.e&&r.e.spec,u=medRule(r.name,today),noRate=!sp||!(sp.rate>0||sp.per>0);return '<tr data-n="'+E(nk(r.name+' '+(r.e?r.e.names.join(' '):'')))+'"><td><b>'+E(r.name)+'</b>'+(noRate?'<div style="font-size:11px;color:#b54708">⚠ Sikanjabeen വില ചേർത്തിട്ടില്ല</div>':'')+'</td><td style="text-align:right">'+(sp&&sp.rate?rs(sp.rate):'—')+'</td><td style="text-align:right">'+(sp&&sp.tabs?sp.tabs:r.m&&packOf(r.m.unit)?packOf(r.m.unit).n:'—')+'</td><td style="text-align:right">'+(sp&&sp.per?rs(sp.per):'—')+'</td><td><b>'+(u.t==='rs'?(sp&&sp.tabs>1?rs(u.v*sp.tabs)+' / '+(r.m&&/strip/i.test(r.m.unit||'')?'strip':'bottle'):rs(u.v)+' / '+(r.m&&packOf(r.m.unit)?packOf(r.m.unit).type:'each')):N(u.v)+'%')+'</b></td><td style="text-align:right">'+(r.m?rs(r.m.price):'—')+'</td><td style="font-size:12px">'+E(stockTxt(r))+'</td><td><button type="button" class="btn" data-sik2me="'+i+'" style="padding:3px 9px">✏️</button></td></tr>';}).join('')+'</tbody></table></div>';
  }
  function medFilter(){const q=nk(window.__sik2q);document.querySelectorAll('#sik2MT tbody tr').forEach(tr=>tr.style.display=!q||tr.dataset.n.includes(q)?'':'none');}
  // V217: one plain form — how it comes, how many inside, MRP, what the company takes, what arrived today
@@ -7714,10 +7720,10 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   document.getElementById('sik2FT').parentElement.style.display=f.type==='piece'?'none':'';
   T('sik2FTL','How many tablets / capsules in one '+one);T('sik2FRL','MRP of one '+one+' ₹');
   document.getElementById('sik2FGw').style.display=f.n>1?'':'none';T('sik2FGL','How do you give it to patients?');
-  const gb=document.querySelectorAll('#sik2Ov [data-seg="give"] button');if(gb[0].textContent!=='Full '+one+' only')gb[0].textContent='Full '+one+' only';if(gb[1].textContent!=='By tablet count')gb[1].textContent='By tablet count';
+  const gb=document.querySelectorAll('#sik2Ov [data-seg="give"] button');if(gb[0].textContent!=='Full '+one+' only')gb[0].textContent='Full '+one+' only';const gl=f.type==='strip'?'Full or cut strip':'By tablet count';if(gb[1].textContent!==gl)gb[1].textContent=gl;
   T('sik2FCL','Company takes for one '+one);T('sik2FA2L',Up(many)+' received today');T('sik2FLL','Low alert ('+many+')');
   const c=f.co==='rs'?N(f.cv):f.mrp*N(f.cv)/100;
-  document.getElementById('sik2FSum').innerHTML=f.mrp>0?'1 '+one+': sold '+rs(f.mrp)+' · company '+rs(c)+' · clinic '+rs(f.mrp-c)+(f.give==='loose'?'<br>1 tablet: '+rs(f.mrp/f.n):'')+(f.add>0?'<br>'+f.add+' '+(f.add===1?one:many)+' received: company value '+rs(c*f.add):''):'Enter the MRP';
+  document.getElementById('sik2FSum').innerHTML=f.mrp>0?'1 '+one+': sold '+rs(f.mrp)+' · company '+rs(c)+' · clinic '+rs(f.mrp-c)+(f.give==='loose'?'<br>1 '+(f.type==='strip'?'capsule / tablet':'tablet')+': sold '+rs(f.mrp/f.n)+' · company '+rs(c/f.n):'')+(f.add>0?'<br>'+f.add+' '+(f.add===1?one:many)+' received: company value '+rs(c*f.add):''):'Enter the MRP';
   const r=F.i>=0?window.__sik2rows[F.i]:null;T('sik2FNow',r&&r.m?'Stock now: '+(has(r.m.stockQty)?Math.round(N(r.m.stockQty)/F.st.per*10)/10+' '+many:'not entered yet'):'');
  }
  async function medSave(i){
@@ -7744,7 +7750,7 @@ article.v155-doc.v155-done{border-left-color:#9f1239!important;background:#fff1f
   const per=loose||keepLegacy?f.n:1; // stock units in one pack
   if(packCh){
    const packs=has(m.stockQty)?N(m.stockQty)/st.per:null;
-   if(loose){m.unit='tablet';m.price=Math.round(f.mrp/f.n*10000)/10000;m.tabsPerBottle=f.n;m.bottlePrice=f.mrp;m.tabRate=1;}
+   if(loose){m.unit=f.type==='strip'?'tablet (strip)':'tablet';m.price=Math.round(f.mrp/f.n*10000)/10000;m.tabsPerBottle=f.n;m.bottlePrice=f.mrp;m.tabRate=1;}
    else{m.unit=f.n>1?f.type+' of '+f.n:f.type;m.price=f.mrp;delete m.tabsPerBottle;delete m.bottlePrice;m.tabRate=1;}
    if(packs!=null)m.stockQty=r2(packs*per);
   }else if(mrpCh){m.price=loose?Math.round(f.mrp/f.n*10000)/10000:f.mrp;if(loose||keepLegacy)m.bottlePrice=f.mrp;}
@@ -8809,7 +8815,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   o.price=r.p!=null&&r.p!==''?N(r.p):rule&&rule.overridePrice?N(rule.price):m&&N(m.price)>0?N(m.price):N(rule&&rule.price);
   const lm=/\b0\s*\/\s*\d+/.test(nm);o.ml=/ml/i.test(o.unit)||lm;
   let a=null;if(rule&&rule.qty!==undefined)a=rule.qty;else if(/\bX\s*1\b/i.test(nm))a=1;else if(!o.ml)a=calculateCourseQty(r.d,r.y,o.unit,nm+' '+(r.i||''));
-  if(a!=null&&!packOf(o.unit)&&!(rule&&rule.qty!==undefined)){const w=/WEEK/i.test(r.i),al=/ALTERNATE|EVERY OTHER/i.test(r.i);if(/\bVIT\w*\.?\s*D/i.test(nm)&&w)a=1;else if(w)a=Math.ceil(N(r.y)/7)*(a/Math.max(1,N(r.y)));else if(al)a=Math.ceil(a/2);}
+  if(a!=null&&!packOf(o.unit)&&!/\(strip\)/i.test(o.unit||'')&&!(rule&&rule.qty!==undefined)){const w=/WEEK/i.test(r.i),al=/ALTERNATE|EVERY OTHER/i.test(r.i);if(/\bVIT\w*\.?\s*D/i.test(nm)&&w)a=1;else if(w)a=Math.ceil(N(r.y)/7)*(a/Math.max(1,N(r.y)));else if(al)a=Math.ceil(a/2);}
   o.auto=a==null?1:a;o.need=o.ml&&!lm;
   o.qty=lm?1:N(r.q)>0?N(r.q):o.auto;
   if(!(o.price>0))o.warn='rate';else if(o.need&&!(N(r.q)>0))o.warn='ml';else if(!o.ml&&a==null&&/^\s*\d+\s*-\s*\d+\s*-\s*\d+\s*$/.test(r.d)&&!N(r.y)&&!N(r.q))o.warn='days';
