@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V218 patient photos</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V219 patient photos</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3971,6 +3971,7 @@ window.addFeeRecord=function(info){
  const DEFSPEC={};SPEC.forEach(s=>{DEFSPEC[norm(s[0].split('|')[0])]={rate:s[1],tabs:s[2],per:s[3]};});
  const parse=ls=>ls.map(l=>{const p=String(l).split('|').map(x=>x.trim()).filter(Boolean);let spec=null;const names=[];p.forEach(t=>{const m=SPECRE.exec(t);if(m)spec={rate:Number(m[1]),tabs:Number(m[2]),per:Number(m[3]||0)};else names.push(t);});
   if(!spec&&names[0])spec=DEFSPEC[norm(names[0])]||null;
+  if(spec&&spec.rate>0&&spec.tabs>0)spec={...spec,per:spec.rate/spec.tabs}; // V219: exact tablet price, not the rounded one in the rate list
   return {name:names[0],keys:names.map(norm).filter(Boolean),spec};}).filter(e=>e.name);
  function match(entries,name){const n=norm(name);let best=null,bl=0;for(const e of entries)for(const k of e.keys){if(n.startsWith(k)&&k.length>bl){best=e;bl=k.length;}}return best;}
  const rnd=v=>Math.round(v*100)/100;
@@ -4007,7 +4008,7 @@ window.addFeeRecord=function(info){
  }
  window.skuCompute=compute;
  window.skuEntries=()=>lines().map((l,i)=>{const names=[];let own=null;String(l).split('|').map(x=>x.trim()).filter(Boolean).forEach(t=>{const m=SPECRE.exec(t);if(m)own=1;else names.push(t);});const e=parse([l])[0];return e?{i,names,spec:e.spec}:null;}).filter(Boolean);
- window.skuSetEntry=(i,names,spec)=>{const ls=lines().slice();const line=names&&names.length?names.join(' | ')+(spec?' | ='+spec.rate+'/'+Math.round(spec.tabs)+(spec.per?'@'+spec.per:''):''):null;if(i<0){if(line)ls.push(line);}else if(line)ls[i]=line;else ls.splice(i,1);data.settings=data.settings||{};data.settings.sikList=ls;data.settings.sikListVer=170;};window.skuCanon=name=>{const e=match(parse(lines()),name);return e?e.name:null;};window.skuNames=()=>parse(lines()).map(e=>e.name);window.skuSpec=name=>{const e=match(parse(lines()),name);return e?(e.spec||{}):null;};
+ window.skuSetEntry=(i,names,spec)=>{const ls=lines().slice();const line=names&&names.length?names.join(' | ')+(spec?' | ='+spec.rate+'/'+Math.round(spec.tabs)+(spec.per?'@'+Math.round(spec.per*10000)/10000:''):''):null;if(i<0){if(line)ls.push(line);}else if(line)ls[i]=line;else ls.splice(i,1);data.settings=data.settings||{};data.settings.sikList=ls;data.settings.sikListVer=170;};window.skuCanon=name=>{const e=match(parse(lines()),name);return e?e.name:null;};window.skuNames=()=>parse(lines()).map(e=>e.name);window.skuSpec=name=>{const e=match(parse(lines()),name);return e?(e.spec||{}):null;};
  function current(){
   const mode=document.getElementById('skuMode').value;
   const d=document.getElementById('skuDate').value,m=document.getElementById('skuMonth').value;
@@ -5671,7 +5672,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='218';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='219';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
