@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V206 English for doctors</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V207 menu order</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5652,7 +5652,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='206';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='207';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8752,7 +8752,8 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const blocked=()=>document.querySelector('.v204-ov,.modal-overlay,#authOverlay:not([style*="none"])')&&!!(document.querySelector('.v204-ov')||[...document.querySelectorAll('.modal-overlay,#authOverlay')].some(x=>x.offsetParent||getComputedStyle(x).display!=='none'));
  document.addEventListener('keydown',e=>{
   if(!sec.classList.contains('active')||blocked())return;
-  if(e.altKey&&!e.ctrlKey&&e.code==='KeyN'){e.preventDefault();newCase();return;}
+  if((e.altKey!==e.ctrlKey)&&!e.shiftKey&&e.code==='KeyN'){ // Ctrl+N reaches the page only in the installed app window
+   e.preventDefault();newCase();return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){if(e.code==='KeyF'){e.preventDefault();pan='';openPan('fu');return;}if(e.code==='KeyS'){e.preventDefault();pan='';openPan('search');return;}}
   if(e.key==='Escape'){if(sg)closeS();else if(pan){pan='';drawPan();}return;}
   const t=e.target;if(!root.contains(t))return;
@@ -8829,4 +8830,18 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 })();
 </script>
 
+<script>
+/* V207: the Owner's own top-bar order. Packaging and Medicine Sale move to the ☰ menu. Staff and doctor logins keep theirs. */
+(function(){
+ const top=document.querySelector('header.top'),more=document.getElementById('navMore'),wrap=top&&top.querySelector('.scheduler-nav-wrap');if(!wrap||!more)return;
+ const get=t=>top.querySelector('button[data-tab="'+t+'"]'),MAIN=['dashboard','rx','bill','reports','dispenser','online','meds'],MENU=['packaging','msale'];
+ const bar=wrap.parentNode,home=[...bar.querySelectorAll('button[data-tab]')].filter(e=>!more.contains(e)&&!wrap.contains(e)).map(e=>e.dataset.tab),menu0=[...more.children].filter(e=>e.matches('button[data-tab]')).map(e=>e.dataset.tab);let on=false;
+ // a button travels together with its count badge
+ const unit=t=>{const b=get(t);return b&&b.parentElement.classList.contains('dispenser-nav-wrap')?b.parentElement:b;};
+ const css=document.createElement('style');css.textContent='.nav-more .dispenser-nav-wrap{display:flex;width:100%}.nav-more .dispenser-nav-wrap button{width:100%;text-align:left;padding:12px 14px;font-size:15px}.nav-more .dispenser-nav-badge{top:50%;right:12px;transform:translateY(-50%)}';document.head.appendChild(css);
+ function put(main,menu){for(const t of main){const b=unit(t);if(b)bar.insertBefore(b,wrap);}for(const t of menu.slice().reverse()){const b=unit(t);if(b)more.insertBefore(b,more.firstChild);}}
+ function tick(){const w=window.misriyyaRole==='owner';if(w===on||(!w&&!window.misriyyaRole))return;on=w;if(w)put(MAIN,MENU.concat(menu0.filter(t=>!MAIN.includes(t))));else put(home,menu0);}
+ setInterval(tick,500);tick();
+})();
+</script>
 </body></html>
