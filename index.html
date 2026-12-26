@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V223</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V224</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5673,7 +5673,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='223';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='224';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8798,7 +8798,14 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const days0=b=>N(b.courseDays)||N((/(\d+)\s*DAYS?/i.exec(rxOf(b).split('\n').filter(l=>!/^\s*\d+\s*[.,)]/.test(l)).join('\n'))||[])[1]);
  // V210: photos belong to the visit of their date
  const phDay=b=>b.date?dk(b.date):'';
- function histHtml(h,k,p,newestFirst){const L=histHtml0(h).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(h[i]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,!h.slice(i+1).some(z=>phDay(z)===d))+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
+ // V224: everything of one date is shown as one card (display only, the saved records stay as they are)
+ const byDay=h=>{const G=[];for(const b of h){const g=G[G.length-1],d=phDay(b);if(g&&d&&phDay(g[0])===d)g.push(b);else G.push([b]);}return G;};
+ const noteOf=v=>String((v._o?((oMed(v.text)||[v.text])[0]):v._c?v.complaints:(v.complaints||v.diagnosis||(v.prescriptionSnapshot&&(v.prescriptionSnapshot.clinicalNotes||v.prescriptionSnapshot.diagnosis))))||'').trim();
+ const medsOf=v=>v._o&&!oMed(v.text)?[]:lines(v);
+ function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
+  const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
+  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
+ function histHtml(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
  function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
@@ -8855,7 +8862,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function drawPh(){const el=$('p5Ph'),k=S.hk||(S.pt&&S.pt.name?keyOf(S.pt):''),x=k&&window.v210Rest?window.v210Rest(k,S.pt,S.hk?hist(S.hk).map(phDay):[]):'';el.innerHTML=x?'<div class="p5-c"><label>Photos</label>'+x+'</div>':'';if(window.v210Fill)window.v210Fill();}
  function drawH(){drawH0();drawPh();}
  const wide=matchMedia('(min-width:1000px)');wide.addEventListener('change',()=>drawH());
- function drawH0(){const el=$('p5H');const h=S.hk?hist(S.hk):[];$('p5Rep').style.display=h.length?'':'none';const side=!!(h.length||(S.hk&&oWait(S.hk)))&&wide.matches;root.classList.toggle('side',side);sec.classList.toggle('v221s',side);const wt=S.hk&&oWait(S.hk)?'<div class="muted" style="font-size:13px;margin-bottom:5px">പഴയ വിവരങ്ങൾ എടുക്കുന്നു…</div>':'';if(!h.length&&!wt){el.innerHTML='';return;}el.innerHTML='<div class="p5-c">'+wt+'<label>മുൻ സന്ദർശനങ്ങൾ ('+h.length+')</label><div class="p5-h">'+histHtml(h,S.hk,S.pt,side)+'</div></div>';const z=el.querySelector('.p5-h');z.scrollTop=side?0:z.scrollHeight;}
+ function drawH0(){const el=$('p5H');const h=S.hk?hist(S.hk):[];$('p5Rep').style.display=h.length?'':'none';const side=!!(h.length||(S.hk&&oWait(S.hk)))&&wide.matches;root.classList.toggle('side',side);sec.classList.toggle('v221s',side);const wt=S.hk&&oWait(S.hk)?'<div class="muted" style="font-size:13px;margin-bottom:5px">പഴയ വിവരങ്ങൾ എടുക്കുന്നു…</div>':'';if(!h.length&&!wt){el.innerHTML='';return;}el.innerHTML='<div class="p5-c">'+wt+'<label>മുൻ സന്ദർശനങ്ങൾ ('+byDay(h).length+')</label><div class="p5-h">'+histHtml(h,S.hk,S.pt,side)+'</div></div>';const z=el.querySelector('.p5-h');z.scrollTop=side?0:z.scrollHeight;}
  function rowHtml(r,i){const c=calc(r);return '<div class="p5-m'+(r.x?' off':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><input class="f-n" data-f="n" value="'+E(r.n)+'" placeholder="Medicine" autocomplete="off" aria-label="Medicine"><input class="f-t" data-f="t" value="'+E(r.t)+'" placeholder="" autocomplete="off" aria-label="Tab"><input class="f-q" data-f="q" value="'+E(r.q)+'" inputmode="decimal" autocomplete="off" aria-label="Quantity"><input class="f-d" data-f="d" value="'+E(r.d)+'" placeholder="1-0-1" autocomplete="off" aria-label="Repetition"><input class="f-y" data-f="y" value="'+E(r.y)+'" placeholder="Days" inputmode="numeric" autocomplete="off" aria-label="Days"><input class="f-i" data-f="i" value="'+E(r.i)+'" placeholder="Instructions" autocomplete="off" aria-label="Instructions"><span class="a"></span><span class="k"><button type="button" data-x title="വേണ്ട (---X---)">⊘</button><button type="button" data-del title="നീക്കുക">×</button></span></div>';}
  function drawR(){$('p5R').innerHTML='<div class="p5-m hd"><span></span><span>Medicine</span><span>Tab</span><span>Qty</span><span>Repeat</span><span>Days</span><span>Instructions</span><span style="text-align:right">₹</span><span></span></div>'+S.rows.map(rowHtml).join('');S.rows.forEach((_,i)=>upRow(i));drawS();}
  const el=i=>root.querySelector('.p5-m[data-i="'+i+'"]');
@@ -9030,25 +9037,23 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const closeM=()=>{if(mn){mn.remove();mn=null;}};
  const owner=()=>window.misriyyaRole==='owner';
  const rowOf=v=>v._c?(data.consultations||[]).find(c=>String(c.id)===String(v.id)):(data.bills||[]).find(b=>String(b.id)===String(v.id));
- const noteOf=v=>String(v._c?v.complaints:(v.complaints||v.diagnosis||(v.prescriptionSnapshot&&(v.prescriptionSnapshot.clinicalNotes||v.prescriptionSnapshot.diagnosis))||''));
  function visitText(v){const p=S.pt||{},head=[p.name,p.place,p.reg,p.phone].filter(Boolean).join(' · '),d=v.date?fd(v.date):'';
   if(v._o)return [head,d,v.text].filter(Boolean).join('\n');
   const L=lines(v).map((l,j)=>(j+1)+'. '+l);return [head,d,noteOf(v),L.join('\n'),days(v)?days(v)+' DAYS':''].filter(Boolean).join('\n');}
- function openM(btn){const i=Number(btn.dataset.more),h=hist(S.hk),v=h[i];closeM();if(!v)return;
-  const meds=lines(v).length,o=owner(),L=[];const add=(k,t,x)=>L.push('<button type="button" data-m="'+k+'"'+(x?' class="del"':'')+'>'+t+'</button>');
-  if(v._o){if(o)add('old','✎ Edit text / date');}else{if(o&&!v._c)add('bill','✎ Edit medicines / bill');if(o)add('note','📝 Edit complaints');}
-  if(meds)add('use','↻ Use these medicines');
-  add('copy','📋 Copy');
-  if(!v._o&&!v._c){add('prx','🖨 Print prescription');add('pbill','🖨 Print bill');add('wa','WhatsApp');}
-  if(btn.parentNode.querySelector('.ph-add'))add('photo','📷 Add photo');
-  if(o)add('del','🗑 Delete',1);
+ function openM(btn){const g=byDay(hist(S.hk))[Number(btn.dataset.more)];closeM();if(!g)return;
+  const o=owner(),many=g.length>1,L=[],acts=[];const add=(t,fn,del)=>{L.push('<button type="button" data-m="'+acts.length+'"'+(del?' class="del"':'')+'>'+t+'</button>');acts.push(fn);};
+  const bills=g.filter(v=>!v._o&&!v._c),app=g.filter(v=>!v._o),olds=g.filter(v=>v._o),tag=v=>v._o?'old record':v._c?'complaints (no bill)':'bill '+R(savedBillTotal(v));
+  if(o){bills.forEach(v=>add('✎ Edit medicines / bill'+(bills.length>1?' '+R(savedBillTotal(v)):''),()=>(window.ownerEditBill||ownerEditBill)(v.id)));
+   olds.forEach(v=>add('✎ Edit text / date',()=>editOld(v)));
+   let nt=app.filter(v=>noteOf(v));if(!nt.length&&app.length)nt=[app[app.length-1]];nt.forEach(v=>add('📝 Edit complaints'+(nt.length>1?' ('+tag(v)+')':''),()=>editNote(v)));}
+  const med=g.filter(v=>medsOf(v).length);if(med.length)add('↻ Use these medicines',()=>med.forEach(v=>repeat(v)));
+  add('📋 Copy',()=>navigator.clipboard.writeText(g.map(visitText).join('\n\n')).then(()=>say('✓ Copy ചെയ്തു.'),()=>say('Copy ചെയ്യാനായില്ല.',true)));
+  const b=bills[bills.length-1];if(b){add('🖨 Print prescription',()=>print(b.id,'rx'));add('🖨 Print bill',()=>print(b.id,'bill'));add('WhatsApp',()=>wa(b.id));}
+  const ph=btn.parentNode.querySelector('.ph-add');if(ph)add('📷 Add photo',()=>ph.click());
+  if(o)g.forEach(v=>add('🗑 Delete'+(many?' '+tag(v):''),()=>delVisit(v),1));
   mn=document.createElement('div');mn.className='p5-menu';mn.innerHTML=L.join('');document.body.appendChild(mn);
   const r=btn.getBoundingClientRect();mn.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-mn.offsetHeight-8))+'px';mn.style.left=Math.max(8,r.right-mn.offsetWidth)+'px';
-  const ph=btn.parentNode.querySelector('.ph-add');
-  mn.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;closeM();const k=b.dataset.m;
-   if(k==='use')repeat(v);else if(k==='copy')navigator.clipboard.writeText(visitText(v)).then(()=>say('✓ Copy ചെയ്തു.'),()=>say('Copy ചെയ്യാനായില്ല.',true));
-   else if(k==='prx')print(v.id,'rx');else if(k==='pbill')print(v.id,'bill');else if(k==='wa')wa(v.id);else if(k==='photo')ph.click();
-   else if(k==='bill')(window.ownerEditBill||ownerEditBill)(v.id);else if(k==='note')editNote(v);else if(k==='old')editOld(v);else if(k==='del')delVisit(v);});}
+  mn.addEventListener('click',e=>{const x=e.target.closest('[data-m]');if(!x)return;closeM();acts[Number(x.dataset.m)]();});}
  function editor(title,date,text,onSave){if(ed)ed.remove();ed=document.createElement('div');ed.className='p5-ed';
   ed.innerHTML='<div><b>'+title+'</b>'+(date!=null?'<input type="date" value="'+E(date)+'">':'')+'<textarea rows="14">'+E(text)+'</textarea><span><button type="button" class="p5-b pr" data-e="ok">Save</button><button type="button" class="p5-b" data-e="no">Cancel</button></span></div>';
   sec.appendChild(ed);ed.querySelector('textarea').focus();
