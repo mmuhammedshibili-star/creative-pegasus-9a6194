@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V226</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V227</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2770,7 +2770,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     try{if(window.v203Body)body=window.v203Body(body);}catch(_){}
     let token=localStorage.getItem(ACCESS_KEY);if(!token){loadCache=null;throw new Error('Cloud login ആവശ്യമുണ്ട്. വീണ്ടും login ചെയ്ത് ശ്രമിക്കുക.');}
     const isLoad=!!(body&&body.action==='load'&&body.since===undefined);
-    const sub=isLoad?tokenSub(token):'';
+    const sub=isLoad?tokenSub(token):'';if(isLoad&&window.v226Sub!==sub){window.v226Sub=sub;window.v226Live=null;}
     if(isLoad&&loadCache&&loadCache.sub!==sub)loadCache=null;
     let sendBody=body;
     if(isLoad){sendBody=Object.assign({},body,{wantHashes:true});if(loadCache){sendBody.since=loadCache.rev;if(loadCache.hashes)sendBody.have=loadCache.hashes;}}
@@ -2779,7 +2779,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     if(result.resp.status===401&&await refreshToken()){token=localStorage.getItem(ACCESS_KEY);result=await send(token);}
     if(!result.resp.ok||result.j.ok===false){const e=new Error(result.j.error||'Cloud request failed ('+result.resp.status+')');e.status=result.resp.status;e.conflict=!!result.j.conflict;throw e;}
     if(isLoad){
-      const j=result.j;
+      const j=result.j;if(j.live&&j.live.myAppts)window.v226Live=j.live;
       if(j.unchanged&&loadCache){result.j=JSON.parse(loadCache.text);if(j.live)result.j.settings=Object.assign({},result.j.settings,j.live);}
       else if(j.delta&&loadCache){
         // Egress saver: server sent only the bills that changed since this device's copy; rebuild the full list.
@@ -5680,7 +5680,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='226';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='227';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8793,14 +8793,14 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  // A and B share one number series, so A3806 and B3806 are the same patient
  const keyOf=x=>{const r=rg(x&&x.reg),m=/^[AB](\d+)$/.exec(r);return m?'#'+Number(m[1]):r?'r'+r:digits(x&&x.phone)?'p'+digits(x.phone).slice(-10):'n'+String(x&&x.name||'').trim().toLowerCase();};
  const mineV=b=>{const d=window.misriyyaDoctor;return !d||String(b.doctorId||'')===String(d.id);};
- const given=()=>{const d=window.misriyyaDoctor;if(!d)return [];const have=new Set((data.bills||[]).map(b=>String(b.id)));return ((window.dispenserClinicSettings&&window.dispenserClinicSettings()||{}).apptHistory||[]).filter(b=>b&&!have.has(String(b.id)));};
+ const given=()=>{const d=window.misriyyaDoctor;if(!d)return [];const have=new Set((data.bills||[]).map(b=>String(b.id)));return ((window.v226Live||{}).apptHistory||[]).filter(b=>b&&!have.has(String(b.id)));};
  const visits=()=>[...given(),...(data.bills||[]).filter(b=>b&&!b.saleOnly&&b.kind!=='fee'&&!b.newCase&&mineV(b)),...(data.consultations||[]).filter(mineV).map(c=>Object.assign({},c,{_c:true,date:c.createdAt||c.date,complaints:c.clinicalNotes||''}))];
  function plist(){const m=new Map();for(const b of visits()){const k=keyOf(b);if(k==='n')continue;const o=m.get(k)||{k,n:0,at:''};o.n++;const nw=String(b.date||'')>=o.at;
    for(const f of ['name','age','sex','place','phone','reg'])if(b[f]&&(nw||!o[f]))o[f]=b[f];if(nw){o.at=String(b.date||'');o.type=caseTypeOf(b);o.fu=b.followupDate||'';}m.set(k,o);}
   for(const r of OLD.values()){const k=r.patient_key;let o=m.get(k);if(!o&&k[0]==='p')o=[...m.values()].find(x=>same(x,r));if(o)o.n+=r.n;else m.set(k,{k,n:r.n,at:r.last_date||'',name:r.name,age:r.age,sex:r.sex,place:r.place,phone:r.phone,reg:r.reg,type:registrationInfo(r.reg).type==='online'?'online':'offline',fu:''});}
   return [...m.values()].sort((a,b)=>b.at.localeCompare(a.at));}
  const tm=v=>v?new Date(v).getTime()||0:0;
- const givenOld=()=>{if(!window.misriyyaDoctor)return;for(const r of ((window.dispenserClinicSettings&&window.dispenserClinicSettings()||{}).apptOld||[]))OLD.set(r.patient_key,r);};
+ const givenOld=()=>{if(!window.misriyyaDoctor)return;for(const r of ((window.v226Live||{}).apptOld||[]))OLD.set(r.patient_key,r);};
  const hist=k=>(givenOld(),[...visits().filter(b=>keyOf(b)===k),...oldV(k)].sort((a,b)=>tm(a.date)-tm(b.date)));
  function nextNo(){let mx=0;for(const b of [...(data.bills||[]),...(data.consultations||[])]){const m=/^[AB](\d{1,5})$/.exec(rg(b&&b.reg));if(m)mx=Math.max(mx,Number(m[1]));}return mx+1;}
  const rxOf=b=>b._o?((oMed(b.text)||[])[1]||b.text):String(b.prescriptionText||b.sourceText||(b.prescriptionSnapshot&&b.prescriptionSnapshot.sourceText)||'');
@@ -9670,22 +9670,21 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  const wasSeen=(e,S)=>e.reg?S.has(window.v205Key(e)):S.has('n|'+String(e.name||'').trim().toUpperCase()+'|'+String(e.phone||'').replace(/\D/g,'').slice(-10));
  const done=new Set();
  function list(){const t=localDateKey(new Date()),me=doc();
-  const src=me?(sett().myAppts||[]):(window.v113Entries?window.v113Entries():[]);
+  const src=me?((window.v226Live||{}).myAppts||[]):(window.v113Entries?window.v113Entries():[]);
   const S=seen(),seenIds=new Set();
   return src.filter(e=>{const k=e.src+e.id;if(seenIds.has(k))return false;seenIds.add(k);return e.date===t&&e.status!=='cancelled'&&e.status!=='completed'&&!done.has(k)&&!wasSeen(e,S);}).sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));}
  const css=document.createElement('style');css.textContent='.v226{margin:12px 0;padding:14px 16px}.v226 h3{margin:0 0 4px;font-size:17px}.v226-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid #e3eae7;padding:9px 0}.v226-r>div{min-width:180px;flex:1}.v226-r small{color:#5b6b66}.v226 select{width:auto!important}.v226 button,.v226 select{font:inherit;font-size:14px;padding:7px 11px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v226 button.pr{background:#0f766e;border-color:#0f766e;color:#fff}';
  document.head.appendChild(css);
- function card(){const sec=$('dashboard');if(!sec)return;let el=$('v226Today');
+ function card(){const sec=$(doc()?'docappt':'dashboard');if(!sec)return;let el=$('v226Today');
   if(!owner()&&!doc()){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='v226Today';el.className='card v226';}
-  const w=$('staffWelcomeCard');
-  if(doc()&&w&&w.parentNode===sec){if(w.nextElementSibling!==el)w.insertAdjacentElement('afterend',el);}else if(sec.firstElementChild!==el)sec.insertBefore(el,sec.firstChild);
+  if(sec.firstElementChild!==el)sec.insertBefore(el,sec.firstChild);
   const L=list(),D=doctors();
-  const sig=JSON.stringify([owner(),L.map(e=>[e.src,e.id,e.time,e.name,e.reg,e.doctorId,e.kind]),D.map(d=>d.id)]);if(el.dataset.s===sig)return;
+  const sig=JSON.stringify([owner(),state,L.map(e=>[e.src,e.id,e.time,e.name,e.reg,e.doctorId,e.kind]),D.map(d=>d.id)]);if(el.dataset.s===sig)return;
   if(el.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;el.dataset.s=sig;
   el.innerHTML="<h3>Today's appointments ("+L.length+')</h3>'+(L.length?L.map((e,i)=>'<div class="v226-r"><div><b>'+(e.time?E(formatAppointmentTime(e.time))+' · ':'')+E(e.name)+'</b><br><small>'+E([e.reg,e.kind,e.place,e.phone].filter(Boolean).join(' · '))+'</small></div>'+
    (owner()&&D.length?'<select data-dr="'+i+'" aria-label="Doctor"><option value="">Dr. Shibili</option>'+D.map(d=>'<option value="'+E(d.id)+'"'+(String(d.id)===String(e.doctorId)?' selected':'')+'>'+E(d.name)+'</option>').join('')+'</select>':'')+
-   '<button type="button" class="pr" data-c="'+i+'">Consult</button><button type="button" data-ok="'+i+'">✓ Consultation done</button></div>').join(''):'<small>No appointments waiting.</small>');
+   '<button type="button" class="pr" data-c="'+i+'">Consult</button><button type="button" data-ok="'+i+'">✓ Consultation done</button></div>').join(''):'<small>'+(state||'No appointments waiting.')+'</small>');
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>window.v205Start(L[Number(b.dataset.c)]));
   el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>finish(L[Number(b.dataset.ok)],b));
   el.querySelectorAll('[data-dr]').forEach(x=>x.onchange=()=>{assign(L[Number(x.dataset.dr)],x.value);x.blur();el.dataset.s='';card();});}
@@ -9700,9 +9699,10 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   else{const b=nc(e.id);if(b){b.apptDone=new Date().toISOString();b.apptSetAt=b.apptDone;save();}else done.add(e.src+e.id);}
   const el=$('v226Today');if(el)el.dataset.s='';card();}
  window.v226={card,list};
- // a doctor's phone looks for new appointments every 5 minutes while the dashboard is open
- let at=Date.now();setInterval(()=>{if(doc()&&!document.hidden&&document.querySelector('#dashboard.active')&&Date.now()-at>=300000&&window.refreshDispenserQueue){at=Date.now();Promise.resolve(window.refreshDispenserQueue()).then(card).catch(()=>{});}},15000);
- setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');if(a&&a.id==='dashboard'&&window.misriyyaRole)card();}catch(x){console.warn('v226',x);}},1000);
+ let was=false,state='';
+ function loadAppts(){state='Loading…';Promise.resolve(window.dispenserCall({action:'load',wantAppts:true})).then(()=>{state='';},()=>{state='Could not load. Check internet and open again.';}).then(()=>{const el=$('v226Today');if(el)el.dataset.s='';card();});}
+ setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');const now=!!(doc()&&a&&a.id==='docappt');if(now&&!was&&window.dispenserCall)loadAppts();was=now;
+  if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'dashboard'))card();}catch(x){console.warn('v226',x);}},1000);
 })();
 </script>
 </body></html>
