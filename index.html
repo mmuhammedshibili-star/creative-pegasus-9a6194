@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V228</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V229</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2779,7 +2779,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     if(result.resp.status===401&&await refreshToken()){token=localStorage.getItem(ACCESS_KEY);result=await send(token);}
     if(!result.resp.ok||result.j.ok===false){const e=new Error(result.j.error||'Cloud request failed ('+result.resp.status+')');e.status=result.resp.status;e.conflict=!!result.j.conflict;throw e;}
     if(isLoad){
-      const j=result.j;if(j.live&&j.live.myAppts)window.v226Live=j.live;
+      const j=result.j;
       if(j.unchanged&&loadCache){result.j=JSON.parse(loadCache.text);if(j.live)result.j.settings=Object.assign({},result.j.settings,j.live);}
       else if(j.delta&&loadCache){
         // Egress saver: server sent only the bills that changed since this device's copy; rebuild the full list.
@@ -3551,6 +3551,12 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   window.dispenserRemoteBills=()=>remoteBills;
   window.dispenserClinicSettings=()=>clinicSettings;
   window.dispenserCall=function(body){return rawRequest(body);};
+  // V229: small direct database calls (only the answer travels, no edge function)
+  window.clinicRpc=async function(fn,args){
+    const go=()=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+localStorage.getItem(ACCESS_KEY)},body:JSON.stringify(args||{})});
+    let r=await go();if(r.status===401&&await refreshToken())r=await go();
+    if(!r.ok)throw new Error('Cloud request failed ('+r.status+')');return r.json();
+  };
   window.dispenserLoadRemote=async function(){const r=await rawRequest({action:'load'});remoteBills=keepCases(r.bills);try{updateNavBadges();}catch(_){}return remoteBills;};
   function toast(text,kind,retry){
     let t=document.getElementById('dispenserToast');if(!t){t=document.createElement('div');t.id='dispenserToast';document.body.appendChild(t);}
@@ -5680,7 +5686,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='228';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='229';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8908,7 +8914,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function follow(k){if(!okDrop())return;const p=plist().find(x=>x.k===k);if(!p)return;S=fresh();S.hk=k;S.pt={name:p.name||'',age:p.age||'',sex:p.sex||'',place:p.place||'',phone:p.phone||'',reg:p.reg||'',type:p.type==='online'||p.type==='counselling'?p.type:'offline'};pan='';view=null;msg=null;drawPan();draw();keepDraft();setTimeout(()=>$('p5CC').focus(),30);}
  window.v205Follow=k=>{showTab('rx');follow(k);};
  window.v205Key=keyOf;
- window.v205Start=e=>{showTab('rx');const x=e.reg&&plist().find(o=>o.k===keyOf(e));
+ window.v205Start=e=>{showTab('rx');givenOld();const x=e.reg&&plist().find(o=>o.k===keyOf(e));
   if(x)follow(x.k);else{if(!okDrop())return;S=fresh();S.isNew=true;S.pt={name:String(e.name||'').toUpperCase(),age:e.age||'',sex:e.sex||'',place:e.place||'',phone:e.phone||'',type:e.caseType==='offline'?'offline':'online',reg:e.reg||(window.misriyyaDoctor?window.v155NextReg('offline'):'A'+nextNo())};pan='';view=null;msg=null;drawPan();}
   if(window.misriyyaRole==='owner')S.dr=e.doctorId||'';draw();keepDraft();};
  function okPt(){const p=S.pt;if(!String(p.name).trim()){$('p5_name').focus();return say('പേര് എഴുതുക.',true);}p.name=p.name.trim().toUpperCase();p.place=String(p.place||'').trim();S.ed=false;msg=null;draw();keepDraft();$('p5CC').focus();}
@@ -9682,10 +9688,11 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   const L=list(),D=doctors();
   const sig=JSON.stringify([owner(),state,L.map(e=>[e.src,e.id,e.time,e.name,e.reg,e.doctorId,e.kind]),D.map(d=>d.id)]);if(el.dataset.s===sig)return;
   if(el.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;el.dataset.s=sig;
-  el.innerHTML="<h3>Today's appointments ("+L.length+')</h3>'+(L.length?L.map((e,i)=>'<div class="v226-r"><div><b>'+(e.time?E(formatAppointmentTime(e.time))+' · ':'')+E(e.name)+'</b><br><small>'+E([e.reg,e.kind,e.place,e.phone].filter(Boolean).join(' · '))+'</small></div>'+
+  el.innerHTML="<h3>Today's appointments ("+L.length+')'+(doc()?' <button type="button" data-re aria-label="Refresh">↻ Refresh</button>':'')+'</h3>'+(L.length?L.map((e,i)=>'<div class="v226-r"><div><b>'+(e.time?E(formatAppointmentTime(e.time))+' · ':'')+E(e.name)+'</b><br><small>'+E([e.reg,e.kind,e.place,e.phone].filter(Boolean).join(' · '))+'</small></div>'+
    (owner()&&D.length?'<select data-dr="'+i+'" aria-label="Doctor"><option value="">Dr. Shibili</option>'+D.map(d=>'<option value="'+E(d.id)+'"'+(String(d.id)===String(e.doctorId)?' selected':'')+'>'+E(d.name)+'</option>').join('')+'</select>':'')+
    '<button type="button" class="pr" data-c="'+i+'">Consult</button><button type="button" data-ok="'+i+'">✓ Consultation done</button></div>').join(''):'<small>'+(state||'No appointments waiting.')+'</small>');
-  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>window.v205Start(L[Number(b.dataset.c)]));
+  el.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>loadAppts(true));
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>consult(L[Number(b.dataset.c)],b));
   el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>finish(L[Number(b.dataset.ok)],b));
   el.querySelectorAll('[data-dr]').forEach(x=>x.onchange=()=>{assign(L[Number(x.dataset.dr)],x.value);x.blur();el.dataset.s='';card();});}
  const nc=id=>(data.bills||[]).find(b=>String(b.id)===String(id));
@@ -9699,9 +9706,24 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   else{const b=nc(e.id);if(b){b.apptDone=new Date().toISOString();b.apptSetAt=b.apptDone;save();}else done.add(e.src+e.id);}
   const el=$('v226Today');if(el)el.dataset.s='';card();}
  window.v226={card,list};
- let was=false,state='';
- function loadAppts(){state='Loading…';Promise.resolve(window.dispenserCall({action:'load',wantAppts:true})).then(()=>{state='';},()=>{state='Could not load. Check internet and open again.';}).then(()=>{const el=$('v226Today');if(el)el.dataset.s='';card();});}
- setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');const now=!!(doc()&&a&&a.id==='docappt');if(now&&!was&&window.dispenserCall)loadAppts();was=now;
+ let was=false,state='',at=0,busy=false;
+ const redraw=()=>{const el=$('v226Today');if(el)el.dataset.s='';card();};
+ // the list is fetched when the doctor opens Appointments (again only after 2 minutes, or with ↻)
+ async function loadAppts(force){const old=window.v226Live;if(busy||(!force&&old&&Date.now()-at<120000))return;busy=true;state='Loading…';redraw();
+  try{const r=await window.clinicRpc('clinic_my_appts');const o=window.v226Live||{};window.v226Live={myAppts:(r&&r.myAppts)||[],apptHistory:o.apptHistory||[],apptOld:o.apptOld||[],h:o.h||{}};at=Date.now();state='';}
+  catch(x){state='Could not load. Check internet and tap ↻.';}
+  busy=false;redraw();}
+ // a patient's history is fetched only when that patient is consulted
+ async function consult(e,btn){
+  if(doc()){const L=window.v226Live||{},k=e.src+e.id;L.h=L.h||{};
+   if(!L.h[k]){btn.disabled=true;btn.textContent='Loading…';
+    try{const r=await window.clinicRpc('clinic_my_appt_history',{p_src:e.src,p_id:String(e.id)})||{};
+     const add=(have,more,key)=>{const m=new Map((have||[]).map(x=>[String(x[key]),x]));(more||[]).forEach(x=>m.set(String(x[key]),x));return [...m.values()];};
+     L.apptHistory=add(L.apptHistory,r.apptHistory,'id');L.apptOld=add(L.apptOld,r.apptOld,'patient_key');L.h[k]=1;}
+    catch(x){alert('Old history could not load. Check internet.');btn.disabled=false;btn.textContent='Consult';return;}
+    btn.disabled=false;btn.textContent='Consult';}}
+  window.v205Start(e);}
+ setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');const now=!!(doc()&&a&&a.id==='docappt');if(now&&(!was||!window.v226Live)&&window.clinicRpc&&!busy&&!state)loadAppts(false);if(!now)state='';was=now;
   if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'scheduler'))card();}catch(x){console.warn('v226',x);}},1000);
 })();
 </script>
