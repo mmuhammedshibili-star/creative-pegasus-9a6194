@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V227</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V228</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5680,7 +5680,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='227';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='228';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9675,7 +9675,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   return src.filter(e=>{const k=e.src+e.id;if(seenIds.has(k))return false;seenIds.add(k);return e.date===t&&e.status!=='cancelled'&&e.status!=='completed'&&!done.has(k)&&!wasSeen(e,S);}).sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));}
  const css=document.createElement('style');css.textContent='.v226{margin:12px 0;padding:14px 16px}.v226 h3{margin:0 0 4px;font-size:17px}.v226-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid #e3eae7;padding:9px 0}.v226-r>div{min-width:180px;flex:1}.v226-r small{color:#5b6b66}.v226 select{width:auto!important}.v226 button,.v226 select{font:inherit;font-size:14px;padding:7px 11px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v226 button.pr{background:#0f766e;border-color:#0f766e;color:#fff}';
  document.head.appendChild(css);
- function card(){const sec=$(doc()?'docappt':'dashboard');if(!sec)return;let el=$('v226Today');
+ function card(){const sec=$(doc()?'docappt':'scheduler');if(!sec)return;let el=$('v226Today');
   if(!owner()&&!doc()){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='v226Today';el.className='card v226';}
   if(sec.firstElementChild!==el)sec.insertBefore(el,sec.firstChild);
@@ -9702,7 +9702,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  let was=false,state='';
  function loadAppts(){state='Loading…';Promise.resolve(window.dispenserCall({action:'load',wantAppts:true})).then(()=>{state='';},()=>{state='Could not load. Check internet and open again.';}).then(()=>{const el=$('v226Today');if(el)el.dataset.s='';card();});}
  setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');const now=!!(doc()&&a&&a.id==='docappt');if(now&&!was&&window.dispenserCall)loadAppts();was=now;
-  if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'dashboard'))card();}catch(x){console.warn('v226',x);}},1000);
+  if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'scheduler'))card();}catch(x){console.warn('v226',x);}},1000);
 })();
 </script>
 </body></html>
