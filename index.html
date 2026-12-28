@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V237</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V238</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -142,6 +142,8 @@
 .cz-n{font-weight:800;font-size:16px;color:#0b141a;line-height:1.25;overflow-wrap:anywhere}
 .cz-n small{font-weight:700;font-size:12.5px;color:#5b6b64;margin-left:6px}
 .cz-t{font-size:12px;color:#667781;margin-top:2px}
+.v238-d{display:inline-block;font-weight:600;font-size:11px;color:#8a9691;margin-left:8px;white-space:nowrap}
+#p5Sv .v238-s{display:flex;align-items:center;gap:6px;font-size:14px}#p5Sv .v238-s select{width:auto!important;margin:0}#p5Sv [data-more]{font:inherit;width:36px;height:36px;padding:0;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#0f766e;font-weight:800}
 .cz-t b{color:#0f7a43}
 .cz-t i{font-style:normal;color:#b54708;font-weight:700}
 .cz-r{text-align:right;flex:none}
@@ -3543,7 +3545,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     const ol=b=>b&&b.online&&typeof b.online==='object'?b.online:{};
     const inP=b=>{const x=ol(b);return !!(x.packaging||x.courierSent);};
     setBadge(list.filter(b=>!b.dispensing?.completed&&!isOnlineBill(b)).length);
-    setTabBadge('online','onlineNavBadge',list.filter(b=>isOnlineBill(b)&&!inP(b)).length,'online bill(s) not yet moved to packaging');
+    setTabBadge('online','onlineNavBadge',list.filter(b=>isOnlineBill(b)&&!ol(b).billSent&&!ol(b).billed&&!inP(b)).length,'online bill(s) not yet sent');
     const seen=new Map();list.forEach(b=>{if(b)seen.set(String(b.id),b);});
     (Array.isArray(window.__sideBills)?window.__sideBills:[]).forEach(b=>{if(b&&b.courierSale)seen.set(String(b.id),b);});
     setTabBadge('packaging','pkgNavBadge',Array.from(seen.values()).filter(b=>(isOnlineBill(b)||b.courierSale)&&inP(b)&&!ol(b).courierSent).length,'parcel(s) waiting to be packed / sent');
@@ -4284,16 +4286,17 @@ window.addFeeRecord=function(info){
     }
     if(kind==='online'){
       const pk=o.packaging||o.courierSent;
-      return (o.billSent&&!o.billed?'<b style="color:#2563eb">✓ Bill sent</b> · ':'')+(o.billed?'<b>✓ Payment done</b>':'<i>Payment pending</i>')+(pk?' · In packaging':'')+(b.date?' · '+esc2(fmtT(b.date)):'');
+      return (o.billSent&&!o.billed?'<b style="color:#2563eb">✓ Bill sent</b> · ':'')+(o.billed?'<b>✓ Payment done</b>':'<i>Payment pending</i>')+(pk?' · In packaging':'');
     }
     if(o.courierSent)return '<b>✓✓ Sent '+esc2(fmtT(o.courierAt))+'</b>';
     if(o.packed)return '<b>✓ Packed '+esc2(fmtT(o.packedAt))+'</b>'+(o.address?'':' · <i>address missing</i>');
     return '<i>To pack</i>'+(o.address?'':' · <i>address missing</i>');
   }
+  const fmtDT=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});};
   function buildSummary(kind,b,key,open){
     const got=paySum(b),m=mLabel(b);
     const s=document.createElement('div');s.className='cz-sum';s.setAttribute('role','button');s.setAttribute('tabindex','0');
-    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+'</div></div>'+
+    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.date?'<span class="v238-d">'+esc2(fmtDT(b.date))+'</span>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+'</div></div>'+
       '<div class="cz-r">'+(got>0?'<div class="cz-a">'+inr(got)+'</div><div class="cz-m">'+esc2(m)+'</div>':'<div class="cz-a none">—</div><div class="cz-m">Bill '+inr(billTotal(b))+'</div>')+'</div><span class="cz-c">'+(open?'▴':'▾')+'</span>';
     return s;
   }
@@ -5699,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='237';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='238';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9705,7 +9708,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
 
  // ---------- earnings card on the dashboard ----------
  let per='month';
- const css=document.createElement('style');css.textContent='.v225{margin:14px 0;padding:14px 16px}.v225 h3{margin:0;font-size:17px}.v225-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}.v225-top span{display:flex;gap:6px;flex-wrap:wrap}.v225 button,.v225-ed button,.v225-row select,.v225-row input,.v225-ed select{font:inherit;padding:7px 10px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v225 button.on,.v225-ed button.pr,.v236 button.pr{background:#0f766e;color:#fff;border-color:#0f766e}.v225 details{border-top:1px solid #e3eae7;padding:8px 0}.v225 summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.v225 summary b:last-child{white-space:nowrap}.v225 table{width:100%;border-collapse:collapse;font-size:14px}.v225 td,.v225 th{padding:5px 4px;text-align:left;border-bottom:1px solid #eef2f0}.v225 small{color:#5b6b66}.v225 .wt{color:#9a5b00}.v225-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.v225-row label{display:flex;gap:6px;align-items:center;font-size:14px;margin:0}.v225-row input{width:78px!important;min-height:0;margin:0}#p5Sv .v225-row label{text-transform:none;font-weight:600;font-size:13px;width:auto}#p5Sv .v225-row select{width:auto!important;margin:0}.v225-ed{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1400;display:flex;align-items:center;justify-content:center;padding:14px}.v225-ed>div{background:#fff;color:#14261f;border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto}.v225-sc{overflow-x:auto}'+
+ const css=document.createElement('style');css.textContent='.v225{margin:14px 0;padding:14px 16px}.v225 h3{margin:0;font-size:17px}.v225-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}.v225-top span{display:flex;gap:6px;flex-wrap:wrap}.v225 button,.v225-ed button,.v225-row select,.v225-row input,.v225-ed select{font:inherit;padding:7px 10px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v225 button.on,.v225-ed button.pr,.v236 button.pr{background:#0f766e;color:#fff;border-color:#0f766e}.v225 details{border-top:1px solid #e3eae7;padding:8px 0}.v225 summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.v225 summary b:last-child{white-space:nowrap}.v225 table{width:100%;border-collapse:collapse;font-size:14px}.v225 td,.v225 th{padding:5px 4px;text-align:left;border-bottom:1px solid #eef2f0}.v225 small{color:#5b6b66}.v225 .wt{color:#9a5b00}.v225-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.v225-row label{display:flex;gap:6px;align-items:center;font-size:14px;margin:0}.v225-row input{width:90px!important;min-height:0;margin:0}#p5Sv .v225-row label{text-transform:none;font-weight:600;font-size:13px;width:auto}#p5Sv .v225-row select{width:auto!important;margin:0}.v225-ed{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1400;display:flex;align-items:center;justify-content:center;padding:14px}.v225-ed>div{background:#fff;color:#14261f;border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto}.v225-sc{overflow-x:auto}'+
   '.v236{padding:16px}.v236 h2{margin:0 0 10px}.v236 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.v236 button{font:inherit;padding:9px 14px;border:1px solid #cbd5d1;border-radius:10px;background:#fff;color:#14261f;cursor:pointer}.v236 .tabs button.on{background:#0f766e;color:#fff;border-color:#0f766e}.v236 .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #e3eae7}.v236 .r>span:first-child{flex:1;min-width:0;line-height:1.45}.v236 .r small{display:block;color:#5b6b66}.v236 .v{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.v236 input[type=number]{width:88px!important;margin:0;padding:9px;font-size:16px;text-align:right}.v236 input.nm{margin:0;padding:9px;width:100%;max-width:260px}.v236 input[type=date]{width:auto;margin:0;padding:8px}.v236 input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}.v236 .ex{background:#f0f7f5;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14.5px;line-height:1.7}.v236 .ex div{display:flex;justify-content:space-between;gap:10px}.v236 .miss{color:#b42318}.v236 .old{color:#5b6b66;font-size:13.5px;margin-top:10px}';
  document.head.appendChild(css);
  function block(d,e){const rows=[...e.by.values()].map(g=>'<tr><td>'+E(g.name)+'</td><td>'+g.n+'</td><td>'+R(g.base)+'</td><td>'+(E([...g.how].join(', '))||'—')+'</td><td>'+(g.miss&&!g.pay?'not set':R(g.pay))+'</td></tr>').join('');
@@ -9778,12 +9781,20 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  const drOpts=v=>opts([['','Dr. Shibili (me)']].concat(doctors().map(d=>[d.id,d.name])),v);
  window.v225Row=function(el,S,changed,redraw,blank){if(!el)return;const show=S.pt&&(owner()?doctors().length:doc());
   if(!show){el.innerHTML='';return;}const its=cfg().items,rowOf=i=>S.rows.find(r=>{const x=svcOf(r.n,its);return !r.x&&x&&x.id===i.id;});
-  el.innerHTML='<div class="v225-row">'+(owner()?'<label>Doctor<select data-k="dr">'+drOpts(S.dr)+'</select></label>':'')+its.map((i,k)=>{const r=rowOf(i);return '<label>'+E(i.name)+' ₹<input data-sv="'+k+'" inputmode="decimal" autocomplete="off" value="'+E(r&&r.p!=null?r.p:'')+'"></label>';}).join('')+'</div>';
-  el.querySelectorAll('select').forEach(x=>x.onchange=()=>{S[x.dataset.k]=x.value;changed();});
-  el.querySelectorAll('[data-sv]').forEach(x=>x.oninput=()=>{const i=its[Number(x.dataset.sv)],v=N(x.value);let r=rowOf(i);
-   if(!(v>0)){if(r)S.rows.splice(S.rows.indexOf(r),1);if(!S.rows.length)S.rows.push(blank());}
-   else{if(!r){r=blank();r.n=i.name.toUpperCase();const e=S.rows.findIndex(z=>!z.n.trim());if(e<0)S.rows.push(r);else S.rows.splice(e,0,r);}r.p=String(v);}
-   redraw();});};
+  const used=its.filter(rowOf),free=its.filter(i=>!rowOf(i)),ids=used.map(i=>i.id);
+  if(free.length&&(!used.length||S.svMore))ids.push((free.find(i=>i.id===S.svPick)||free[0]).id);
+  const line=id=>{const i=its.find(x=>x.id===id),r=rowOf(i);return '<div class="v238-s"><select data-sn="'+E(id)+'" aria-label="Service">'+its.filter(x=>x.id===id||!rowOf(x)).map(x=>'<option value="'+E(x.id)+'"'+(x.id===id?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select><span>₹</span><input data-sv inputmode="decimal" autocomplete="off" aria-label="Amount" value="'+E(r&&r.p!=null?r.p:'')+'"></div>';};
+  el.innerHTML='<div class="v225-row">'+(owner()?'<label>Doctor<select data-k="dr">'+drOpts(S.dr)+'</select></label>':'')+ids.map(line).join('')+(its.length>1?'<button type="button" data-more title="Add another service" aria-label="Add another service">＋</button>':'')+'</div>';
+  const again=()=>window.v225Row(el,S,changed,redraw,blank),more=el.querySelector('[data-more]'),sync=()=>{if(more)more.style.display=ids.length<its.length&&[...el.querySelectorAll('[data-sv]')].every(x=>N(x.value)>0)?'':'none';};sync();
+  if(more)more.onclick=()=>{S.svMore=true;S.svPick='';again();const a=el.querySelectorAll('[data-sv]');if(a.length)a[a.length-1].focus();};
+  el.querySelectorAll('[data-k]').forEach(x=>x.onchange=()=>{S[x.dataset.k]=x.value;changed();});
+  el.querySelectorAll('.v238-s').forEach(box=>{const sel=box.querySelector('select'),inp=box.querySelector('input');let id=sel.value;
+   // changing the name moves the amount already typed to the new service
+   sel.onchange=()=>{const old=its.find(x=>x.id===id),r=rowOf(old),i=its.find(x=>x.id===sel.value);id=sel.value;S.svPick=id;if(r){r.n=i.name.toUpperCase();redraw();}again();};
+   inp.oninput=()=>{const i=its.find(x=>x.id===sel.value),v=N(inp.value);let r=rowOf(i);S.svPick=i.id;
+    if(!(v>0)){if(r)S.rows.splice(S.rows.indexOf(r),1);if(!S.rows.length)S.rows.push(blank());}
+    else{if(!r){r=blank();r.n=i.name.toUpperCase();const e=S.rows.findIndex(z=>!z.n.trim());if(e<0)S.rows.push(r);else S.rows.splice(e,0,r);}r.p=String(v);}
+    S.svMore=false;sync();redraw();};});};
  const who=id=>{const d=doctors().find(x=>x.id===id);return d?{doctorId:d.id,doctorName:d.name,doctorCode:d.code||''}:{};};
  window.v225Extra=function(S){const me=doc(),x={};if(S.svc)x.svc=S.svc;
   if(me)Object.assign(x,{doctorId:String(me.id),doctorName:me.name,doctorCode:me.code,newPatient:!!S.isNew});else if(owner()&&S.dr)Object.assign(x,who(S.dr));return x;};
