@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V233</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V234</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -1272,12 +1272,18 @@ function updateBillInPlace(old){
  if(items.some(r=>!Number.isFinite(r.qty)||r.qty<=0||!Number.isFinite(r.price)||r.price<0)){alert('Please check that all quantities are positive and rates are non-negative.');return}
  const v=id=>document.getElementById(id)?.value||'';
  const consult=Number(v('consult')||0),courier=Number(v('courier')||0),subtotal=items.reduce((t,r)=>t+r.qty*r.price,0)+consult+courier,discount=billDiscountInfo(subtotal);
- // stock: give back what the old version took, take what the new version needs
+ // V234: a dispensed / packaging bill keeps its stock out (only the difference moves); otherwise anything taken is given back
  const delta=new Map(),meds=new Map();
  const billMoves=(data.inventoryMovements||[]).filter(mv=>String(mv.billId)===String(old.id));
  if(billMoves.length){
   for(const mv of billMoves){const med=(data.meds||[]).find(x=>String(x.id)===String(mv.medicineId));if(!med)continue;const k=String(med.id);meds.set(k,med);delta.set(k,(delta.get(k)||0)-Number(mv.change||0));}
-  /* V180: bill not dispensed yet → stock stays untouched; anything taken earlier is given back */
+  const cur=Object.assign({},old,(window.dispenserRemoteBills?window.dispenserRemoteBills():[]).find(x=>String(x.id)===String(old.id))||{});
+  const counter=cur.saleOnly&&!cur.courierSale,o=cur.online||{};
+  const viaPack=!!cur.courierSale||(!cur.saleOnly&&caseTypeOf({...cur,caseType:(window.v146Kind&&window.v146Kind())||registrationInfo(v('bReg')).type,reg:v('bReg')})==='online');
+  const done=counter?[...delta.values()].some(d=>d>0):viaPack?!!(o.packaging||o.packed||o.courierSent):!!(cur.dispensing&&cur.dispensing.completed);
+  if(done)for(const x of stockPlanForItems(items,old.date)){const k=String(x.m.id);meds.set(k,x.m);delta.set(k,(delta.get(k)||0)-x.q);}
+  /* staff counter sales are re-booked by the owner stock loop, not here */
+  if(counter&&String(cur.createdByRole||'')==='staff')delta.clear();
  }
  const short=[...delta].filter(([id,d])=>d<0&&Number(meds.get(id).stockQty)+d<0).map(([id])=>meds.get(id).name);
  if(short.length&&!confirm('Stock കുറവാണ്: '+short.join(', ')+'\nഎങ്കിലും തിരുത്തി സേവ് ചെയ്യണോ?'))return;
@@ -3792,6 +3798,11 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
    for(const x of stockPlanForItems(oldItems,b.date)){x.m.stockQty=Number(x.m.stockQty)+x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:x.q,unit:x.m.unit||'',reason:'Medicine sale edited (old reversed)',note:b.id});}
    for(const x of stockPlanForItems(items,b.date)){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:now,billId:b.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale edited (new)',note:b.id});}
   }
+  if(window.misriyyaRole==='owner'&&b.courierSale){
+   const took=new Map();for(const mv of (data.inventoryMovements||[]))if(String(mv.billId)===String(b.id))took.set(String(mv.medicineId),(took.get(String(mv.medicineId))||0)-Number(mv.change||0));
+   if(took.size){const want=new Map();for(const x of stockPlanForItems(items,b.date))want.set(String(x.m.id),(want.get(String(x.m.id))||0)+x.q);
+    for(const id of new Set([...want.keys(),...took.keys()])){const d=(want.get(id)||0)-(took.get(id)||0),m=(data.meds||[]).find(z=>String(z.id)===id);if(!d||!m)continue;m.stockQty=Number(m.stockQty)-d;data.inventoryMovements.push({date:now,billId:b.id,medicineId:m.id,medicineName:m.name,change:-d,unit:m.unit||'',reason:'Medicine sale edited',note:b.id});}}
+  }
   const __v140B=window.v140Snap?window.v140Snap(b):null;
   b.items=items;b.subtotal=gross();Object.assign(b,discFields());b.total=tot;
   b.name=$('msCust').value.trim()||(b.courierSale?b.name:'Medicine sale');
@@ -3837,7 +3848,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(cr&&cr.address){bill.courierSale=true;bill.courierService=String(cr.service||'').slice(0,40);bill.name=cr.name||bill.name;bill.phone=cr.phone||'';bill.online={packaging:true,packagingBy:who(),packagingAt:nowIso,address:cr.address,addressBy:who(),addressAt:nowIso};}
   data.bills.push(bill);
   data.inventoryMovements=data.inventoryMovements||[];
-  if(!bill.courierSale)for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
+  if(!bill.courierSale||window.misriyyaRole==='owner')for(const x of plan){x.m.stockQty=Number(x.m.stockQty)-x.q;data.inventoryMovements.push({date:nowIso,billId:bill.id,medicineId:x.m.id,medicineName:x.m.name,change:-x.q,unit:x.m.unit||'',reason:'Medicine sale',note:bill.id});}
   const ok=save();
   lastSale=bill;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';if($('msPhone'))$('msPhone').value='';render();renderToday();try{window.v140Split&&window.v140Split.reset();}catch(_){}
   if(window.misriyyaRole==='staff'&&window.dispenserSendRecord){
@@ -5686,7 +5697,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='233';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='234';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
