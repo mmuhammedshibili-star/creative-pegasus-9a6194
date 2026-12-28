@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V231</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V232</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -1268,7 +1268,7 @@ function billLocked(b){
 }
 function updateBillInPlace(old){
  const items=(window.billItems||[]).filter(r=>String(r.name||'').trim()).map(r=>({...r,name:String(r.name).trim(),qty:Number(r.qty||0),price:Number(r.price||0)}));
- if(!items.length){alert('Add at least one medicine.');return}
+ if(!items.length&&!window.v208NoMed){alert('Add at least one medicine.');return}
  if(items.some(r=>!Number.isFinite(r.qty)||r.qty<=0||!Number.isFinite(r.price)||r.price<0)){alert('Please check that all quantities are positive and rates are non-negative.');return}
  const v=id=>document.getElementById(id)?.value||'';
  const consult=Number(v('consult')||0),courier=Number(v('courier')||0),subtotal=items.reduce((t,r)=>t+r.qty*r.price,0)+consult+courier,discount=billDiscountInfo(subtotal);
@@ -5686,7 +5686,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='231';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='232';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8823,9 +8823,9 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const medsOf=v=>v._o&&!oMed(v.text)?[]:lines(v);
  function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
   const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
-  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines</div>':'')+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
+  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+'</div>':'')+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
  function histHtml(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
- function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines</div>':'')+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
+ function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+'</div>':'')+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
  const TABS=['BT 3G','BT OVAL','BT 1G','1D','2D','3D','4D','7D','MP 6X','CF 6X','FP 6X','KM 6X','KS 6X','NM 6X','FIVE PHOS 6X','DISKETS','Q'];
@@ -8872,7 +8872,9 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const acts=id=>'<button type="button" class="p5-b sm" data-pr="rx" data-id="'+E(id)+'">🖨 Prescription</button><button type="button" class="p5-b sm" data-pr="bill" data-id="'+E(id)+'">🖨 Bill</button><button type="button" class="p5-b sm" data-wa="'+E(id)+'">WhatsApp</button>';
  function say(t,bad,id){msg=t?{t,bad,id}:null;drawMsg();if(t&&bad)$('p5M').scrollIntoView({block:'center'});}
  function drawPt(){
-  const b=$('p5Pt'),p=S.pt;if(!p){b.innerHTML='<div class="p5-pt">＋ New അല്ലെങ്കിൽ Follow-up അമർത്തി രോഗിയെ തിരഞ്ഞെടുക്കുക.</div>';return;}
+  const b=$('p5Pt'),p=S.pt;let eb=$('p5Eb');if(!eb){eb=document.createElement('div');eb.id='p5Eb';b.parentNode.insertBefore(eb,b);eb.onclick=e=>{if(!e.target.closest('button'))return;const q=S.pt,k=S.hk;S=fresh();S.pt=q;S.hk=k;msg=null;draw();keepDraft();};}
+  const ev=S.editId&&(data.bills||[]).find(x=>String(x.id)===String(S.editId));eb.innerHTML=S.editId?'<div class="p5-msg" style="margin:0 0 8px"><span style="flex:1">✏️ Editing the visit of '+E(ev?fd(ev.date):'')+' — Save updates the same bill.</span><button type="button" class="p5-b sm">Cancel</button></div>':'';
+  if(!p){b.innerHTML='<div class="p5-pt">＋ New അല്ലെങ്കിൽ Follow-up അമർത്തി രോഗിയെ തിരഞ്ഞെടുക്കുക.</div>';return;}
   if(!S.ed){b.innerHTML='<div class="p5-pt"><b>'+E(p.name)+'</b>'+[E(p.place),E(p.reg),E(p.phone),p.age?E(p.age)+' വയസ്സ്':'',E(p.sex)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'<span class="p5-seg" data-sg="type" style="margin-left:auto">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</span><button type="button" class="p5-b sm" data-a="edpt">✎</button></div>';return;}
   const f=(k,l,x)=>'<div><label for="p5_'+k+'">'+l+'</label><input id="p5_'+k+'" data-pt="'+k+'" value="'+E(p[k]||'')+'" autocomplete="off" '+(x||'')+'></div>';
   b.innerHTML='<div class="p5-c"><div class="p5-new">'+f('name','പേര്')+f('age','വയസ്സ്','inputmode="numeric"')+'<div><label>M / F</label><div class="p5-seg" data-sg="sex">'+[['Male','M'],['Female','F']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.sex===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('place','സ്ഥലം')+f('phone','ഫോൺ','inputmode="tel"')+'<div><label>Case</label><div class="p5-seg" data-sg="type">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('reg','Reg No.')+'<button type="button" class="p5-b pr" data-a="okpt">OK</button></div><div id="p5Du"></div></div>';dup();}
@@ -8928,6 +8930,30 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   else{const k=/^(.*?\/\s*\d+\s*D)\b\s*(.*)$/i.exec(l)||/^(.*?)\s+((?:WEEKLY|AFTER|BEFORE|WITH|IN|EMES|ALTERNATE|SOS|EMPTY)\b.*)$/i.exec(l)||/^(.*?)\s*=\s*(.*)$/.exec(l);if(k){l=k[1];r.i=k[2].trim();}}
   const v=VEH.exec(l.trim());if(v){r.n=v[1].trim();r.t=v[2].replace(/\s+/g,' ').toUpperCase().trim();}else r.n=l.trim();return r;}
  function repeat(b){const y=days(b),L=lines(b).map(l=>toRow(l,y)).filter(r=>r.n);if(!L.length)return;const cur=S.rows.filter(r=>r.n.trim());S.rows=[...cur,...L];drawR();keepDraft();}
+ // V232: put a saved bill back into this form, as it was prescribed; Save then updates the same bill
+ function editBill(id){
+  const b=(data.bills||[]).find(x=>String(x.id)===String(id));if(!b||window.misriyyaRole!=='owner')return;if(!okDrop())return;
+  const cv=v=>String(v||'').toUpperCase().replace(/\(\s*LOOSE\s*\)/g,' ').replace(/[^A-Z0-9]+/g,' ').trim();
+  const G=[];for(const it of (b.items||[])){const k=cv(it.name),loose=/\(\s*loose\s*\)/i.test(it.name);let g=it.sp&&G.find(z=>z.sp&&z.k===k);
+   if(!g){g={k,sp:!!it.sp,it,name:String(it.name).replace(/\s*\(\s*loose\s*\)/i,''),qty:0,bq:0};G.push(g);}g.qty+=N(it.qty);if(!loose)g.bq+=N(it.qty);}
+  const y0=days(b),L=lines(b).map(l=>toRow(l,y0)).filter(r=>r.n),used=new Set(),hit=new Map();
+  // exact names first, then the closest one, then the same first word
+  for(const test of [(a,k)=>a===k,(a,k)=>(' '+a+' ').includes(' '+k+' ')||(' '+k+' ').includes(' '+a+' '),(a,k)=>a.split(' ')[0]===k.split(' ')[0]])
+   for(const r of L){if(r.x||hit.has(r))continue;const a=cv(full(r)),g=G.find(z=>!used.has(z)&&a&&z.k&&test(a,z.k));if(g){used.add(g);hit.set(r,g);}}
+  const fill=(r,g)=>{const it=g.it,y=parseInt(it.duration,10);if(it.dose&&!isD(r.t))r.d=String(it.dose);if(it.instruction)r.i=String(it.instruction);if(y>0)r.y=String(y);r.p=String(it.price);r.q='';
+   if(Math.abs(N(calc(r).auto)-g.qty)>1e-9)r.q=String(g.qty);const c=calc(r);if(g.sp&&c.sp&&Math.abs(c.sp.b*c.sp.x.tpb-g.bq)>1e-9)r.sb=String(g.bq/c.sp.x.tpb);};
+  const rest=G.filter(g=>!used.has(g)),lost=[];
+  for(const r of L){const g=hit.get(r);if(g)fill(r,g);else if(!r.x){r.p='0';lost.push(full(r));}}
+  for(const g of rest){const r=blank();r.n=g.name;fill(r,g);L.push(r);}
+  S=fresh();S.editId=b.id;S.ed=false;S.isNew=false;
+  S.pt={name:b.name||'',age:b.age||'',sex:b.sex||'',place:b.place||'',phone:b.phone||'',reg:b.reg||'',type:['online','counselling'].includes(caseTypeOf(b))?caseTypeOf(b):'offline'};
+  S.hk=keyOf(S.pt);S.cc=String(b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||b.diagnosis||'');S.rows=L.length?L:[blank()];
+  S.fee=Number(b.consult)>0?String(b.consult):'';S.cour=String(b.courier!=null?b.courier:S.cour);S.dt=b.discountType||'percent';S.dv=Number(b.discountValue)>0?String(b.discountValue):'';S.fix=Number(b.fixedBillAmount)>0?String(b.fixedBillAmount):'';S.fu=b.followupDate||'';S.dr=b.doctorId||'';S.svc=b.svc||'';
+  msg=null;pan='';drawPan();draw();keepDraft();window.scrollTo({top:0});
+  const nt=totals().total,ot=savedBillTotal(b),w=[];
+  if(Math.abs(nt-ot)>0.5)w.push('Old total '+R(ot)+', now '+R(nt)+' — check before saving.');
+  if(lost.length)w.push('Not in the old bill (₹0): '+E(lost.join(', ')));
+  if(w.length)say(w.join(' '),true);}
  function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r=>{if(N(r.y))cnt[N(r.y)]=(cnt[N(r.y)]||0)+1;});const main=N(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]);
   const L=rs.map((r,i)=>{const c=calc(r),x=r.x&&!V204_X.test(r.n);return (i+1)+'. '+[(x?'---X--- ':'')+full(r),r.d,r.i,N(r.q)>0?'= '+N(r.q)+(c.ml?' ML':' TABS'):'',N(r.y)&&N(r.y)!==main?'FOR '+N(r.y)+' DAYS':''].filter(Boolean).join(' ').trim();});
   return {main,t:[(p.name+' '+p.reg).trim(),p.phone,'--------------------------',...L,'--------------------------'+(main?' '+main+' DAYS':'')].filter(Boolean).join('\n')};}
@@ -8941,7 +8967,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   if(co&&!S.fu&&!T.main&&!confirm('അടുത്ത follow-up തീയതി കൊടുത്തിട്ടില്ല. വിളിക്കാനുള്ള ലിസ്റ്റിൽ ഈ രോഗി വരില്ല. എങ്കിലും സേവ് ചെയ്യട്ടെ?'))return;
   if(co&&!t.it.length&&!(t.fee>0)&&!confirm('Fee കൊടുത്തിട്ടില്ല. ₹0 ബില്ലായി സേവ് ചെയ്യട്ടെ?'))return;
   if(doc&&!t.it.length&&!S.cc.trim()&&!S.rows.some(r=>r.n.trim()))return say('Write medicines or complaints.',true);
-  if(!t.it.length&&!co&&!doc){
+  if(!t.it.length&&!co&&!doc&&!S.editId){
    if(!S.cc.trim()&&!S.rows.some(r=>r.n.trim()))return say('മരുന്നോ complaints-ഓ എഴുതുക.',true);
    if(!confirm('ബില്ലിൽ വരുന്ന മരുന്ന് ഇല്ല. ബില്ല് ഇല്ലാതെ പരിശോധന മാത്രം സേവ് ചെയ്യട്ടെ?'))return;
    data.consultations=Array.isArray(data.consultations)?data.consultations:[];
@@ -8956,17 +8982,21 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   F.forEach(k=>{const e=$(k);if(e)old.v[k]=e.value;});const put=(k,v)=>{const e=$(k);if(e)e.value=v;};
   const al=window.alert,said=[];window.alert=m=>said.push(String(m));let bill=null;
   try{
-   window.ownerEditingBillId=null;window.lastSavedBillRef=null;put('pasteBill','');put('bName',p.name);put('bAge',p.age);put('bReg',p.reg);put('bPhone',p.phone);put('billFollowup',S.fu);put('billDays',T.main||'');put('consult',t.fee);put('courier',t.cour);put('discountType',S.dt);put('discountValue',N(S.dv));put('fixedBillAmount',N(S.fix)>0?N(S.fix):'');put('v146Kind',p.type);
-   window.billItems=items;window.billSourceText=S.rows.some(r=>r.n.trim())?T.t:'';window.v208NoMed=(co||doc)&&!items.length;window.billPrescriptionSnapshot=null;window.billSourceMeta={};window.__autoCourier=false;
+   window.ownerEditingBillId=S.editId||null;window.lastSavedBillRef=null;put('pasteBill','');put('bName',p.name);put('bAge',p.age);put('bReg',p.reg);put('bPhone',p.phone);put('billFollowup',S.fu);put('billDays',T.main||'');put('consult',t.fee);put('courier',t.cour);put('discountType',S.dt);put('discountValue',N(S.dv));put('fixedBillAmount',N(S.fix)>0?N(S.fix):'');put('v146Kind',p.type);
+   window.billItems=items;window.billSourceText=S.rows.some(r=>r.n.trim())?T.t:'';const was=S.editId?(data.bills||[]).find(x=>String(x.id)===String(S.editId)):null;
+   if(S.editId&&!was){said.push('This bill no longer exists.');throw new Error('');}
+   window.v208NoMed=(co||doc||!!(was&&!(was.items||[]).length))&&!items.length;window.billPrescriptionSnapshot=null;window.billSourceMeta={};window.__autoCourier=false;
    window.v205Extra=Object.assign({sex:p.sex||'',place:p.place||'',complaints:S.cc.trim()},window.v225Extra?window.v225Extra(S):{});
-   const n=(data.bills||[]).length;window.saveBill();if((data.bills||[]).length>n)bill=data.bills[data.bills.length-1];
+   const n=(data.bills||[]).length,keep=was?{followUpBy:was.followUpBy,courierService:was.courierService}:null;window.saveBill();
+   if(was){if(said.some(m=>/Bill updated:/.test(m))){bill=was;Object.assign(bill,window.v205Extra,keep);if(!S.cc.trim()){bill.diagnosis='';if(bill.prescriptionSnapshot){bill.prescriptionSnapshot.clinicalNotes='';bill.prescriptionSnapshot.diagnosis='';}}save();}}
+   else if((data.bills||[]).length>n)bill=data.bills[data.bills.length-1];
   }catch(e){said.push(String(e&&e.message||e));}
   finally{window.alert=al;window.v208NoMed=false;window.v205Extra=null;drawer(false);busy=false;window.lastSavedBillRef=null;
    F.forEach(k=>put(k,old.has?old.v[k]:(k==='discountType'?'percent':k==='consult'||k==='courier'||k==='discountValue'?0:'')));
    window.billItems=old.has?old.items:[];window.billSourceText=old.has?old.src:'';window.billPrescriptionSnapshot=old.has?old.snap:null;window.billSourceMeta=old.has?old.meta:{};window.ownerEditingBillId=old.ed;misriyyaBillDirty=old.has&&old.dirty;
    try{if(!misriyyaBillDirty)localStorage.removeItem(MISRIYYA_DRAFT_KEY);const e=$('billSaveReminder');if(e&&!misriyyaBillDirty)e.style.display='none';renderBill();}catch(_){}}
-  if(!bill)return say('സേവ് ആയില്ല. '+E(said.join(' ')),true);
-  last=bill.id;S=fresh();draw();keepDraft();const bad=said.filter(m=>!/^Bill saved/.test(m));
+  if(!bill)return say('സേവ് ആയില്ല. '+E(said.filter(Boolean).join(' ')),true);
+  last=bill.id;S=fresh();draw();keepDraft();const bad=said.filter(m=>m&&!/Bill saved|Bill updated:/.test(m));
   say('✓ '+E(bill.name)+' '+E(bill.reg)+' — '+R(bill.total)+' · '+(bill.caseType==='online'?'Online':'Dispenser')+'-ലേക്ക് അയച്ചു.'+(bad.length?' '+E(bad.join(' ')):''),false,bill.id);
   window.scrollTo({top:0});if(after==='P')print(bill.id,'rx');if(after==='W')wa(bill.id);}
  const byId=id=>(data.bills||[]).find(b=>String(b.id)===String(id));
@@ -9033,7 +9063,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   const cur=pCur();if(cur){oF={name:cur.name||'',reg:cur.reg||'',phone:cur.phone||'',age:cur.age||'',sex:cur.sex||'',place:cur.place||''};return;}
   const w=oWhoIs(t),pick=w.reg||w.phone?w:null,L=plist();let P=pick&&(w.reg?L.find(x=>x.k===keyOf(w)):L.find(x=>same(x,w)));
   if(!P&&pick&&cur&&(w.reg?keyOf(w)===keyOf(cur):same(w,cur)))P=cur;const b=P||(!pick&&cur)||{};oF={name:w.name||b.name||'',reg:w.reg||b.reg||'',phone:w.phone||b.phone||'',age:b.age||'',sex:b.sex||'',place:b.place||''};}
- function oCard(v,i,n,del){const m=oMed(v.text),lab=v.f||(v.date?(i?'F'+(i+1):'ആദ്യം'):'');return '<div class="p5-v'+(i===n-1?' last':'')+(m?'':' one')+'"><div class="d"><b>'+[lab,v.date?E(fd(v.date)):'തീയതി ഇല്ല'].filter(Boolean).join(' · ')+'</b>'+(v.bad?'<small style="color:#b42318;font-weight:800">തീയതി നോക്കുക</small>':'<small>Hompath</small>')+(del?'<button type="button" class="p5-od" data-od="'+v._i+'" data-ok="'+E(v._k)+'">നീക്കുക</button>':'')+'</div>'+(m?'<div class="cc">'+E(m[0]||'—')+'</div><div class="cc"><div class="p5-mh">Medicines</div>'+E(m[1])+'</div>':'<div class="cc">'+E(v.text)+'</div>')+'</div>';}
+ function oCard(v,i,n,del){const m=oMed(v.text),lab=v.f||(v.date?(i?'F'+(i+1):'ആദ്യം'):'');return '<div class="p5-v'+(i===n-1?' last':'')+(m?'':' one')+'"><div class="d"><b>'+[lab,v.date?E(fd(v.date)):'തീയതി ഇല്ല'].filter(Boolean).join(' · ')+'</b>'+(v.bad?'<small style="color:#b42318;font-weight:800">തീയതി നോക്കുക</small>':'<small>Hompath</small>')+(del?'<button type="button" class="p5-od" data-od="'+v._i+'" data-ok="'+E(v._k)+'">നീക്കുക</button>':'')+'</div>'+(m?'<div class="cc">'+E(m[0]||'—')+'</div><div class="cc"><div class="p5-mh">Medicines'+((x=>x?' ('+x[1]+' '+x[2].toLowerCase()+'s)':'')([...m[1].matchAll(/[-_=]{3,}\s*(\d+)\s*(DAY|WEEK|MONTH)/ig)].pop()))+'</div>'+E(m[1])+'</div>':'<div class="cc">'+E(v.text)+'</div>')+'</div>';}
  function oDraw(){const b=$('p5O');if(!b)return;const g=$('p5Tk');if(!oP){b.innerHTML='';if(g)g.style.display='';return;}
   if(g)g.style.display=oP.filter(v=>v.d).length>1?'none':'';const td=dk();let pv='';const f=(k,l,x)=>'<div><label for="p5o_'+k+'">'+l+'</label><input id="p5o_'+k+'" data-of="'+k+'" value="'+E(oF[k])+'" autocomplete="off" '+(x||'')+'></div>';
   const cs=oP.map((v,i)=>{const bad=!!v.d&&(v.d>td||(pv&&v.d<pv));if(v.d)pv=v.d;return oCard({date:v.d?v.d+'T00:00:00':'',f:v.f,text:v.t,bad},i,oP.length);}).join('');
@@ -9067,7 +9097,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function openM(btn){const g=byDay(hist(S.hk))[Number(btn.dataset.more)];closeM();if(!g)return;
   const o=owner(),many=g.length>1,L=[],acts=[];const add=(t,fn,del)=>{L.push('<button type="button" data-m="'+acts.length+'"'+(del?' class="del"':'')+'>'+t+'</button>');acts.push(fn);};
   const bills=g.filter(v=>!v._o&&!v._c),app=g.filter(v=>!v._o),olds=g.filter(v=>v._o),tag=v=>v._o?'old record':v._c?'complaints (no bill)':'bill '+R(savedBillTotal(v));
-  if(o){bills.forEach(v=>add('✎ Edit medicines / bill'+(bills.length>1?' '+R(savedBillTotal(v)):''),()=>(window.ownerEditBill||ownerEditBill)(v.id)));
+  if(o){bills.forEach(v=>add('✎ Edit medicines / bill'+(bills.length>1?' '+R(savedBillTotal(v)):''),()=>editBill(v.id)));
    olds.forEach(v=>add('✎ Edit text / date',()=>editOld(v)));
    let nt=app.filter(v=>noteOf(v));if(!nt.length&&app.length)nt=[app[app.length-1]];nt.forEach(v=>add('📝 Edit complaints'+(nt.length>1?' ('+tag(v)+')':''),()=>editNote(v)));}
   if(o&&window.v225Edit)bills.forEach(v=>add('👨‍⚕️ Doctor / service'+(bills.length>1?' '+R(savedBillTotal(v)):''),()=>window.v225Edit(v.id,redraw)));
