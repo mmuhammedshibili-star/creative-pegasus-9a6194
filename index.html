@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V239</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V240</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -4296,7 +4296,7 @@ window.addFeeRecord=function(info){
   function buildSummary(kind,b,key,open){
     const got=paySum(b),m=mLabel(b);
     const s=document.createElement('div');s.className='cz-sum';s.setAttribute('role','button');s.setAttribute('tabindex','0');
-    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.date?'<span class="v238-d">'+esc2(fmtDT(b.date))+'</span>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+'</div></div>'+
+    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.date?'<span class="v238-d">'+esc2(fmtDT(b.date))+'</span>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+(b.abroad?'<span class="v240a">✈️ To Abroad</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+(b.abroad&&kind!=='dispenser'&&!(b.online&&b.online.courierSent)?'<div class="v240n">Prescription + Bill കൂടെ വെക്കുക</div>':'')+'</div></div>'+
       '<div class="cz-r">'+(got>0?'<div class="cz-a">'+inr(got)+'</div><div class="cz-m">'+esc2(m)+'</div>':'<div class="cz-a none">—</div><div class="cz-m">Bill '+inr(billTotal(b))+'</div>')+'</div><span class="cz-c">'+(open?'▴':'▾')+'</span>';
     return s;
   }
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='239';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='240';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8889,9 +8889,12 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function drawMsg(){const m=$('p5M');if(!msg){m.innerHTML='';return;}m.innerHTML='<div class="p5-msg'+(msg.bad?' bad':'')+'"><span style="flex:1">'+msg.t+'</span>'+(msg.id?acts(msg.id):'')+'<button type="button" class="p5-b sm" data-a="mx">✕</button></div>';}
  const acts=id=>'<button type="button" class="p5-b sm" data-pr="rx" data-id="'+E(id)+'">🖨 Prescription</button><button type="button" class="p5-b sm" data-pr="bill" data-id="'+E(id)+'">🖨 Bill</button><button type="button" class="p5-b sm" data-wa="'+E(id)+'">WhatsApp</button>';
  function say(t,bad,id){msg=t?{t,bad,id}:null;drawMsg();if(t&&bad)$('p5M').scrollIntoView({block:'center'});}
- const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.name||'').trim())return false;return !!S.isNew||!hist(S.hk||keyOf(p)).length;};
+ const abOn=()=>{if(!S.pt||S.pt.type!=='online')return false;if(S.ab!=null)return !!S.ab;const h=S.hk?hist(S.hk):[];return !!(h.length&&h[h.length-1].abroad);};
+function drawAb(){const c=$('p5Cw');if(!c)return;let w=$('p5Aw');if(!w){w=document.createElement('label');w.id='p5Aw';w.className='p5-card';c.parentNode.insertBefore(w,c.nextSibling);w.addEventListener('change',e=>{S.ab=e.target.checked;w.classList.toggle('on',S.ab);keepDraft();});}
+  w.style.display=S.pt&&S.pt.type==='online'&&String(S.pt.name||'').trim()?'':'none';const on=abOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> ✈️ To Abroad';w.querySelector('input').checked=on;w.classList.toggle('on',on);}
+const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.name||'').trim())return false;return !!S.isNew||!hist(S.hk||keyOf(p)).length;};
  function drawCard(){const b=$('p5Pt');if(!b)return;let w=$('p5Cw');if(!w){w=document.createElement('label');w.id='p5Cw';w.className='p5-card';b.parentNode.insertBefore(w,b.nextSibling);w.addEventListener('change',e=>{S.card=e.target.checked;w.classList.toggle('on',S.card);keepDraft();});}
-  w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> 🪪 Add card';w.querySelector('input').checked=on;w.classList.toggle('on',on);}
+  w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> 🪪 Add card';w.querySelector('input').checked=on;w.classList.toggle('on',on);drawAb();}
  setInterval(()=>{try{if($('rx')&&$('rx').classList.contains('active'))drawCard();}catch(_){}},700);
  function drawPt(){drawPt0();if(window.v237Bar)window.v237Bar($('p5Pt'),S);}
  function drawPt0(){
@@ -8975,7 +8978,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   const rest=G.filter(g=>!used.has(g)),lost=[];
   for(const r of L){const g=hit.get(r);if(g)fill(r,g);else if(!r.x){r.p='0';lost.push(full(r));}}
   for(const g of rest){const r=blank();r.n=g.name;fill(r,g);L.push(r);}
-  S=fresh();S.editId=b.id;S.card=!!b.addCard;S.ed=false;S.isNew=false;
+  S=fresh();S.editId=b.id;S.card=!!b.addCard;S.ab=!!b.abroad;S.ed=false;S.isNew=false;
   S.pt={name:b.name||'',age:b.age||'',sex:b.sex||'',place:b.place||'',phone:b.phone||'',reg:b.reg||'',type:['online','counselling'].includes(caseTypeOf(b))?caseTypeOf(b):'offline'};
   S.hk=keyOf(S.pt);S.cc=String(b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||b.diagnosis||'');S.rows=L.length?L:[blank()];
   S.fee=Number(b.consult)>0?String(b.consult):'';S.cour=String(b.courier!=null?b.courier:S.cour);S.dt=b.discountType||'percent';S.dv=Number(b.discountValue)>0?String(b.discountValue):'';S.fix=Number(b.fixedBillAmount)>0?String(b.fixedBillAmount):'';S.fu=b.followupDate||'';S.dr=b.doctorId||'';S.svc=b.svc||'';
@@ -9017,7 +9020,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
    window.billItems=items;window.billSourceText=S.rows.some(r=>r.n.trim())?T.t:'';const was=S.editId?(data.bills||[]).find(x=>String(x.id)===String(S.editId)):null;
    if(S.editId&&!was){said.push('This bill no longer exists.');throw new Error('');}
    window.v208NoMed=(co||doc||!!(was&&!(was.items||[]).length))&&!items.length;window.billPrescriptionSnapshot=null;window.billSourceMeta={};window.__autoCourier=false;
-   window.v205Extra=Object.assign({sex:p.sex||'',place:p.place||'',complaints:S.cc.trim(),addCard:cardOn()},window.v225Extra?window.v225Extra(S):{});
+   window.v205Extra=Object.assign({sex:p.sex||'',place:p.place||'',complaints:S.cc.trim(),addCard:cardOn(),abroad:abOn()},window.v225Extra?window.v225Extra(S):{});
    const n=(data.bills||[]).length,keep=was?{followUpBy:was.followUpBy,courierService:was.courierService}:null;window.saveBill();
    if(was){if(said.some(m=>/Bill updated:/.test(m))){bill=was;Object.assign(bill,window.v205Extra,keep);if(!S.cc.trim()){bill.diagnosis='';if(bill.prescriptionSnapshot){bill.prescriptionSnapshot.clinicalNotes='';bill.prescriptionSnapshot.diagnosis='';}}save();}}
    else if((data.bills||[]).length>n)bill=data.bills[data.bills.length-1];
@@ -9916,7 +9919,8 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
 })();
 </script>
-<style>.v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
+<style>.v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
+.v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
 .p5-card{display:inline-flex;align-items:center;gap:7px;width:fit-content!important;font-size:13.5px;font-weight:800;color:#475467;border:1px solid #d5e3db;border-radius:10px;padding:6px 11px;margin:0 0 10px;cursor:pointer}.p5-card input{width:17px!important;height:17px;margin:0}.p5-card.on{color:#b42318;border-color:#f1aaaa;background:#fff5f4}</style>
 <style>body.staff-dashboard-minimal.doctor-mode #dashboard > #v225Pay.card:not(#zz1):not(#zz2){display:block!important}body.doctor-mode .nav-more>button#v237Nav:not(#zz1){display:block!important}#v237Nav{display:none}
 .v237-res{display:flex;flex-direction:column;gap:6px;margin-top:6px}.v237-res button{display:flex;justify-content:space-between;gap:8px;border:1px solid #e3ece7;border-radius:12px;padding:10px 12px;background:#fff;color:#14261f;font:inherit;text-align:left}
