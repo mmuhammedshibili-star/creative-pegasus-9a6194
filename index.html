@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V243</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V244</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='243';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='244';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8769,7 +8769,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 .p5-v .cc{white-space:pre-wrap;color:#33453d}.p5-v s{color:#98a2b3}
 .p5-m{display:grid;grid-template-columns:20px minmax(130px,2.3fr) minmax(70px,.9fr) 64px minmax(82px,.95fr) 58px minmax(110px,1.6fr) 74px 58px;gap:6px;align-items:center;margin-top:6px}
 .p5-m.hd{font-size:11px;font-weight:800;color:#5b6b64;margin-top:0}.p5-m .n{font-weight:900;color:#98a2b3;text-align:right}
-.p5-m .a{text-align:right;font-weight:900;font-size:13.5px}.p5-m .a.w{color:#b42318}
+.p5-m .a{text-align:right;font-weight:900;font-size:13.5px}.p5-m .a.w{color:#b42318}.p5-m .a{cursor:pointer}.p5-m .a input.p5-amt{width:84px!important;min-height:0;margin:0;padding:5px 6px;font-size:14px;font-weight:800;text-align:right}
 .p5-m .k{display:flex;gap:2px;justify-content:flex-end}.p5-m .k button{border:0;background:none;color:#98a2b3;font-size:17px;cursor:pointer;padding:3px 5px;line-height:1}.p5-m .k button:hover{color:#b42318}
 .p5-m.off input{text-decoration:line-through;color:#98a2b3;background:#f7f7f7}.p5-m.off .k button[data-x]{color:#b42318}
 .p5-sp{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#7c4a03;background:#fff7e0;border-radius:9px;padding:4px 9px}.p5-sp input{width:52px;padding:4px;text-align:center;font-weight:900}
@@ -9210,6 +9210,11 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
   if(!dy.F.length||!v||v===dy.was)return;const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='p5-only';b.textContent='↩ ഇതിന് മാത്രം '+v+' ദിവസം (മറ്റുള്ളവ പഴയതുപോലെ)';
   b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{for(const o of dy.F){o.z.y=o.old;dySet(S.rows.indexOf(o.z),o.old);}dy.F=[];b.remove();drawS();keepDraft();});t.closest('.p5-m').appendChild(b);}
  root.addEventListener('focusin',e=>{if(e.target.dataset.f==='y')dyStart(e.target);});
+ // V244: touch a medicine's amount to change it, for this bill only
+ root.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.p5-m .a');if(!a||a.querySelector('input'))return;const i=Number(a.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const c=calc(r);if(c.skip)return;
+  const per=!(c.qty>0),was=per?c.price:Math.round(c.qty*c.price*100)/100,inp=document.createElement('input');inp.className='p5-amt';inp.inputMode='decimal';inp.autocomplete='off';inp.setAttribute('aria-label','Amount ₹');inp.value=was>0?String(was):'';a.textContent='';a.appendChild(inp);inp.focus();inp.select();
+  let done=false;const end=ok=>{if(done)return;done=true;const v=inp.value.trim().replace(/,/g,''),n=Number(v);if(ok&&v!==''&&Number.isFinite(n)&&n>=0&&n!==was){r.p=String(per?n:Math.round(n/c.qty*1e6)/1e6);}inp.remove();upRow(i);drawS();keepDraft();};
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();end(true);}else if(ev.key==='Escape'){ev.stopPropagation();end(false);}});inp.addEventListener('blur',()=>end(true));});
  root.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
   if(f){const w=t.closest('.p5-m'),i=Number(w.dataset.i),r=S.rows[i];if(!r)return;if(f==='y'||f==='sb'){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v;}else if(f==='q'){const v=t.value.replace(/[^\d.]/g,'');if(v!==t.value)t.value=v;}if(f==='n'&&t.value!==r.n)r.p=null;r[f]=t.value;
    if(f==='q')r.sb=null;
