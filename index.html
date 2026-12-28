@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V240</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V241</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='240';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='241';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9199,11 +9199,21 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
   if(f==='t'){const t=r.t.trim().toUpperCase();r.t=/^BT\s*3$/.test(t)?'BT 3G':/^BT\s*1$/.test(t)?'BT 1G':/^OVAL$/.test(t)?'BT OVAL':t;}
   if(f==='i')r.i=r.i.trim().toUpperCase();
   if(f==='n'){r.n=r.n.trim().toUpperCase();if(xl(r.n)){r.x=true;r.n=r.n.replace(/^[-_–—]+\s*X\s*[-_–—]+/i,'').trim();}const v=VEH.exec(r.n);if(v&&!r.t){r.n=v[1].trim();r.t=v[2].trim();norm(r,'t');}}}
+ // V241: a days change in one medicine goes to the others that had the common days; "ഇതിന് മാത്രം" takes it back
+ let dy=null;
+ function dyStart(t){const i=Number(t.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const n={};S.rows.forEach(z=>{if(z.n.trim()&&!z.x&&N(z.y))n[z.y]=(n[z.y]||0)+1;});
+  const top=Math.max(0,...Object.values(n)),common=n[r.y]===top?r.y:(Object.keys(n).find(k=>n[k]===top)||'');
+  const F=(!r.y||r.y===common)?S.rows.map((z,k)=>({z,k,old:z.y})).filter(o=>o.k!==i&&o.z.n.trim()&&!o.z.x&&(o.z.y?o.z.y===common:!!o.z.d.trim())):[];dy={t,r,was:r.y,F};}
+ function dySet(k,v){const w=el(k);if(!w)return;w.querySelector('[data-f="y"]').value=v;upRow(k);}
+ function dyApply(t){if(!dy||dy.t!==t)return;root.querySelectorAll('.p5-only').forEach(x=>x.remove());const v=t.value;for(const o of dy.F){o.z.y=v;dySet(S.rows.indexOf(o.z),v);}
+  if(!dy.F.length||!v||v===dy.was)return;const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='p5-only';b.textContent='↩ ഇതിന് മാത്രം '+v+' ദിവസം (മറ്റുള്ളവ പഴയതുപോലെ)';
+  b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{for(const o of dy.F){o.z.y=o.old;dySet(S.rows.indexOf(o.z),o.old);}dy.F=[];b.remove();drawS();keepDraft();});t.closest('.p5-m').appendChild(b);}
+ root.addEventListener('focusin',e=>{if(e.target.dataset.f==='y')dyStart(e.target);});
  root.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
   if(f){const w=t.closest('.p5-m'),i=Number(w.dataset.i),r=S.rows[i];if(!r)return;if(f==='y'||f==='sb'){const v=t.value.replace(/\D/g,'');if(v!==t.value)t.value=v;}else if(f==='q'){const v=t.value.replace(/[^\d.]/g,'');if(v!==t.value)t.value=v;}if(f==='n'&&t.value!==r.n)r.p=null;r[f]=t.value;
    if(f==='q')r.sb=null;
    if(f==='n'&&t.value.trim()&&!r.y){const pr=S.rows.slice(0,i).reverse().find(z=>N(z.y));if(pr){r.y=pr.y;w.querySelector('[data-f="y"]').value=r.y;}}
-   if(f==='y')S.rows.forEach((z,k)=>{if(k>i&&!z.n.trim())z.y='';});
+   if(f==='y'){S.rows.forEach((z,k)=>{if(k>i&&!z.n.trim())z.y='';});dyApply(t);}
    upRow(i);drawS();if(!t.__pick&&'ntdi'.includes(f))openS(t);keepDraft();return;}
   if(t.dataset.pt){S.pt[t.dataset.pt]=t.value;if(t.dataset.pt==='reg'){const y=registrationInfo(t.value).type;if(y!=='unassigned'&&y!==S.pt.type&&S.pt.type!=='counselling'){S.pt.type=y;root.querySelectorAll('#p5Pt [data-sg="type"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===y));drawS();}}if(['reg','phone'].includes(t.dataset.pt))dup();keepDraft();return;}
   if(t.dataset.s){const k=t.dataset.s;if(/^p\d+$/.test(k)){S.rows[Number(k.slice(1))].p=t.value;upRow(Number(k.slice(1)));}else S[k]=t.value;drawS();keepDraft();return;}
@@ -9919,7 +9929,8 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
 })();
 </script>
-<style>.v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
+<style>.p5-only{grid-column:1/-1;justify-self:start;font:inherit;font-size:12.5px;font-weight:700;color:#0f766e;background:#eef7f5;border:1px solid #a7d3cb;border-radius:999px;padding:5px 12px;cursor:pointer}
+.v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
 .v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
 .p5-card{display:inline-flex;align-items:center;gap:7px;width:fit-content!important;font-size:13.5px;font-weight:800;color:#475467;border:1px solid #d5e3db;border-radius:10px;padding:6px 11px;margin:0 0 10px;cursor:pointer}.p5-card input{width:17px!important;height:17px;margin:0}.p5-card.on{color:#b42318;border-color:#f1aaaa;background:#fff5f4}</style>
 <style>body.staff-dashboard-minimal.doctor-mode #dashboard > #v225Pay.card:not(#zz1):not(#zz2){display:block!important}body.doctor-mode .nav-more>button#v237Nav:not(#zz1){display:block!important}#v237Nav{display:none}
