@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V235</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V236</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3931,6 +3931,7 @@ window.addFeeRecord=function(info){
   discountType:'percent',discountValue:0,discountAmount:0,total:amount,items:[],prescriptionText:'',prescriptionSnapshot:null,
   feeNote:String(info.note||''),feeForBillId:info.feeForBillId||'',feeForApptId:info.apptId||'',
   payments:[{date:nowIso,amount,method:info.method||'cash',receivedBy:who,source:'fee'}]};
+ try{Object.assign(bill,window.v236FeeDoctor(info.apptId,info.feeForBillId));}catch(_){}
  data.bills.push(bill);
  save();
  if(window.misriyyaRole==='staff'&&info.apptId&&window.dispenserSendRecord)window.dispenserSendRecord(bill,'Consultation fee');
@@ -4114,7 +4115,7 @@ window.addFeeRecord=function(info){
   try{
    const now=new Date().toISOString(),by=who();
    const bill={id:'B'+Date.now()+String(Math.floor(Math.random()*90)+10),date:now,caseType:'sale',saleOnly:true,kind:'fee',newCase:true,
-    name,age,place,reg,phone,apptType:ctype,apptDoctorId:dr.id,apptDoctorName:dr.name,followupDate:'',consult:fee,courier:0,subtotal:fee,discountType:'percent',discountValue:0,discountAmount:0,total:fee,items:[],prescriptionText:'',prescriptionSnapshot:null,
+    name,age,place,reg,phone,apptType:ctype,apptDoctorId:dr.id,apptDoctorName:dr.name,...(dr.id?{doctorId:dr.id,doctorName:dr.name}:{}),followupDate:'',consult:fee,courier:0,subtotal:fee,discountType:'percent',discountValue:0,discountAmount:0,total:fee,items:[],prescriptionText:'',prescriptionSnapshot:null,
     feeNote:'New case booking · '+place,bookedBy:by,apptDate:aDate,apptTime:aTime,apptDisplayTime:aTime?formatAppointmentTime(aTime):'',apptSetBy:by,apptSetAt:now,
     payments:fee>0?[{date:now,amount:fee,method:mode,receivedBy:by,source:'fee'}]:[]};
    data.bills.push(bill);save();
@@ -5698,7 +5699,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='235';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='236';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7442,9 +7443,9 @@ function nextReg(type){
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
  // ---- sub-tabs ----
- const PANES=[['list','👥 Staff ലിസ്റ്റ്'],['add','➕ പുതിയ Staff / Doctor'],['inc','🎯 Incentive settings'],['pay','💰 മാസ ശമ്പളം']];
+ const PANES=[['list','👥 Staff ലിസ്റ്റ്'],['add','➕ പുതിയ Staff / Doctor'],['inc','🎯 Incentive settings'],['pay','💰 മാസ ശമ്പളം'],['docpay','👨‍⚕️ Doctor salary']];
  function cards(){const sec=document.getElementById('staffaccounts');if(!sec)return {};const g=sec.querySelector('.grid');const kids=g?[...g.children]:[];
-  return {add:kids.find(k=>k.querySelector&&k.querySelector('#staffFullName')),list:kids.find(k=>k.querySelector&&k.querySelector('#staffAccountsList')),inc:document.getElementById('v123Owner'),pay:document.getElementById('v164Pay')};}
+  return {add:kids.find(k=>k.querySelector&&k.querySelector('#staffFullName')),list:kids.find(k=>k.querySelector&&k.querySelector('#staffAccountsList')),inc:document.getElementById('v123Owner'),pay:document.getElementById('v164Pay'),docpay:document.getElementById('v236Pay')};}
  function apply(){
   const sec=document.getElementById('staffaccounts');if(!sec||window.misriyyaRole!=='owner')return;
   let nav=document.getElementById('v167Nav');
@@ -8918,7 +8919,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
    '<div class="p5-t"><span style="display:flex;gap:5px;align-items:center">Discount <span class="p5-seg" data-sg="dt">'+[['percent','%'],['amount','₹']].map(([v,l])=>'<button type="button" data-v="'+v+'" style="padding:3px 9px" class="'+(S.dt===v?'on':'')+'">'+l+'</button>').join('')+'</span></span>'+nf('dv',S.dv)+'</div><div class="p5-t"><span>Fixed amount</span>'+nf('fix',S.fix,'—')+'</div>'+
    (Math.abs(t.disc)>0.009?'<div class="p5-t"><span>'+(t.disc<0?'Adjustment':'Discount')+'</span><b>'+(t.disc<0?'+ ':'− ')+R(Math.abs(t.disc))+'</b></div>':'')+'<div class="p5-t g"><span>Total</span><span>'+R(t.total)+'</span></div><button type="button" class="p5-save" data-a="save">Save <small style="opacity:.75">Shift+Enter</small></button><div style="display:flex;gap:6px;margin-top:7px"><button type="button" class="p5-b sm" style="flex:1" data-a="saveP">Save + 🖨</button><button type="button" class="p5-b sm" style="flex:1" data-a="saveW">Save + WhatsApp</button></div>';
   if(keep){const n=b.querySelector('[data-s="'+keep+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}}}
- function draw(){drawMsg();drawPt();if(window.v225Row)window.v225Row($('p5Sv'),S,keepDraft);drawH();$('p5CC').value=S.cc;grow();$('p5Fu').value=S.fu;drawR();}
+ function draw(){drawMsg();drawPt();if(window.v225Row)window.v225Row($('p5Sv'),S,keepDraft,()=>{drawR();keepDraft();},blank);drawH();$('p5CC').value=S.cc;grow();$('p5Fu').value=S.fu;drawR();}
 
  // ---------- draft ----------
  let dt=null;const dirty=()=>!!(S.pt&&S.pt.name)||!!S.cc.trim()||S.rows.some(r=>r.n.trim());
@@ -9629,81 +9630,170 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
 </script>
 
 <script>
-/* V225: doctor earnings. Owner keeps the service list and each doctor's % (data.settings.svcPay); every bill can carry a doctor and a service. */
+/* V236: doctor salary (replaces V225). Each doctor has dated rules in data.settings.svcPay.rates[id].h:
+   fee only = %, fee + medicine below the limit = fixed ₹, from the limit = % of fee + medicine, medicine only = %, services (Diet, Hijama …) = own %.
+   Counted only when the patient has paid. A fee paid earlier is joined with the medicine bill of the same patient. */
 (function(){
  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;};
- const R=v=>'₹'+(Math.round(N(v)*100)/100).toLocaleString('en-IN');
+ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0;},r2=v=>Math.round(N(v)*100)/100,has=v=>v!==undefined&&v!==null&&v!=='';
+ const R=v=>(N(v)<0?'−':'')+'₹'+Math.abs(r2(v)).toLocaleString('en-IN');
  const owner=()=>window.misriyyaRole==='owner',doc=()=>window.misriyyaDoctor||null;
- const DEF=[{id:'cons',name:'Consultation',base:'fee'},{id:'consmed',name:'Consultation + Medicine',base:'bill'},{id:'diet',name:'Diet',base:'bill'},{id:'weight',name:'Weight loss',base:'bill'},{id:'hijama',name:'Hijama',base:'bill'}];
+ const DEF=[{id:'diet',name:'Diet'},{id:'hijama',name:'Hijama'},{id:'weight',name:'Weight loss'}];
+ const PRE={fee:65,limit:1000,flat:150,above:'',med:'',floor:false,svc:{diet:35,hijama:35}},EMPTY={fee:'',limit:1000,flat:'',above:'',med:'',floor:false,svc:{}};
  const cfg=()=>{let c=null;try{c=owner()?(data.settings&&data.settings.svcPay):((window.dispenserClinicSettings&&window.dispenserClinicSettings()||{}).svcPay);}catch(_){}
-  return {items:c&&Array.isArray(c.items)&&c.items.length?c.items:DEF,rates:(c&&c.rates)||{},doctors:(c&&c.doctors)||[]};};
+  const it=c&&Array.isArray(c.items)?c.items.filter(i=>i&&i.id!=='cons'&&i.id!=='consmed'):[];
+  return {items:c&&Array.isArray(c.items)?it:DEF,rates:(c&&c.rates)||{},doctors:(c&&c.doctors)||[]};};
  let staff=[];try{staff=JSON.parse(localStorage.getItem('v225doctors')||'[]');}catch(_){}
  let asked=0;
  function loadDoctors(){if(!owner()||!window.misriyyaAttendanceApi||Date.now()-asked<6*3600000)return;asked=Date.now();
   window.misriyyaAttendanceApi({action:'list_staff'}).then(r=>{if(!r||!Array.isArray(r.staff))return;staff=r.staff.filter(x=>x&&x.is_doctor&&x.is_active!==false).map(x=>({id:String(x.user_id),name:x.display_name||x.username,code:x.doctor_code||''}));
-   try{localStorage.setItem('v225doctors',JSON.stringify(staff));}catch(_){}card(true);}).catch(()=>{asked=0;});}
+   try{localStorage.setItem('v225doctors',JSON.stringify(staff));}catch(_){}card(true);pane();}).catch(()=>{asked=0;});}
  function doctors(){const m=new Map();for(const d of cfg().doctors)m.set(String(d.id),d);
   for(const b of (data.bills||[]))if(b&&b.doctorId&&!m.has(String(b.doctorId)))m.set(String(b.doctorId),{id:String(b.doctorId),name:b.doctorName||'Doctor',code:b.doctorCode||''});
   for(const d of staff)m.set(d.id,d);return [...m.values()];}
- const itemOf=(b,c)=>c.items.find(i=>i.id===b.svc)||c.items.find(i=>i.id===((b.items||[]).length?'consmed':'cons'))||null;
- const baseOf=(b,it)=>Math.max(0,it&&it.base==='fee'?N(b.consult):(typeof savedBillTotal==='function'?savedBillTotal(b):N(b.total))-N(b.courier));
- function earn(id,from,to,bills){const c=cfg(),out={n:0,base:0,pay:0,noRate:0,by:new Map()};
-  for(const b of bills){if(!b||b.saleOnly||b.kind==='fee'||String(b.doctorId||'')!==String(id))continue;const d=localDateKey(b.date);if(d<from||d>to)continue;
-   const it=itemOf(b,c),base=baseOf(b,it),raw=it&&c.rates[id]?c.rates[id][it.id]:undefined,has=raw!==undefined&&raw!=='',pay=has?base*N(raw)/100:0,k=it?it.id:'?';
-   const g=out.by.get(k)||{name:it?it.name:'Removed service',pct:has?N(raw):null,n:0,base:0,pay:0};g.n++;g.base+=base;g.pay+=pay;out.by.set(k,g);out.n++;out.base+=base;out.pay+=pay;if(!has)out.noRate++;}
-  return out;}
+
+ // ---------- calculation ----------
+ const hOf=(c,id)=>((c.rates[id]||{}).h||[]).slice().sort((a,b)=>String(a.from).localeCompare(String(b.from)));
+ const ruleAt=(H,day)=>{let r=null;for(const x of H)if(String(x.from)<=day)r=x;return r;};
+ const rn=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),ph=s=>{const d=String(s||'').replace(/\D/g,'');return d.length>=10?d.slice(-10):'';};
+ const rk=s=>{const r=rn(s),m=/^[AB](\d+)$/.exec(r);return m?'#'+Number(m[1]):r;};
+ const same=(a,b)=>{const x=rk(a.reg),y=rk(b.reg);if(x&&y&&x===y)return true;const p=ph(a.phone);return !!p&&p===ph(b.phone)&&(!x||!y||rn(String(a.name).trim().split(/\s+/)[0])===rn(String(b.name).trim().split(/\s+/)[0]));};
+ const svcOf=(name,items)=>{const t=' '+String(name||'').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()+' ';return items.find(i=>[i.name].concat(i.aka||[]).some(n=>{const k=String(n||'').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();return k&&t.startsWith(' '+k+' ');}))||null;};
+ const totalOf=b=>typeof savedBillTotal==='function'?savedBillTotal(b):N(b.total);
+ function split(b,c){let fee=N(b.consult),med=0;const m=new Map(),add=(i,a)=>{const o=m.get(i.id)||{id:i.id,name:i.name,amt:0};o.amt+=a;m.set(i.id,o);};
+  for(const x of (b.items||[])){const a=N(x.qty)*N(x.price),i=svcOf(x.name,c.items);if(i)add(i,a);else med+=a;}
+  const w=b.svc&&c.items.find(i=>i.id===b.svc);if(w&&fee>0){add(w,fee);fee=0;}
+  // discount / rounding: from the medicine first, then the fee, then the services
+  let d=totalOf(b)-N(b.courier)-fee-med-[...m.values()].reduce((s,o)=>s+o.amt,0);
+  if(d>0){if(med>0||!(fee>0||m.size))med+=d;else if(fee>0)fee+=d;else [...m.values()][0].amt+=d;}
+  else{let t=Math.min(med,-d);med-=t;d+=t;t=Math.min(fee,-d);fee-=t;d+=t;for(const o of m.values()){t=Math.min(o.amt,-d);o.amt-=t;d+=t;}}
+  return {fee:r2(fee),med:r2(med),svc:[...m.values()].filter(o=>o.amt>0.004)};}
+ const paid=b=>{const L=(typeof paymentEntries==='function'?paymentEntries(b):[]),t=L.reduce((s,p)=>s+N(p.amount),0),tot=totalOf(b);
+  return t>0&&tot-t<=10?localDateKey(L.reduce((m,p)=>{const d=String(p.date||b.date);return new Date(d)>new Date(m)?d:m;},String(L[0].date||b.date))):'';};
+ const pc=(a,p)=>has(p)?r2(a*N(p)/100):null;
+ function book(id,bills){const c=cfg(),H=hOf(c,id),L=[],wait=[],mine=bills.filter(b=>b&&String(b.doctorId||(b.kind==='fee'?b.apptDoctorId:'')||'')===String(id));
+  const push=(b,day,k,name,base,pay,how,prior)=>{const o={b,day,k,name,base:r2(base),pay,how,prior:prior||null};L.push(o);return o;};
+  const by=(a,b)=>new Date(a.date)-new Date(b.date),fees=[];
+  for(const b of mine.filter(b=>b.kind==='fee').sort(by)){const day=paid(b),t=N(b.consult)||totalOf(b);if(!(t>0))continue;if(!day){wait.push({b,due:totalOf(b)-(typeof totalPaid==='function'?totalPaid(b):0)});continue;}
+   const r=ruleAt(H,day)||{};fees.push({b,t,line:push(b,day,'fee','Fee only',t,pc(t,r.fee),has(r.fee)?r.fee+'%':'')});}
+  for(const b of mine.filter(b=>b.kind!=='fee'&&!b.saleOnly&&!b.newCase).sort(by)){if(!(totalOf(b)-N(b.courier)>0.004))continue;const day=paid(b);
+   if(!day){wait.push({b,due:totalOf(b)-(typeof totalPaid==='function'?totalPaid(b):0)});continue;}
+   const r=ruleAt(H,day)||{},x=split(b,c),bd=localDateKey(b.date);
+   for(const v of x.svc)push(b,day,'s:'+v.id,v.name,v.amt,pc(v.amt,(r.svc||{})[v.id]),has((r.svc||{})[v.id])?r.svc[v.id]+'%':'');
+   if(!(x.med>0)){if(x.fee>0)push(b,day,'fee','Fee only',x.fee,pc(x.fee,r.fee),has(r.fee)?r.fee+'%':'');continue;}
+   let fee=x.fee;const pr=[];
+   if(!(fee>0)){const lo=localDateKey(new Date(new Date(b.date).getTime()-30*864e5));for(const f of fees){const d=localDateKey(f.b.date);if(!f.used&&d>=lo&&d<=bd&&same(f.b,b)){f.used=true;fee+=f.t;pr.push(f.line);}}}
+   if(!(fee>0)){push(b,day,'med','Medicine only',x.med,pc(x.med,r.med),has(r.med)?r.med+'%':'');continue;}
+   const S=r2(fee+x.med),lim=has(r.limit)?N(r.limit):1000,low=S<lim;let pay=low?(has(r.flat)?N(r.flat):null):pc(S,r.above),how=low?(has(r.flat)?'₹'+r.flat:''):(has(r.above)?r.above+'%':'');
+   if(pay!=null&&r.floor){const m=pc(fee,r.fee);if(m!=null&&m>pay){pay=m;how=r.fee+'% fee';}}
+   push(b,day,low?'low':'high',low?'Fee + Med (below ₹'+lim+')':'Fee + Med (₹'+lim+' +)',S,pay,how,pr.length?pr:null);}
+  return {L,wait};}
+ function earn(id,from,to,bills){const K=book(id,bills),inn=o=>o.day>=from&&o.day<=to,drop=new Set(),seen=new Set(),out={n:0,base:0,pay:0,noRate:0,by:new Map(),rows:[],wait:K.wait,due:K.wait.reduce((s,w)=>s+Math.max(0,w.due),0)};
+  for(const o of K.L)if(o.prior&&inn(o))o.prior.forEach(p=>{if(inn(p))drop.add(p);});
+  for(const o of K.L){if(!inn(o)||drop.has(o))continue;let pay=o.pay,note='';
+   if(o.prior){const all=o.prior.reduce((s,p)=>s+N(p.pay),0),out0=o.prior.filter(p=>!drop.has(p)).reduce((s,p)=>s+N(p.pay),0);if(pay==null){if(all-out0)pay=null;out.pay+=all-out0;}else if(out0){pay=r2(pay-out0);note=R(out0)+' already counted earlier';}}
+   if(pay==null)out.noRate++;const g=out.by.get(o.k)||{name:o.name,n:0,base:0,pay:0,how:new Set(),miss:false};g.n++;g.base+=o.base;g.pay+=N(pay);if(o.how)g.how.add(o.how);if(pay==null)g.miss=true;out.by.set(o.k,g);
+   out.rows.push({day:o.day,name:o.b.name||'',reg:o.b.reg||'',what:o.name,base:o.base,how:o.how,pay,note});seen.add(o.b.id);out.n=seen.size;out.base+=o.base;out.pay+=N(pay);}
+  out.pay=r2(out.pay);out.rows.sort((a,b)=>b.day.localeCompare(a.day));return out;}
  function range(k){const now=new Date(),t=localDateKey(now),y=now.getFullYear(),m=now.getMonth();
   if(k==='today')return [t,t];if(k==='last')return [localDateKey(new Date(y,m-1,1)),localDateKey(new Date(y,m,0))];return [localDateKey(new Date(y,m,1)),t];}
+ const allBills=()=>{const m=new Map();for(const b of [...(data.bills||[]),...((window.dispenserRemoteBills&&window.dispenserRemoteBills())||[])])if(b&&b.id!=null)m.set(String(b.id),{...(m.get(String(b.id))||{}),...b});return [...m.values()];};
+
+ // ---------- earnings card on the dashboard ----------
  let per='month';
- const css=document.createElement('style');css.textContent='.v225{margin:14px 0;padding:14px 16px}.v225 h3{margin:0;font-size:17px}.v225-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}.v225-top span{display:flex;gap:6px;flex-wrap:wrap}.v225 button,.v225-ed button,.v225-row select,.v225-ed select,.v225-ed input{font:inherit;padding:7px 10px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v225 button.on,.v225-ed button.pr{background:#0f766e;color:#fff;border-color:#0f766e}.v225 details{border-top:1px solid #e3eae7;padding:8px 0}.v225 summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.v225 summary b:last-child{white-space:nowrap}.v225 table,.v225-ed table{width:100%;border-collapse:collapse;font-size:14px}.v225 td,.v225 th,.v225-ed td,.v225-ed th{padding:5px 4px;text-align:left;border-bottom:1px solid #eef2f0}.v225 small{color:#5b6b66}.v225-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.v225-row label{display:flex;gap:6px;align-items:center;font-size:14px}.v225-ed{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1400;display:flex;align-items:center;justify-content:center;padding:14px}.v225-ed>div{background:#fff;color:#14261f;border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto}.v225-ed input.pc{width:64px;padding:6px}.v225-ed input.nm{width:100%;min-width:130px}.v225-sc{overflow-x:auto}';
+ const css=document.createElement('style');css.textContent='.v225{margin:14px 0;padding:14px 16px}.v225 h3{margin:0;font-size:17px}.v225-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}.v225-top span{display:flex;gap:6px;flex-wrap:wrap}.v225 button,.v225-ed button,.v225-row select,.v225-row input,.v225-ed select{font:inherit;padding:7px 10px;border:1px solid #cbd5d1;border-radius:8px;background:#fff;color:#14261f}.v225 button.on,.v225-ed button.pr,.v236 button.pr{background:#0f766e;color:#fff;border-color:#0f766e}.v225 details{border-top:1px solid #e3eae7;padding:8px 0}.v225 summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.v225 summary b:last-child{white-space:nowrap}.v225 table{width:100%;border-collapse:collapse;font-size:14px}.v225 td,.v225 th{padding:5px 4px;text-align:left;border-bottom:1px solid #eef2f0}.v225 small{color:#5b6b66}.v225 .wt{color:#9a5b00}.v225-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.v225-row label{display:flex;gap:6px;align-items:center;font-size:14px;margin:0}.v225-row input{width:78px!important;min-height:0;margin:0}#p5Sv .v225-row label{text-transform:none;font-weight:600;font-size:13px;width:auto}#p5Sv .v225-row select{width:auto!important;margin:0}.v225-ed{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1400;display:flex;align-items:center;justify-content:center;padding:14px}.v225-ed>div{background:#fff;color:#14261f;border-radius:14px;padding:16px;width:min(720px,100%);max-height:90vh;overflow:auto}.v225-sc{overflow-x:auto}'+
+  '.v236{padding:16px}.v236 h2{margin:0 0 10px}.v236 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.v236 button{font:inherit;padding:9px 14px;border:1px solid #cbd5d1;border-radius:10px;background:#fff;color:#14261f;cursor:pointer}.v236 .tabs button.on{background:#0f766e;color:#fff;border-color:#0f766e}.v236 .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #e3eae7}.v236 .r>span:first-child{flex:1;min-width:0;line-height:1.45}.v236 .r small{display:block;color:#5b6b66}.v236 .v{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.v236 input[type=number]{width:88px!important;margin:0;padding:9px;font-size:16px;text-align:right}.v236 input.nm{margin:0;padding:9px;width:100%;max-width:260px}.v236 input[type=date]{width:auto;margin:0;padding:8px}.v236 input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}.v236 .ex{background:#f0f7f5;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14.5px;line-height:1.7}.v236 .ex div{display:flex;justify-content:space-between;gap:10px}.v236 .miss{color:#b42318}.v236 .old{color:#5b6b66;font-size:13.5px;margin-top:10px}';
  document.head.appendChild(css);
- function block(d,e){const rows=[...e.by.values()].map(g=>'<tr><td>'+E(g.name)+'</td><td>'+g.n+'</td><td>'+R(g.base)+'</td><td>'+(g.pct==null?'—':g.pct+'%')+'</td><td>'+R(g.pay)+'</td></tr>').join('');
-  return '<details data-d="'+E(d.id)+'"><summary><b>'+E(d.name)+' <small>'+e.n+' bills · '+R(e.base)+'</small></b><b>'+R(e.pay)+'</b></summary>'+(e.n?'<div class="v225-sc"><table><tr><th>Service</th><th>Bills</th><th>Amount</th><th>%</th><th>Earning</th></tr>'+rows+'</table></div>':'<small>No bills in this period.</small>')+(e.noRate?'<small>'+e.noRate+' bill(s) have no % set yet.</small>':'')+'</details>';}
+ function block(d,e){const rows=[...e.by.values()].map(g=>'<tr><td>'+E(g.name)+'</td><td>'+g.n+'</td><td>'+R(g.base)+'</td><td>'+(E([...g.how].join(', '))||'—')+'</td><td>'+(g.miss&&!g.pay?'not set':R(g.pay))+'</td></tr>').join('');
+  return '<details data-d="'+E(d.id)+'"><summary><b>'+E(d.name)+' <small>'+e.n+' cases · '+R(e.base)+'</small></b><b>'+R(e.pay)+'</b></summary>'+(e.n?'<div class="v225-sc"><table><tr><th>Type</th><th>Cases</th><th>Amount</th><th>Rate</th><th>Earning</th></tr>'+rows+'</table></div><details data-d="'+E(d.id)+'-c"><summary><b>Case by case</b></summary><div class="v225-sc"><table><tr><th>Paid on</th><th>Patient</th><th>Type</th><th>Amount</th><th>Rate</th><th>Earning</th></tr>'+e.rows.map(x=>'<tr><td>'+E(x.day.slice(8)+'/'+x.day.slice(5,7))+'</td><td>'+E(x.name)+' <small>'+E(x.reg)+'</small></td><td>'+E(x.what)+'</td><td>'+R(x.base)+'</td><td>'+(E(x.how)||'—')+'</td><td>'+(x.pay==null?'not set':R(x.pay))+(x.note?'<br><small>'+E(x.note)+'</small>':'')+'</td></tr>').join('')+'</table></div></details>':'<small>No paid cases in this period.</small>')+(e.noRate?'<div><small class="wt">'+e.noRate+' case(s): rate not set yet.</small></div>':'')+
+   (e.wait.length?'<details data-d="'+E(d.id)+'-w"><summary><b class="wt">Waiting for payment: '+e.wait.length+'</b><b class="wt">'+R(e.due)+'</b></summary>'+e.wait.map(w=>'<div><small>'+E(localDateKey(w.b.date).split('-').reverse().join('/'))+' · '+E(w.b.name)+' '+E(w.b.reg||'')+' · balance '+R(w.due)+'</small></div>').join('')+'</details>':'')+'</details>';}
  function card(force){const sec=document.getElementById('dashboard');if(!sec)return;let el=document.getElementById('v225Pay');
-  const me=doc(),c=cfg(),mineSet=me&&c.rates[me.id];
+  const me=doc(),c=cfg(),mineSet=me&&hOf(c,me.id).length;
   if(!owner()&&!mineSet){if(el)el.remove();return;}
   const list=owner()?doctors():[{id:String(me.id),name:me.name}];if(!list.length){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='v225Pay';el.className='card v225';sec.appendChild(el);force=true;}
-  const bills=(()=>{const m=new Map();for(const b of [...(data.bills||[]),...((window.dispenserRemoteBills&&window.dispenserRemoteBills())||[])])if(b&&b.id!=null)m.set(String(b.id),{...(m.get(String(b.id))||{}),...b});return [...m.values()];})();
-  const [f,t]=range(per),E2=list.map(d=>[d,earn(d.id,f,t,bills)]);
-  const sig=JSON.stringify([per,f,t,c,E2.map(([d,e])=>[d.id,d.name,e.n,e.base,e.pay,e.noRate])]);if(!force&&el.dataset.s===sig)return;el.dataset.s=sig;
+  const bills=allBills(),[f,t]=range(per),E2=list.map(d=>[d,earn(d.id,f,t,bills)]);
+  const sig=JSON.stringify([per,f,t,c,E2.map(([d,e])=>[d.id,d.name,e.rows,e.due,e.wait.length])]);if(!force&&el.dataset.s===sig)return;el.dataset.s=sig;
   const open=new Set([...el.querySelectorAll('details[open]')].map(x=>x.dataset.d));
-  el.innerHTML='<div class="v225-top"><h3>'+(owner()?'Doctor earnings':'My earnings')+'</h3><span>'+[['today','Today'],['month','This month'],['last','Last month']].map(([k,l])=>'<button type="button" data-per="'+k+'" class="'+(per===k?'on':'')+'">'+l+'</button>').join('')+(owner()?'<button type="button" data-set>⚙ Set %</button>':'')+'</span></div>'+E2.map(([d,e])=>block(d,e)).join('');
+  el.innerHTML='<div class="v225-top"><h3>'+(owner()?'Doctor earnings':'My earnings')+'</h3><span>'+[['today','Today'],['month','This month'],['last','Last month']].map(([k,l])=>'<button type="button" data-per="'+k+'" class="'+(per===k?'on':'')+'">'+l+'</button>').join('')+(owner()?'<button type="button" data-set>⚙ Salary setting</button>':'')+'</span></div>'+E2.map(([d,e])=>block(d,e)).join('');
   el.querySelectorAll('details').forEach(x=>{if(open.has(x.dataset.d))x.open=true;});}
- function settings(){const c=cfg(),list=doctors();let items=c.items.map(i=>({...i}));const rates=JSON.parse(JSON.stringify(c.rates));
-  const box=document.createElement('div');box.className='v225-ed';
-  const read=()=>{box.querySelectorAll('tr[data-i]').forEach(tr=>{const it=items[Number(tr.dataset.i)];it.name=tr.querySelector('.nm').value.trim();it.base=tr.querySelector('select').value;tr.querySelectorAll('.pc').forEach(x=>{const r=rates[x.dataset.d]=rates[x.dataset.d]||{};if(x.value==='')delete r[it.id];else r[it.id]=Math.min(100,Math.max(0,N(x.value)));});});};
-  const draw=()=>{box.innerHTML='<div><h3 style="margin:0 0 4px">Services and doctor %</h3><small>"Fee only" = % of the consultation fee. "Whole bill" = % of the bill without courier.</small><div class="v225-sc"><table><tr><th>Service</th><th>% is taken from</th>'+list.map(d=>'<th>'+E(d.name)+'</th>').join('')+'<th></th></tr>'+items.map((it,i)=>'<tr data-i="'+i+'"><td><input class="nm" value="'+E(it.name)+'"></td><td><select><option value="fee"'+(it.base==='fee'?' selected':'')+'>Fee only</option><option value="bill"'+(it.base!=='fee'?' selected':'')+'>Whole bill</option></select></td>'+list.map(d=>'<td><input class="pc" type="number" min="0" max="100" inputmode="decimal" data-d="'+E(d.id)+'" value="'+E(rates[d.id]&&rates[d.id][it.id]!=null?rates[d.id][it.id]:'')+'"></td>').join('')+'<td>'+(it.id==='cons'||it.id==='consmed'?'':'<button type="button" data-x="'+i+'" aria-label="Remove">✕</button>')+'</td></tr>').join('')+'</table></div>'+(list.length?'':'<p>No doctor logins found yet.</p>')+'<p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button type="button" data-add>＋ New service</button><button type="button" class="pr" data-ok>Save</button><button type="button" data-no>Cancel</button></p></div>';};
-  draw();document.body.appendChild(box);
-  box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
-   if(b.hasAttribute('data-no'))return box.remove();
-   read();
-   if(b.hasAttribute('data-add')){items.push({id:'s'+Date.now(),name:'',base:'bill'});draw();const all=box.querySelectorAll('.nm');all[all.length-1].focus();}
-   else if(b.dataset.x!=null){const it=items[Number(b.dataset.x)];if(!confirm('Remove "'+it.name+'"?'))return;items.splice(Number(b.dataset.x),1);draw();}
-   else if(b.hasAttribute('data-ok')){data.settings=data.settings||{};data.settings.svcPay={items:items.filter(i=>i.name),rates,doctors:list.map(d=>({id:d.id,name:d.name,code:d.code||''})),updatedAt:new Date().toISOString()};save();box.remove();card(true);}
-  });}
- document.addEventListener('click',e=>{const el=e.target.closest('#v225Pay');if(!el)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.per){per=b.dataset.per;card(true);}else if(b.hasAttribute('data-set'))settings();});
+ document.addEventListener('click',e=>{const el=e.target.closest('#v225Pay');if(!el)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.per){per=b.dataset.per;card(true);}else if(b.hasAttribute('data-set')){try{localStorage.setItem('v167pane','docpay');}catch(_){}showTab('staffaccounts');pane();window.scrollTo({top:0});}});
 
- // ---------- on the Prescription screen ----------
+ // ---------- salary setting (Staff Management → Doctor salary) ----------
+ let cur='',F=null,items=null,dirty=false,note='';
+ const month1=()=>{const d=new Date();return localDateKey(new Date(d.getFullYear(),d.getMonth(),1));};
+ function load(id){const c=cfg(),H=hOf(c,id),d=doctors().find(x=>x.id===id)||{},l=H[H.length-1];items=c.items.map(i=>({...i}));
+  F=JSON.parse(JSON.stringify(l||(/sahla/i.test(d.name||'')?PRE:EMPTY)));F.svc=F.svc||{};F.from=l?(l.from>month1()?l.from:month1()):month1();cur=id;dirty=false;}
+ const nf=(k,v,u,lab)=>'<span class="v">'+(u==='₹'?'₹':'')+'<input type="number" min="0" inputmode="decimal" data-f="'+k+'" value="'+E(has(v)?v:'')+'" aria-label="'+E(lab)+'">'+(u==='%'?'%':'')+'</span>';
+ function example(){const lim=has(F.limit)?N(F.limit):1000,q=(a,p)=>has(p)?R(pc(a,p)):null,fl=(fee,x)=>x!=null&&F.floor&&has(F.fee)?Math.max(x,pc(fee,F.fee)):x,m1=Math.max(100,Math.round(lim/2)),m2=lim+300;
+  const lo=fl(200,has(F.flat)?N(F.flat):null),hi=fl(200,pc(200+m2,F.above)),row=(t,v)=>'<div><span>'+t+'</span><b class="'+(v==null?'miss':'')+'">'+(v==null?'not set':v)+'</b></div>';
+  return '<b>Example: what the doctor gets</b>'+row('Fee ₹200 only',q(200,F.fee))+(200+m1<lim?row('Fee ₹200 + Medicine ₹'+m1,lo==null?null:R(lo)):'')+row('Fee ₹200 + Medicine ₹'+m2,hi==null?null:R(hi))+row('Medicine ₹500 only',q(500,F.med))+items.filter(i=>i.name).map(i=>row(E(i.name)+' ₹1000',q(1000,F.svc[i.id]))).join('');}
+ function draw(){const el=document.getElementById('v236Pay');if(!el)return;const D=doctors();
+  if(!D.length){el.innerHTML='<h2>👨‍⚕️ Doctor salary setting</h2><p class="muted">No doctor login found. Check internet and open this page again.</p>';return;}
+  if(!F||!D.some(d=>d.id===cur)){const s=D.find(d=>/sahla/i.test(d.name))||D[0];load(s.id);}
+  const c=cfg(),H=hOf(c,cur),oth=D.filter(d=>d.id!==cur&&hOf(c,d.id).length),rt=(t,sm,v)=>'<div class="r"><span>'+t+(sm?'<small>'+sm+'</small>':'')+'</span>'+v+'</div>';
+  el.innerHTML='<h2>👨‍⚕️ Doctor salary setting</h2><div class="tabs">'+D.map(d=>'<button type="button" data-dr="'+E(d.id)+'" class="'+(d.id===cur?'on':'')+'">'+E(d.name)+'</button>').join('')+'</div>'+
+   rt('Fee only','Fee paid, no medicine taken',nf('fee',F.fee,'%','Fee %'))+
+   rt('Fee + Medicine: limit','Below and above this amount are paid differently',nf('limit',F.limit,'₹','Limit'))+
+   rt('Below the limit','Fixed amount for one case',nf('flat',F.flat,'₹','Below limit'))+
+   rt('At the limit and above','% of the full Fee + Medicine amount',nf('above',F.above,'%','Above limit %'))+
+   rt('Medicine only','Follow-up without a fee',nf('med',F.med,'%','Medicine only %'))+
+   items.map((it,i)=>'<div class="r"><span><input class="nm" data-n="'+i+'" value="'+E(it.name)+'" placeholder="Service name" aria-label="Service"></span>'+nf('s:'+it.id,F.svc[it.id],'%',it.name+' %')+'<button type="button" data-x="'+i+'" aria-label="Remove">✕</button></div>').join('')+
+   '<div style="padding:8px 0"><button type="button" data-add>＋ Add service</button></div>'+
+   '<label class="r" style="cursor:pointer;margin:0;text-transform:none;font-weight:400"><span>Never less than the fee share<small>Example: 65% of a ₹500 fee is ₹325. If medicine is also taken and the bill is below the limit, the doctor still gets ₹325.</small></span><input type="checkbox" data-floor'+(F.floor?' checked':'')+'></label>'+
+   '<div class="ex">'+example()+'</div>'+
+   rt('Apply from','Earlier days keep their old rates','<input type="date" data-from value="'+E(F.from)+'" aria-label="From date">')+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="pr" data-ok>Save</button>'+oth.map(d=>'<button type="button" data-copy="'+E(d.id)+'">Copy from '+E(d.name)+'</button>').join('')+'</div>'+(note?'<div class="notice" style="margin-top:10px">'+note+'</div>':'')+
+   (H.length?'<div class="old">Saved rates from: '+H.map(h=>E(String(h.from).split('-').reverse().join('/'))).join(', ')+'</div>':'<div class="old">Nothing saved for this doctor yet.</div>');
+  el.dataset.s=D.map(d=>d.id+d.name).join();}
+ function pane(){if(!owner())return;const sec=document.getElementById('staffaccounts');if(!sec)return;let el=document.getElementById('v236Pay');
+  if(!el){el=document.createElement('div');el.id='v236Pay';el.className='card v236';let k='';try{k=localStorage.getItem('v167pane')||'';}catch(_){}el.style.display=k==='docpay'?'':'none';sec.appendChild(el);wire(el);}
+  if(!el.innerHTML||(!dirty&&el.dataset.s!==doctors().map(d=>d.id+d.name).join()))draw();}
+ function wire(el){
+  el.addEventListener('input',e=>{const t=e.target,k=t.dataset.f;dirty=true;note='';
+   if(k){const v=t.value===''?'':/^(limit|flat)$/.test(k)?Math.max(0,N(t.value)):Math.min(100,Math.max(0,N(t.value)));if(k.startsWith('s:'))F.svc[k.slice(2)]=v;else F[k]=v;}
+   else if(t.dataset.n!=null)items[Number(t.dataset.n)].name=t.value;else if(t.hasAttribute('data-floor'))F.floor=t.checked;else if(t.hasAttribute('data-from'))F.from=t.value;
+   const x=el.querySelector('.ex');if(x)x.innerHTML=example();});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.dr){if(b.dataset.dr===cur)return;if(dirty&&!confirm('Changes are not saved. Discard them?'))return;note='';load(b.dataset.dr);draw();}
+   else if(b.hasAttribute('data-add')){items.push({id:'s'+Date.now(),name:''});dirty=true;draw();const a=el.querySelectorAll('.nm');a[a.length-1].focus();}
+   else if(b.dataset.x!=null){const i=Number(b.dataset.x);if(items[i].name&&!confirm('Remove "'+items[i].name+'" for all doctors?'))return;items.splice(i,1);dirty=true;draw();}
+   else if(b.dataset.copy){const H=hOf(cfg(),b.dataset.copy),f=F.from;F=JSON.parse(JSON.stringify(H[H.length-1]));F.svc=F.svc||{};F.from=f;dirty=true;note='Copied. Check it and press Save.';draw();}
+   else if(b.hasAttribute('data-ok'))saveRule();});}
+ function saveRule(){if(!/^\d{4}-\d{2}-\d{2}$/.test(F.from||'')){alert('Choose the date to apply from.');return;}
+  const miss=[['fee','Fee only %'],['flat','Below the limit ₹'],['above','Above the limit %'],['med','Medicine only %']].filter(([k])=>!has(F[k])).map(x=>x[1]);
+  if(miss.length&&!confirm('These are empty: '+miss.join(', ')+'.\nThose cases will not be counted. Save anyway?'))return;
+  const c=cfg(),old=new Map(c.items.map(i=>[i.id,i])),rates=JSON.parse(JSON.stringify(c.rates)),its=items.filter(i=>String(i.name).trim()).map(i=>{const o=old.get(i.id),n=String(i.name).trim(),aka=[...new Set([...((o&&o.aka)||[]),...(o&&o.name!==n?[o.name]:[])])];return Object.assign({id:i.id,name:n},aka.length?{aka}:{});});
+  const h=((rates[cur]||{}).h||[]).filter(x=>x.from!==F.from);h.push({from:F.from,fee:F.fee,limit:has(F.limit)?F.limit:1000,flat:F.flat,above:F.above,med:F.med,floor:!!F.floor,svc:{...F.svc}});h.sort((a,b)=>a.from.localeCompare(b.from));rates[cur]={h};
+  data.settings=data.settings||{};data.settings.svcPay={items:its,rates,doctors:doctors().map(d=>({id:d.id,name:d.name,code:d.code||''})),updatedAt:new Date().toISOString()};
+  const ok=save(),f=F.from;load(cur);F.from=f;note=ok===false?'⚠ Not sure it was saved on this device. Try again.':'✓ Saved. Applies from '+E(f.split('-').reverse().join('/'))+'.';draw();card(true);}
+
+ // ---------- on the Prescription screen: doctor, and Diet / Hijama amounts (each kept as its own row) ----------
  const opts=(list,v)=>list.map(([k,l])=>'<option value="'+E(k)+'"'+(k===(v||'')?' selected':'')+'>'+E(l)+'</option>').join('');
- const svcOpts=v=>opts([['','Auto']].concat(cfg().items.map(i=>[i.id,i.name])),v);
+ const svcOpts=v=>opts([['','Consultation']].concat(cfg().items.map(i=>[i.id,i.name])),v);
  const drOpts=v=>opts([['','Dr. Shibili (me)']].concat(doctors().map(d=>[d.id,d.name])),v);
- window.v225Row=function(el,S,changed){if(!el)return;const show=S.pt&&(owner()?doctors().length:doc());
-  if(!show){el.innerHTML='';return;}
-  el.innerHTML='<div class="v225-row">'+(owner()?'<label>Doctor<select data-k="dr">'+drOpts(S.dr)+'</select></label>':'')+'<label>Service<select data-k="svc">'+svcOpts(S.svc)+'</select></label></div>';
-  el.querySelectorAll('select').forEach(x=>x.onchange=()=>{S[x.dataset.k]=x.value;changed();});};
+ window.v225Row=function(el,S,changed,redraw,blank){if(!el)return;const show=S.pt&&(owner()?doctors().length:doc());
+  if(!show){el.innerHTML='';return;}const its=cfg().items,rowOf=i=>S.rows.find(r=>{const x=svcOf(r.n,its);return !r.x&&x&&x.id===i.id;});
+  el.innerHTML='<div class="v225-row">'+(owner()?'<label>Doctor<select data-k="dr">'+drOpts(S.dr)+'</select></label>':'')+its.map((i,k)=>{const r=rowOf(i);return '<label>'+E(i.name)+' ₹<input data-sv="'+k+'" inputmode="decimal" autocomplete="off" value="'+E(r&&r.p!=null?r.p:'')+'"></label>';}).join('')+'</div>';
+  el.querySelectorAll('select').forEach(x=>x.onchange=()=>{S[x.dataset.k]=x.value;changed();});
+  el.querySelectorAll('[data-sv]').forEach(x=>x.oninput=()=>{const i=its[Number(x.dataset.sv)],v=N(x.value);let r=rowOf(i);
+   if(!(v>0)){if(r)S.rows.splice(S.rows.indexOf(r),1);if(!S.rows.length)S.rows.push(blank());}
+   else{if(!r){r=blank();r.n=i.name.toUpperCase();const e=S.rows.findIndex(z=>!z.n.trim());if(e<0)S.rows.push(r);else S.rows.splice(e,0,r);}r.p=String(v);}
+   redraw();});};
  const who=id=>{const d=doctors().find(x=>x.id===id);return d?{doctorId:d.id,doctorName:d.name,doctorCode:d.code||''}:{};};
  window.v225Extra=function(S){const me=doc(),x={};if(S.svc)x.svc=S.svc;
   if(me)Object.assign(x,{doctorId:String(me.id),doctorName:me.name,doctorCode:me.code,newPatient:!!S.isNew});else if(owner()&&S.dr)Object.assign(x,who(S.dr));return x;};
  window.v225Edit=function(id,done){const b=(data.bills||[]).find(x=>String(x.id)===String(id));if(!b||!owner())return;
   const box=document.createElement('div');box.className='v225-ed';
-  box.innerHTML='<div><h3 style="margin:0 0 8px">'+E(b.name)+' · '+R(b.total)+'</h3><div class="v225-row"><label>Doctor<select data-k="dr">'+drOpts(b.doctorId)+'</select></label><label>Service<select data-k="svc">'+svcOpts(b.svc)+'</select></label></div><p style="display:flex;gap:8px;margin:0"><button type="button" class="pr" data-ok>Save</button><button type="button" data-no>Cancel</button></p></div>';
+  box.innerHTML='<div><h3 style="margin:0 0 8px">'+E(b.name)+' · '+R(b.total)+'</h3><div class="v225-row"><label>Doctor<select data-k="dr">'+drOpts(b.doctorId)+'</select></label><label>The fee is for<select data-k="svc">'+svcOpts(b.svc)+'</select></label></div><p style="display:flex;gap:8px;margin:0"><button type="button" class="pr" data-ok>Save</button><button type="button" data-no>Cancel</button></p></div>';
   document.body.appendChild(box);
   box.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(t.hasAttribute('data-ok')){const d=box.querySelector('[data-k=dr]').value,v=box.querySelector('[data-k=svc]').value;
     Object.assign(b,d?who(d):{doctorId:'',doctorName:'',doctorCode:''});b.svc=v;b.lastEditedAt=new Date().toISOString();save();card(true);if(done)done();}box.remove();});};
- window.v225={earn,cfg,doctors,card,load:loadDoctors};
- setInterval(()=>{try{const a=document.querySelector('.tab.active');if(a&&a.id==='dashboard'&&window.misriyyaRole){loadDoctors();card();}else if(a&&a.id==='rx'&&window.misriyyaRole)loadDoctors();}catch(x){console.warn('v225',x);}},1500);
+ // the doctor a fee was paid for: the appointment's doctor, otherwise the doctor of the visit it follows
+ window.v236FeeDoctor=function(apptId,billId){const a=apptId&&(data.appointments||[]).find(x=>String(x.id)===String(apptId));if(a&&a.doctorId!==undefined)return a.doctorId?{doctorId:String(a.doctorId),doctorName:a.doctorName||''}:{};
+  const id=billId||(a&&a.sourceBillId),b=id&&allBills().find(x=>String(x.id)===String(id));return b&&b.doctorId?{doctorId:String(b.doctorId),doctorName:b.doctorName||''}:{};};
+ window.v225={earn,cfg,doctors,card,load:loadDoctors,pane};
+ setInterval(()=>{try{const a=document.querySelector('.tab.active');if(!a||!window.misriyyaRole)return;if(a.id==='dashboard'){loadDoctors();card();}else if(a.id==='rx')loadDoctors();else if(a.id==='staffaccounts'){loadDoctors();pane();}}catch(x){console.warn('v225',x);}},1500);
 })();
 </script>
 
@@ -9751,8 +9841,8 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  const nc=id=>(data.bills||[]).find(b=>String(b.id)===String(id));
  const appt=id=>(data.appointments||[]).find(a=>String(a.id)===String(id));
  function assign(e,id){const d=window.v226Doctor(id),now=new Date().toISOString();
-  if(e.src==='appt'){const a=appt(e.id);if(!a)return;a.doctorId=d.id;a.doctorName=d.name;save();}
-  else{const b=nc(e.id);if(!b)return;b.apptDoctorId=d.id;b.apptDoctorName=d.name;b.apptSetAt=now;save();}}
+  if(e.src==='appt'){const a=appt(e.id);if(!a)return;a.doctorId=d.id;a.doctorName=d.name;for(const f of (data.bills||[]))if(f&&f.kind==='fee'&&f.feeForApptId&&String(f.feeForApptId)===String(a.id)){f.doctorId=d.id;f.doctorName=d.name;}save();}
+  else{const b=nc(e.id);if(!b)return;b.apptDoctorId=d.id;b.apptDoctorName=d.name;b.doctorId=d.id;b.doctorName=d.name;b.apptSetAt=now;save();}}
  async function finish(e,btn){
   if(doc()){btn.disabled=true;try{await window.dispenserCall({action:'update',operation:'appt_done',src:e.src,apptId:String(e.id)});done.add(e.src+e.id);}catch(x){btn.disabled=false;alert('Not saved. Check internet and try again.');return;}}
   else if(e.src==='appt')window.setAppointmentStatus(e.id,'completed');
