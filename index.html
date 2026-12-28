@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V238</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V239</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='238';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='239';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9529,6 +9529,12 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  window.v210Slab=(k,p,date,firstOnDay)=>{if(!okc&&!P.size)return '';const L=firstOnDay&&date?listOf(k,p).filter(r=>r.visit_date===date):[];return (date?'<button type="button" class="ph-add" data-pha="'+E(date)+'" data-phk="'+E(k)+'">📷 ＋</button>':'')+thumbs(L);};
  window.v210Rest=(k,p,dates)=>{const L=listOf(k,p),G={};for(const r of L)if(!dates.includes(r.visit_date))(G[r.visit_date]=G[r.visit_date]||[]).push(r);let mb=0;for(const r of P.values())mb+=r.size||0;mb/=1048576;
   return Object.keys(G).sort().map(d=>'<div style="margin-top:8px"><b style="font-size:13px;color:#0b5d3b">'+(d===day()?'Today':E(nice(d)))+'</b>'+thumbs(G[d])+'</div>').join('')+(L.length?dirTxt():'')+(mb>850?'<div class="ph-f">⚠ Cloud-ലെ ഫോട്ടോ സ്ഥലം നിറയാറായി ('+Math.round(mb)+' / 1000 MB).</div>':'');};
+ // V239: Ctrl+V on the Prescription screen puts a copied picture into the open patient's photos
+ document.addEventListener('paste',e=>{const c=e.clipboardData;if(!c||!owner())return;const a=document.querySelector('.tab.active');if(!a||a.id!=='rx')return;
+  const F=[...(c.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);if(!F.length||String(c.getData('text/plain')||'').trim())return;
+  e.preventDefault();const S=window.v205&&window.v205().S,p=S&&S.pt;if(!p||!p.name||!(p.reg||String(p.phone||'').replace(/\D/g,'').length>=10))return void tell('ആദ്യം രോഗിയെ തിരഞ്ഞെടുക്കുക. പുതിയ രോഗിയാണെങ്കിൽ പേരും Reg No.-യും കൊടുക്കുക.','error');
+  const t={patient_key:S.hk||window.v205Key(p),name:p.name,reg:p.reg,phone:p.phone,visit_date:day()};
+  (async()=>{tell('ഫോട്ടോ ചേർക്കുന്നു… '+t.name);let ok=0;for(const f of F)if(await add(f,t,''))ok++;if(ok)tell('✓ '+(ok>1?ok+' ഫോട്ടോകൾ ':'ഫോട്ടോ ')+t.name+' '+(t.reg||'')+'-ൽ ചേർത്തു');})();});
  window.v210Fill=fill;window.v210Cam=cam;window.v210=()=>({P,sync,add,local,state:()=>({on,okc,perm,dir:!!dir,have:[...have]}),capture});
  // ---------- viewer ----------
  let V=null;function view(id){const r=P.get(id);if(!r)return;const L=listOf(r.patient_key,r);V={L,a:L.findIndex(x=>x.id===id),b:-1};if(!V.el){V.el=document.createElement('div');V.el.className='ph-ov';V.el.id='phView';document.body.appendChild(V.el);}drawV();}
