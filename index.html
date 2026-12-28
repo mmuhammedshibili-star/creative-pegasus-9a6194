@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V232</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V233</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2898,7 +2898,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
       const ps=paySplit(b),isEdit=!!editingPay[id]&&ps.recorded,locked=ps.recorded&&!isEdit;
       const completeControl='<label class="dispenser-complete-control"><input type="checkbox" data-dispenser-action="complete" data-bill-id="'+de(id)+'" '+(complete?'checked ':'')+(complete&&window.misriyyaRole!=='owner'?'disabled':'')+'> Dispensed</label>';
       return '<article class="dispenser-card '+(complete?'done':'')+'" data-dispenser-card="'+de(id)+'">'+
-        '<div class="dispenser-card-head"><div class="dispenser-patient"><h3>'+de(b.name||'Patient name not recorded')+'</h3>'+(String(b.phone||'').trim()?'<div class="dispenser-patient-meta">'+de(String(b.phone).trim())+(window.v149Wa?window.v149Wa(b.phone):'')+'</div>':'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</div>'+completeControl+'</div>'+
+        '<div class="dispenser-card-head"><div class="dispenser-patient"><h3>'+de(b.name||'Patient name not recorded')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</h3>'+(String(b.phone||'').trim()?'<div class="dispenser-patient-meta">'+de(String(b.phone).trim())+(window.v149Wa?window.v149Wa(b.phone):'')+'</div>':'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</div>'+completeControl+'</div>'+
         '<div class="dispenser-panel" style="margin-bottom:10px">'+rawRx+'</div>'+
         '<div class="dispenser-money-grid"><div class="dispenser-money"><span>Bill amount'+(window.v148Disc?window.v148Disc(b):'')+'</span><strong>'+fmt(total)+'</strong></div><div class="dispenser-money"><span>Total collected</span><strong data-dispenser-collected-preview="'+de(id)+'">'+fmt(paid)+'</strong></div><div class="dispenser-money balance '+(Math.abs(balance)<0.01?'zero':'')+'"><span>Balance (Collected − Bill)</span><strong data-dispenser-balance-preview="'+de(id)+'">'+sfmt(balance)+'</strong></div></div>'+(window.v140DiscLine?window.v140DiscLine(b):'')+
         '<div class="dispenser-panel dispenser-simple-payment">'+payBanner(b,id,ps,locked,isEdit)+'<div style="display:'+(locked?'none':'block')+'"><label for="dispenserCash_'+de(id)+'">'+(isEdit?'Cash — ആകെ (₹)':'Cash received (₹)')+'</label><input id="dispenserCash_'+de(id)+'" class="dispenser-payment-amount" data-dispenser-amount="'+de(id)+'" data-method="cash" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Cash amount"'+(isEdit?' value="'+ps.cash+'"':'')+'><label for="dispenserGpay_'+de(id)+'">'+(isEdit?'Google Pay — ആകെ (₹)':'Google Pay received (₹)')+'</label><input id="dispenserGpay_'+de(id)+'" class="dispenser-payment-amount" data-dispenser-amount="'+de(id)+'" data-method="googlepay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Google Pay amount"'+(isEdit?' value="'+ps.gpay+'"':'')+'></div><div class="dispenser-money balance '+(Math.abs(balance)<0.01?'zero':'')+'" style="margin-top:10px"><span>Balance (Collected − Bill)</span><strong data-dispenser-balance-preview="'+de(id)+'">'+sfmt(balance)+'</strong></div><div class="dispenser-payment-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+payButtons(id,locked,isEdit)+'</div><div class="online-actions v121-pr"><button type="button" class="btn" data-dispenser-action="print-bill" data-bill-id="'+de(id)+'">🖨 Bill</button><button type="button" class="btn" data-dispenser-action="print-rx" data-bill-id="'+de(id)+'">🖨 Prescription</button>'+(window.misriyyaRole==='owner'?'<button type="button" class="btn" style="color:#b42318;border-color:#f1aaaa" data-dispenser-action="owner-delete" data-bill-id="'+de(id)+'">🗑 Delete</button>':'')+'</div></div>'+(selected?'<div class="dispenser-by">Dispensed by '+de(selected)+'</div>':'')+'</article>';
@@ -3125,7 +3125,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
       const rawRx=de(originalRx||structuredRx||itemsTxt);
       const tog=(field,label,on,by,at)=>'<button type="button" class="online-toggle '+(on?'on':'')+'" data-online-action="'+field+'" data-bill-id="'+de(id)+'">'+(on?'✓ ':'')+label+(on&&(by||at)?'<small>'+de(by||'')+(by&&at?' · ':'')+de(at?fmtWhen(at):'')+'</small>':'')+'</button>';
       return '<article class="dispenser-card '+(inPkg(b)?'done':'')+'" data-online-card="'+de(id)+'">'+
-        '<div class="dispenser-card-head"><div class="dispenser-patient"><h3>'+de(b.name||'Patient name not recorded')+'</h3><div class="dispenser-patient-meta">'+de([b.reg,b.phone,fmtWhen(b.date)].filter(Boolean).join(' · '))+(window.v149Wa?window.v149Wa(b.phone):'')+'</div>'+(window.v140EditBadge?window.v140EditBadge(b):'')+'</div>'+'<div class="v144-sent">'+tog('sent',o.billSent?'Bill sent':'📤 Send bill',!!o.billSent,o.billSentBy,o.billSentAt).replace('class="online-toggle','class="online-toggle sent')+'</div>'+(paidTotal(b)>0?'<details class="kebab" style="margin-left:auto"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" data-online-action="editpay" data-bill-id="'+de(id)+'">✏ Payment തിരുത്തുക</button></div></details>':'')+'</div>'+
+        '<div class="dispenser-card-head"><div class="dispenser-patient"><h3>'+de(b.name||'Patient name not recorded')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</h3><div class="dispenser-patient-meta">'+de([b.reg,b.phone,fmtWhen(b.date)].filter(Boolean).join(' · '))+(window.v149Wa?window.v149Wa(b.phone):'')+'</div>'+(window.v140EditBadge?window.v140EditBadge(b):'')+'</div>'+'<div class="v144-sent">'+tog('sent',o.billSent?'Bill sent':'📤 Send bill',!!o.billSent,o.billSentBy,o.billSentAt).replace('class="online-toggle','class="online-toggle sent')+'</div>'+(paidTotal(b)>0?'<details class="kebab" style="margin-left:auto"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" data-online-action="editpay" data-bill-id="'+de(id)+'">✏ Payment തിരുത്തുക</button></div></details>':'')+'</div>'+
         '<div class="dispenser-panel" style="margin-bottom:10px"><h4>Prescription</h4><div class="dispenser-prescription-raw"><pre>'+rawRx+'</pre></div></div>'+
         '<div class="dispenser-money-grid" style="grid-template-columns:1fr"><div class="dispenser-money"><span>Bill amount'+(window.v148Disc?window.v148Disc(b):'')+'</span><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+fmt(moneyTotal(b))+'</strong><small style="color:#667781;font-size:12px">Medicine '+fmt(Math.max(0,moneyTotal(b)-Number(b.courier||0)))+' · Courier '+fmt(Number(b.courier||0))+'</small></div></div></div>'+(window.v140DiscLine?window.v140DiscLine(b):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
         '<div class="online-extra" style="margin-top:12px;border:1px solid #cfd9d3;border-radius:12px;padding:10px;background:#f9fcfa">'+onlineMoneyBlock(b,id)+'</div>'+
@@ -3339,7 +3339,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
                :'<div class="wa-addrbtn"><button type="button" class="pkg-b" data-pkg="editaddr" data-bill-id="'+idA+'">+ Add address</button></div>');
       return '<article class="wa-bubble '+(o.courierSent?'sent':'')+'" data-pkg-card="'+idA+'">'+(window.v150Badge?window.v150Badge(b):'')+
         (hasId?'':'<div class="wa-name">'+de([b.reg,b.name].filter(Boolean).join(' ')||'Patient name not recorded')+'</div>'+(phone?'<a class="wa-phone" href="tel:'+de(phone)+'">'+de(phone)+'</a>'+(window.v149Wa?window.v149Wa(phone):'')+'<hr class="wa-sep">':'<hr class="wa-sep">'))+
-        '<pre class="wa-rx">'+de(pkgRxText(b))+'</pre><hr class="wa-sep">'+amt+(window.v140PkgCourier?window.v140PkgCourier(b,idA):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
+        (b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'<pre class="wa-rx">'+de(pkgRxText(b))+'</pre><hr class="wa-sep">'+amt+(window.v140PkgCourier?window.v140PkgCourier(b,idA):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
         addrBlock+ptBlock+
         '<div class="wa-meta">'+(window.v140EditBadge?window.v140EditBadge(b):'')+de(t)+' '+tick+'</div>'+
         '<div class="wa-actions">'+pb(!!o.packed,'Packed','packed')+pb(!!o.courierSent,'Sent','sent')+menu('bill','Bill')+menu('rx','Rx')+'</div><div class="wa-actions v152-act"><button type="button" class="pkg-b" data-pkg="editpt" data-bill-id="'+idA+'">✎ Edit</button><button type="button" class="pkg-b v152-del" data-pkg="delbill" data-bill-id="'+idA+'">🗑 Delete</button></div>'+
@@ -4280,7 +4280,7 @@ window.addFeeRecord=function(info){
   function buildSummary(kind,b,key,open){
     const got=paySum(b),m=mLabel(b);
     const s=document.createElement('div');s.className='cz-sum';s.setAttribute('role','button');s.setAttribute('tabindex','0');
-    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+'</div><div class="cz-t">'+line2(kind,b)+'</div></div>'+
+    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+'</div></div>'+
       '<div class="cz-r">'+(got>0?'<div class="cz-a">'+inr(got)+'</div><div class="cz-m">'+esc2(m)+'</div>':'<div class="cz-a none">—</div><div class="cz-m">Bill '+inr(billTotal(b))+'</div>')+'</div><span class="cz-c">'+(open?'▴':'▾')+'</span>';
     return s;
   }
@@ -5686,7 +5686,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='232';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='233';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8871,6 +8871,10 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function drawMsg(){const m=$('p5M');if(!msg){m.innerHTML='';return;}m.innerHTML='<div class="p5-msg'+(msg.bad?' bad':'')+'"><span style="flex:1">'+msg.t+'</span>'+(msg.id?acts(msg.id):'')+'<button type="button" class="p5-b sm" data-a="mx">✕</button></div>';}
  const acts=id=>'<button type="button" class="p5-b sm" data-pr="rx" data-id="'+E(id)+'">🖨 Prescription</button><button type="button" class="p5-b sm" data-pr="bill" data-id="'+E(id)+'">🖨 Bill</button><button type="button" class="p5-b sm" data-wa="'+E(id)+'">WhatsApp</button>';
  function say(t,bad,id){msg=t?{t,bad,id}:null;drawMsg();if(t&&bad)$('p5M').scrollIntoView({block:'center'});}
+ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.name||'').trim())return false;return !!S.isNew||!hist(S.hk||keyOf(p)).length;};
+ function drawCard(){const b=$('p5Pt');if(!b)return;let w=$('p5Cw');if(!w){w=document.createElement('label');w.id='p5Cw';w.className='p5-card';b.parentNode.insertBefore(w,b.nextSibling);w.addEventListener('change',e=>{S.card=e.target.checked;w.classList.toggle('on',S.card);keepDraft();});}
+  w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> 🪪 Add card';w.querySelector('input').checked=on;w.classList.toggle('on',on);}
+ setInterval(()=>{try{if($('rx')&&$('rx').classList.contains('active'))drawCard();}catch(_){}},700);
  function drawPt(){
   const b=$('p5Pt'),p=S.pt;let eb=$('p5Eb');if(!eb){eb=document.createElement('div');eb.id='p5Eb';b.parentNode.insertBefore(eb,b);eb.onclick=e=>{if(!e.target.closest('button'))return;const q=S.pt,k=S.hk;S=fresh();S.pt=q;S.hk=k;msg=null;draw();keepDraft();};}
   const ev=S.editId&&(data.bills||[]).find(x=>String(x.id)===String(S.editId));eb.innerHTML=S.editId?'<div class="p5-msg" style="margin:0 0 8px"><span style="flex:1">✏️ Editing the visit of '+E(ev?fd(ev.date):'')+' — Save updates the same bill.</span><button type="button" class="p5-b sm">Cancel</button></div>':'';
@@ -8945,7 +8949,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   const rest=G.filter(g=>!used.has(g)),lost=[];
   for(const r of L){const g=hit.get(r);if(g)fill(r,g);else if(!r.x){r.p='0';lost.push(full(r));}}
   for(const g of rest){const r=blank();r.n=g.name;fill(r,g);L.push(r);}
-  S=fresh();S.editId=b.id;S.ed=false;S.isNew=false;
+  S=fresh();S.editId=b.id;S.card=!!b.addCard;S.ed=false;S.isNew=false;
   S.pt={name:b.name||'',age:b.age||'',sex:b.sex||'',place:b.place||'',phone:b.phone||'',reg:b.reg||'',type:['online','counselling'].includes(caseTypeOf(b))?caseTypeOf(b):'offline'};
   S.hk=keyOf(S.pt);S.cc=String(b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||b.diagnosis||'');S.rows=L.length?L:[blank()];
   S.fee=Number(b.consult)>0?String(b.consult):'';S.cour=String(b.courier!=null?b.courier:S.cour);S.dt=b.discountType||'percent';S.dv=Number(b.discountValue)>0?String(b.discountValue):'';S.fix=Number(b.fixedBillAmount)>0?String(b.fixedBillAmount):'';S.fu=b.followupDate||'';S.dr=b.doctorId||'';S.svc=b.svc||'';
@@ -8986,7 +8990,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
    window.billItems=items;window.billSourceText=S.rows.some(r=>r.n.trim())?T.t:'';const was=S.editId?(data.bills||[]).find(x=>String(x.id)===String(S.editId)):null;
    if(S.editId&&!was){said.push('This bill no longer exists.');throw new Error('');}
    window.v208NoMed=(co||doc||!!(was&&!(was.items||[]).length))&&!items.length;window.billPrescriptionSnapshot=null;window.billSourceMeta={};window.__autoCourier=false;
-   window.v205Extra=Object.assign({sex:p.sex||'',place:p.place||'',complaints:S.cc.trim()},window.v225Extra?window.v225Extra(S):{});
+   window.v205Extra=Object.assign({sex:p.sex||'',place:p.place||'',complaints:S.cc.trim(),addCard:cardOn()},window.v225Extra?window.v225Extra(S):{});
    const n=(data.bills||[]).length,keep=was?{followUpBy:was.followUpBy,courierService:was.courierService}:null;window.saveBill();
    if(was){if(said.some(m=>/Bill updated:/.test(m))){bill=was;Object.assign(bill,window.v205Extra,keep);if(!S.cc.trim()){bill.diagnosis='';if(bill.prescriptionSnapshot){bill.prescriptionSnapshot.clinicalNotes='';bill.prescriptionSnapshot.diagnosis='';}}save();}}
    else if((data.bills||[]).length>n)bill=data.bills[data.bills.length-1];
@@ -9782,4 +9786,6 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
 })();
 </script>
+<style>.v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
+.p5-card{display:inline-flex;align-items:center;gap:7px;width:fit-content!important;font-size:13.5px;font-weight:800;color:#475467;border:1px solid #d5e3db;border-radius:10px;padding:6px 11px;margin:0 0 10px;cursor:pointer}.p5-card input{width:17px!important;height:17px;margin:0}.p5-card.on{color:#b42318;border-color:#f1aaaa;background:#fff5f4}</style>
 </body></html>
