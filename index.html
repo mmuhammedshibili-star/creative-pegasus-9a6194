@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V234</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V235</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2320,6 +2320,7 @@ updateDash();
     try{window.refreshRoleUI();}catch(_){ }
     // Re-assert role-only dashboard cards after legacy refreshRoleUI.
     document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('staff-hidden',!isOwner));
+    try{window.v235User&&window.v235User();}catch(_){ }
     try{window.showTab(isOwner||window.misriyyaDoctor?'rx':'dashboard');}catch(_){ }
     if(isOwner){ window.renderStaffAccounts?.(); window.renderReports?.(); }
     try{window.updateDash?.();}catch(_){ }
@@ -5697,7 +5698,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='234';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='235';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8921,8 +8922,15 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 
  // ---------- draft ----------
  let dt=null;const dirty=()=>!!(S.pt&&S.pt.name)||!!S.cc.trim()||S.rows.some(r=>r.n.trim());
- function keepDraft(){clearTimeout(dt);dt=setTimeout(()=>{try{if(dirty())localStorage.setItem(KEY,JSON.stringify({at:Date.now(),S}));else localStorage.removeItem(KEY);}catch(_){}},400);}
- try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.S&&Date.now()-d.at<1728e5&&Array.isArray(d.S.rows))S=Object.assign(fresh(),d.S);}catch(_){}
+ let curU='owner';const dKey=()=>curU==='owner'?KEY:KEY+':'+curU;
+ const putDraft=()=>{try{if(dirty())localStorage.setItem(dKey(),JSON.stringify({at:Date.now(),S}));else localStorage.removeItem(dKey());}catch(_){}};
+ function keepDraft(){clearTimeout(dt);dt=setTimeout(putDraft,400);}
+ function takeDraft(){try{const d=JSON.parse(localStorage.getItem(dKey())||'null');if(d&&d.S&&Date.now()-d.at<1728e5&&Array.isArray(d.S.rows))S=Object.assign(fresh(),d.S);}catch(_){}}
+ takeDraft();
+ // V235: a different account on the same phone starts clean (its own draft only; no old records of the Owner in memory)
+ window.v235User=()=>{const u=window.misriyyaDoctor?String(window.misriyyaDoctor.id):window.misriyyaRole==='owner'?'owner':'staff';if(u===curU)return;
+  clearTimeout(dt);putDraft();curU=u;S=fresh();pan='';pq='';msg=null;OLD.clear();VIS.clear();oWho='';oSync.mark='';oOk=false;oAt=0;window.ownerEditingBillId=null;takeDraft();
+  try{drawPan();draw();}catch(e){console.warn('v235',e);}};
  const unsaved=()=>!!S.cc.trim()||S.rows.some(r=>r.n.trim())||!!(S.isNew&&S.pt&&S.pt.name);
  const okDrop=()=>!unsaved()||confirm('ഇപ്പോൾ എഴുതിയത് സേവ് ചെയ്തിട്ടില്ല. കളയട്ടെ?');
 
@@ -9054,7 +9062,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  function oSync(){
   if(window.misriyyaRole!=='owner'||oBusy||Date.now()-oAt<(oOk?600000:60000))return oBusy;const who=oSub();if(!who)return null;oAt=Date.now();
   if(who!==oWho){OLD.clear();VIS.clear();oWho=who;oSync.mark='';try{const c=JSON.parse(localStorage.getItem(O_IX)||'null');if(c&&c.who===who){c.rows.forEach(oPut);oSync.mark=c.mark||'';}}catch(_){}}
-  return oBusy=(async()=>{try{let m=oSync.mark||'';for(let i=0;i<20;i++){const L=await oReq('?select=patient_key,name,reg,phone,age,sex,place,n,last_date,updated_at&order=updated_at.asc&limit=1000'+(m?'&updated_at=gt.'+encodeURIComponent(m):''));L.forEach(r=>{oPut(r);VIS.delete(r.patient_key);});if(L.length)m=L[L.length-1].updated_at;if(L.length<1000)break;}
+  return oBusy=(async()=>{try{let m=oSync.mark||'';for(let i=0;i<20;i++){const L=await oReq('?select=patient_key,name,reg,phone,age,sex,place,n,last_date,updated_at&order=updated_at.asc&limit=1000'+(m?'&updated_at=gt.'+encodeURIComponent(m):''));if(window.misriyyaRole!=='owner')return;L.forEach(r=>{oPut(r);VIS.delete(r.patient_key);});if(L.length)m=L[L.length-1].updated_at;if(L.length<1000)break;}
     oOk=true;oSync.mark=m;oKeep(m);if(S.hk&&oKey(S.hk,S.pt)&&!VIS.has(oKey(S.hk,S.pt)))drawH();if($('p5L'))drawL();if(pan==='paste')oDraw();}catch(e){if(e.status===404||e.status===403)oOk=false;}finally{oBusy=null;}})();}
  const w1=s=>String(s||'').trim().toUpperCase().split(/[\s.]+/)[0];
  const same=(a,b)=>digits(a.phone).slice(-10).length===10&&digits(a.phone).slice(-10)===digits(b.phone).slice(-10)&&w1(a.name)===w1(b.name);
@@ -9505,7 +9513,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
    if(perm==='granted'){try{navigator.storage.persist&&navigator.storage.persist();}catch(_){}tell('✓ ഫോട്ടോ ഫോൾഡർ തയ്യാർ');for(const k of await keys('blob')){const r=P.get(k);if(r){const b=await get('blob',k);if(b)await keep(r,b);}}saveNew();}}catch(e){if(e&&e.name!=='AbortError')tell('ഫോൾഡർ തുറക്കാനായില്ല.','error');}
   const d=document.getElementById('phDir');if(d)d.innerHTML=dirTxt();redraw();}
  // ---------- on the prescription screen ----------
- const listOf=(k,p)=>{const same=window.v205&&window.v205().same;return [...P.values()].filter(r=>r.patient_key===k||(p&&same&&same(r,p))).sort((a,b)=>String(a.visit_date).localeCompare(String(b.visit_date))||a.id.localeCompare(b.id));};
+ const listOf=(k,p)=>{if(window.misriyyaDoctor)return [];const same=window.v205&&window.v205().same;return [...P.values()].filter(r=>r.patient_key===k||(p&&same&&same(r,p))).sort((a,b)=>String(a.visit_date).localeCompare(String(b.visit_date))||a.id.localeCompare(b.id));};
  const thumbs=L=>L.length?'<div class="ph-s">'+L.map(r=>'<button type="button" class="ph-t" data-phv="'+E(r.id)+'"><img data-phi="'+E(r.id)+'" alt="'+E(r.kind)+'"><em>📷</em><span>'+E(r.kind==='Photo'?'Photo':r.kind)+'</span></button>').join('')+'</div>':'';
  let queue=Promise.resolve();function fill(){const net=!phone();document.querySelectorAll('img[data-phi]:not([src])').forEach(i=>{if(i.dataset.q)return;i.dataset.q='1';const r=P.get(i.dataset.phi);if(!r)return;queue=queue.then(async()=>{if(!i.isConnected)return;await ready;const u=await url(r,net&&!(dir&&perm!=='granted'));if(u)i.src=u;}).catch(()=>{}).then(()=>{delete i.dataset.q;});});}
  function redraw(){try{const v=window.v205&&window.v205();if(v&&v.drawH)v.drawH();}catch(e){console.warn('photos draw',e);}const m=document.getElementById('phMsg');if(m&&wait&&P.size>wait.n0)m.textContent='✓ '+(P.size-wait.n0)+' ഫോട്ടോ എത്തി';}
