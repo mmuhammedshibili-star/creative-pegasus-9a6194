@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V230</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V231</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5686,7 +5686,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='230';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='231';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9739,13 +9739,17 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   if(/^tab/i.test(u))return q+(q>1?' tabs':' tab');
   return /^(1|unit)?$/i.test(u)?String(q):q+' '+u;}
  window.v230Rx=function(text,items){
-  const rows=(items||[]).filter(i=>i&&canon(i.name)&&amount(i)),used=new Set();
+  // V231: a "<name> (Loose)" row belongs to the same prescription line as its medicine
+  const G=new Map();
+  for(const i of items||[]){if(!i||!amount(i))continue;const loose=/\(\s*loose\s*\)/i.test(i.name),nm=String(i.name||'').replace(/\(\s*loose\s*\)/ig,'').trim(),k=canon(nm);if(!k)continue;
+   const g=G.get(k)||{k,nm,parts:[]};g.parts.push(amount(i)+(loose?' (loose)':''));G.set(k,g);}
+  const rows=[...G.values()],used=new Set(),red=g=>g.parts.join(' + ');
   const out=String(text||'').split('\n').map(l=>{const m=/^\s*\d+\s*[.,)]\s*(.*)$/.exec(l);if(!m||/^[-_–—]+\s*x\s*[-_–—]+/i.test(m[1]))return E(l);
-   const t=' '+canon(m[1])+' ';let best=null;for(const it of rows)if(!used.has(it)&&t.includes(' '+canon(it.name)+' ')&&(!best||canon(it.name).length>canon(best.name).length))best=it;
-   if(!best)return E(l);used.add(best);return E(l.replace(/\s+$/,''))+'  <span class="v230q">➜ '+E(amount(best))+'</span>';}).join('\n');
+   const t=' '+canon(m[1])+' ';let best=null;for(const g of rows)if(!used.has(g)&&t.includes(' '+g.k+' ')&&(!best||g.k.length>best.k.length))best=g;
+   if(!best)return E(l);used.add(best);return E(l.replace(/\s+$/,''))+'  <span class="v230q">➜ '+E(red(best))+'</span>';}).join('\n');
   // rows that could not be placed on a line are listed below, so none is missed
-  const rest=rows.filter(i=>!used.has(i));
-  return out+(rest.length?'\n\n'+rest.map(i=>'<span class="v230q">'+E(i.name)+' ➜ '+E(amount(i))+'</span>').join('\n'):'');};
+  const rest=rows.filter(g=>!used.has(g));
+  return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
 })();
 </script>
 </body></html>
