@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V242</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V243</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='242';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='243';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8890,13 +8890,14 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const acts=id=>'<button type="button" class="p5-b sm" data-pr="rx" data-id="'+E(id)+'">🖨 Prescription</button><button type="button" class="p5-b sm" data-pr="bill" data-id="'+E(id)+'">🖨 Bill</button><button type="button" class="p5-b sm" data-wa="'+E(id)+'">WhatsApp</button>';
  function say(t,bad,id){msg=t?{t,bad,id}:null;drawMsg();if(t&&bad)$('p5M').scrollIntoView({block:'center'});}
  const abOn=()=>{if(!S.pt||S.pt.type!=='online')return false;if(S.ab!=null)return !!S.ab;const h=S.hk?hist(S.hk):[];return !!(h.length&&h[h.length-1].abroad);};
-function drawAb(){const c=$('p5Cw');if(!c)return;let w=$('p5Aw');if(!w){w=document.createElement('label');w.id='p5Aw';w.className='p5-card';c.parentNode.insertBefore(w,c.nextSibling);w.addEventListener('change',e=>{S.ab=e.target.checked;w.classList.toggle('on',S.ab);keepDraft();});}
-  w.style.display=S.pt&&S.pt.type==='online'&&String(S.pt.name||'').trim()?'':'none';const on=abOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> ✈️ To Abroad';w.querySelector('input').checked=on;w.classList.toggle('on',on);}
+function tgBox(){const b=$('p5Pt');if(!b)return null;let t=$('p5Tg');if(!t){t=document.createElement('span');t.id='p5Tg';}const ed=b.querySelector('[data-a="edpt"]');if(ed){if(t.nextSibling!==ed)ed.parentNode.insertBefore(t,ed);}else if(b.nextSibling!==t)b.parentNode.insertBefore(t,b.nextSibling);return t;}
+function tgBtn(id,icon,name,set){const t=tgBox();if(!t)return null;let w=$(id);if(!w){w=document.createElement('label');w.id=id;w.className='p5-card';w.title=name;w.setAttribute('aria-label',name);w.innerHTML='<input type="checkbox">'+icon;w.addEventListener('change',e=>{set(e.target.checked);w.classList.toggle('on',e.target.checked);keepDraft();});}if(w.parentNode!==t)t.appendChild(w);return w;}
+function drawAb(){const w=tgBtn('p5Aw','✈️','To Abroad',v=>{S.ab=v;});if(!w)return;w.style.display=S.pt&&S.pt.type==='online'&&String(S.pt.name||'').trim()?'':'none';const on=abOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);}
 const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.name||'').trim())return false;return !!S.isNew||!hist(S.hk||keyOf(p)).length;};
- function drawCard(){const b=$('p5Pt');if(!b)return;let w=$('p5Cw');if(!w){w=document.createElement('label');w.id='p5Cw';w.className='p5-card';b.parentNode.insertBefore(w,b.nextSibling);w.addEventListener('change',e=>{S.card=e.target.checked;w.classList.toggle('on',S.card);keepDraft();});}
-  w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();if(!w.firstChild)w.innerHTML='<input type="checkbox"> 🪪 Add card';w.querySelector('input').checked=on;w.classList.toggle('on',on);drawAb();}
+ function drawCard(){const w=tgBtn('p5Cw','🪪','Add card',v=>{S.card=v;});if(!w)return;
+  w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);drawAb();}
  setInterval(()=>{try{if($('rx')&&$('rx').classList.contains('active'))drawCard();}catch(_){}},700);
- function drawPt(){drawPt0();if(window.v237Bar)window.v237Bar($('p5Pt'),S);}
+ function drawPt(){drawPt0();try{drawCard();}catch(_){}if(window.v237Bar)window.v237Bar($('p5Pt'),S);}
  function drawPt0(){
   const b=$('p5Pt'),p=S.pt;let eb=$('p5Eb');if(!eb){eb=document.createElement('div');eb.id='p5Eb';b.parentNode.insertBefore(eb,b);eb.onclick=e=>{if(!e.target.closest('button'))return;const q=S.pt,k=S.hk;S=fresh();S.pt=q;S.hk=k;msg=null;draw();keepDraft();};}
   const ev=S.editId&&(data.bills||[]).find(x=>String(x.id)===String(S.editId));eb.innerHTML=S.editId?'<div class="p5-msg" style="margin:0 0 8px"><span style="flex:1">✏️ Editing the visit of '+E(ev?fd(ev.date):'')+' — Save updates the same bill.</span><button type="button" class="p5-b sm">Cancel</button></div>':'';
@@ -9932,7 +9933,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
 <style>.p5-only{grid-column:1/-1;justify-self:start;font:inherit;font-size:12.5px;font-weight:700;color:#0f766e;background:#eef7f5;border:1px solid #a7d3cb;border-radius:999px;padding:5px 12px;cursor:pointer}
 .v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
 .v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
-.p5-card{display:inline-flex;align-items:center;gap:7px;width:fit-content!important;font-size:13.5px;font-weight:800;color:#475467;border:1px solid #d5e3db;border-radius:10px;padding:6px 11px;margin:0 0 10px;cursor:pointer}.p5-card input{width:17px!important;height:17px;margin:0}.p5-card.on{color:#b42318;border-color:#f1aaaa;background:#fff5f4}</style>
+#p5Tg{display:inline-flex;gap:6px;vertical-align:middle}#p5Tg label.p5-card{display:inline-flex;align-items:center;justify-content:center;width:40px!important;height:34px;margin:0;padding:0;font-size:18px;border:1px solid #cbd5d1;border-radius:9px;background:#fff;cursor:pointer;position:relative;filter:grayscale(1);opacity:.6}#p5Tg label.p5-card input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer}#p5Tg label.p5-card.on{background:#22c55e;border-color:#15803d;filter:none;opacity:1;box-shadow:0 0 0 2px #bbf7d0}</style>
 <style>body.staff-dashboard-minimal.doctor-mode #dashboard > #v225Pay.card:not(#zz1):not(#zz2){display:block!important}body.doctor-mode .nav-more>button#v237Nav:not(#zz1){display:block!important}#v237Nav{display:none}
 .v237-res{display:flex;flex-direction:column;gap:6px;margin-top:6px}.v237-res button{display:flex;justify-content:space-between;gap:8px;border:1px solid #e3ece7;border-radius:12px;padding:10px 12px;background:#fff;color:#14261f;font:inherit;text-align:left}
 .v237-up{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e3eae7;padding:9px 0}.v237-up small{color:#5b6b66}.v237-up .ok{color:#0b6b3a;font-weight:700}.v237-up .no{color:#9a5b00;font-weight:700}
