@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V244</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V245</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='244';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='245';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9200,15 +9200,11 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
   if(f==='t'){const t=r.t.trim().toUpperCase();r.t=/^BT\s*3$/.test(t)?'BT 3G':/^BT\s*1$/.test(t)?'BT 1G':/^OVAL$/.test(t)?'BT OVAL':t;}
   if(f==='i')r.i=r.i.trim().toUpperCase();
   if(f==='n'){r.n=r.n.trim().toUpperCase();if(xl(r.n)){r.x=true;r.n=r.n.replace(/^[-_–—]+\s*X\s*[-_–—]+/i,'').trim();}const v=VEH.exec(r.n);if(v&&!r.t){r.n=v[1].trim();r.t=v[2].trim();norm(r,'t');}}}
- // V241: a days change in one medicine goes to the others that had the common days; "ഇതിന് മാത്രം" takes it back
+ // V245: the first medicine's days lead (others with the same or empty days follow); changing any other medicine changes only that one
  let dy=null;
- function dyStart(t){const i=Number(t.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const n={};S.rows.forEach(z=>{if(z.n.trim()&&!z.x&&N(z.y))n[z.y]=(n[z.y]||0)+1;});
-  const top=Math.max(0,...Object.values(n)),common=n[r.y]===top?r.y:(Object.keys(n).find(k=>n[k]===top)||'');
-  const F=(!r.y||r.y===common)?S.rows.map((z,k)=>({z,k,old:z.y})).filter(o=>o.k!==i&&o.z.n.trim()&&!o.z.x&&(o.z.y?o.z.y===common:!!o.z.d.trim())):[];dy={t,r,was:r.y,F};}
- function dySet(k,v){const w=el(k);if(!w)return;w.querySelector('[data-f="y"]').value=v;upRow(k);}
- function dyApply(t){if(!dy||dy.t!==t)return;root.querySelectorAll('.p5-only').forEach(x=>x.remove());const v=t.value;for(const o of dy.F){o.z.y=v;dySet(S.rows.indexOf(o.z),v);}
-  if(!dy.F.length||!v||v===dy.was)return;const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='p5-only';b.textContent='↩ ഇതിന് മാത്രം '+v+' ദിവസം (മറ്റുള്ളവ പഴയതുപോലെ)';
-  b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{for(const o of dy.F){o.z.y=o.old;dySet(S.rows.indexOf(o.z),o.old);}dy.F=[];b.remove();drawS();keepDraft();});t.closest('.p5-m').appendChild(b);}
+ function dyStart(t){const i=Number(t.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const lead=S.rows.findIndex(z=>z.n.trim()&&!z.x);
+  const F=i===lead?S.rows.map((z,k)=>({z,k})).filter(o=>o.k!==i&&o.z.n.trim()&&!o.z.x&&(o.z.y?o.z.y===r.y:!!o.z.d.trim())).map(o=>o.z):[];dy={t,F};}
+ function dyApply(t){if(!dy||dy.t!==t)return;for(const z of dy.F){z.y=t.value;const k=S.rows.indexOf(z),w=el(k);if(w){w.querySelector('[data-f="y"]').value=t.value;upRow(k);}}}
  root.addEventListener('focusin',e=>{if(e.target.dataset.f==='y')dyStart(e.target);});
  // V244: touch a medicine's amount to change it, for this bill only
  root.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.p5-m .a');if(!a||a.querySelector('input'))return;const i=Number(a.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const c=calc(r);if(c.skip)return;
@@ -9935,7 +9931,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
 })();
 </script>
-<style>.p5-only{grid-column:1/-1;justify-self:start;font:inherit;font-size:12.5px;font-weight:700;color:#0f766e;background:#eef7f5;border:1px solid #a7d3cb;border-radius:999px;padding:5px 12px;cursor:pointer}
+<style>
 .v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
 .v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
 #p5Tg{display:inline-flex;gap:6px;vertical-align:middle}#p5Tg label.p5-card{display:inline-flex;align-items:center;justify-content:center;width:40px!important;height:34px;margin:0;padding:0;font-size:18px;border:1px solid #cbd5d1;border-radius:9px;background:#fff;cursor:pointer;position:relative;filter:grayscale(1);opacity:.6}#p5Tg label.p5-card input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer}#p5Tg label.p5-card.on{background:#22c55e;border-color:#15803d;filter:none;opacity:1;box-shadow:0 0 0 2px #bbf7d0}</style>
