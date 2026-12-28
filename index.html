@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V229</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V230</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -2314,7 +2314,7 @@ updateDash();
     try{window.refreshRoleUI();}catch(_){ }
     // Re-assert role-only dashboard cards after legacy refreshRoleUI.
     document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('staff-hidden',!isOwner));
-    try{window.showTab('dashboard');}catch(_){ }
+    try{window.showTab(isOwner||window.misriyyaDoctor?'rx':'dashboard');}catch(_){ }
     if(isOwner){ window.renderStaffAccounts?.(); window.renderReports?.(); }
     try{window.updateDash?.();}catch(_){ }
     window.renderAttendance?.();
@@ -2891,7 +2891,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
       const snap=b.prescriptionSnapshot&&typeof b.prescriptionSnapshot==='object'?b.prescriptionSnapshot:null;
       const originalRx=String(b.prescriptionText||b.billSourceText||snap?.sourceText||'').trim();
       const structuredRx=snap?['Patient: '+(snap.name||b.name||''),'Age: '+(snap.age||b.age||''),'Reg. No.: '+(snap.reg||b.reg||''),'Diagnosis: '+(snap.diagnosis||''),...(Array.isArray(snap.rows)?snap.rows.map((r,i)=>(i+1)+'. '+(r.name||'')+' | '+(r.dose||'')+' | '+(r.duration||'')+' | '+(r.instruction||'')):[])].filter(Boolean).join('\n'):'';
-      const rawRx=(originalRx||structuredRx)?'<div class="dispenser-prescription-raw"><pre>'+de(originalRx||structuredRx)+'</pre></div>':'<p class="muted">Original prescription was not saved with this bill. Ask Owner/Admin to check the saved bill.</p>';
+      const rawRx=(originalRx||structuredRx)?'<div class="dispenser-prescription-raw"><pre>'+(window.v230Rx?window.v230Rx(originalRx||structuredRx,items):de(originalRx||structuredRx))+'</pre></div>':'<p class="muted">Original prescription was not saved with this bill. Ask Owner/Admin to check the saved bill.</p>';
       const methods=paymentRows.length?paymentRows.map(p=>'<div>• '+fmt(p.amount)+' · '+de(dMethod(p.method))+' · '+de(fmtWhen(p.date||b.date))+(p.receivedBy?' · Received by '+de(p.receivedBy):'')+'</div>').join(''):'<div>No payment recorded in the Dispenser yet.</div>';
       const staffBtns=names.map(n=>'<button type="button" class="dispenser-choice '+(selected.toLowerCase()===n.toLowerCase()?'active':'')+'" data-dispenser-action="choose-staff" data-bill-id="'+de(id)+'" data-staff-name="'+de(n)+'" '+(complete&&window.misriyyaRole!=='owner'?'disabled':'')+'>'+de(n)+'</button>').join('');
       const method=selectedMethods[id]||'cash';
@@ -5686,7 +5686,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='229';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='230';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8823,9 +8823,9 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const medsOf=v=>v._o&&!oMed(v.text)?[]:lines(v);
  function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
   const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
-  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
+  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines</div>':'')+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
  function histHtml(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
- function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
+ function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines</div>':'')+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
  const TABS=['BT 3G','BT OVAL','BT 1G','1D','2D','3D','4D','7D','MP 6X','CF 6X','FP 6X','KM 6X','KS 6X','NM 6X','FIVE PHOS 6X','DISKETS','Q'];
@@ -9033,7 +9033,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   const cur=pCur();if(cur){oF={name:cur.name||'',reg:cur.reg||'',phone:cur.phone||'',age:cur.age||'',sex:cur.sex||'',place:cur.place||''};return;}
   const w=oWhoIs(t),pick=w.reg||w.phone?w:null,L=plist();let P=pick&&(w.reg?L.find(x=>x.k===keyOf(w)):L.find(x=>same(x,w)));
   if(!P&&pick&&cur&&(w.reg?keyOf(w)===keyOf(cur):same(w,cur)))P=cur;const b=P||(!pick&&cur)||{};oF={name:w.name||b.name||'',reg:w.reg||b.reg||'',phone:w.phone||b.phone||'',age:b.age||'',sex:b.sex||'',place:b.place||''};}
- function oCard(v,i,n,del){const m=oMed(v.text),lab=v.f||(v.date?(i?'F'+(i+1):'ആദ്യം'):'');return '<div class="p5-v'+(i===n-1?' last':'')+(m?'':' one')+'"><div class="d"><b>'+[lab,v.date?E(fd(v.date)):'തീയതി ഇല്ല'].filter(Boolean).join(' · ')+'</b>'+(v.bad?'<small style="color:#b42318;font-weight:800">തീയതി നോക്കുക</small>':'<small>Hompath</small>')+(del?'<button type="button" class="p5-od" data-od="'+v._i+'" data-ok="'+E(v._k)+'">നീക്കുക</button>':'')+'</div>'+(m?'<div class="cc">'+E(m[0]||'—')+'</div><div class="cc">'+E(m[1])+'</div>':'<div class="cc">'+E(v.text)+'</div>')+'</div>';}
+ function oCard(v,i,n,del){const m=oMed(v.text),lab=v.f||(v.date?(i?'F'+(i+1):'ആദ്യം'):'');return '<div class="p5-v'+(i===n-1?' last':'')+(m?'':' one')+'"><div class="d"><b>'+[lab,v.date?E(fd(v.date)):'തീയതി ഇല്ല'].filter(Boolean).join(' · ')+'</b>'+(v.bad?'<small style="color:#b42318;font-weight:800">തീയതി നോക്കുക</small>':'<small>Hompath</small>')+(del?'<button type="button" class="p5-od" data-od="'+v._i+'" data-ok="'+E(v._k)+'">നീക്കുക</button>':'')+'</div>'+(m?'<div class="cc">'+E(m[0]||'—')+'</div><div class="cc"><div class="p5-mh">Medicines</div>'+E(m[1])+'</div>':'<div class="cc">'+E(v.text)+'</div>')+'</div>';}
  function oDraw(){const b=$('p5O');if(!b)return;const g=$('p5Tk');if(!oP){b.innerHTML='';if(g)g.style.display='';return;}
   if(g)g.style.display=oP.filter(v=>v.d).length>1?'none':'';const td=dk();let pv='';const f=(k,l,x)=>'<div><label for="p5o_'+k+'">'+l+'</label><input id="p5o_'+k+'" data-of="'+k+'" value="'+E(oF[k])+'" autocomplete="off" '+(x||'')+'></div>';
   const cs=oP.map((v,i)=>{const bad=!!v.d&&(v.d>td||(pv&&v.d<pv));if(v.d)pv=v.d;return oCard({date:v.d?v.d+'T00:00:00':'',f:v.f,text:v.t,bad},i,oP.length);}).join('');
@@ -9725,6 +9725,27 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   window.v205Start(e);}
  setInterval(()=>{try{fill();const a=document.querySelector('.tab.active');const now=!!(doc()&&a&&a.id==='docappt');if(now&&(!was||!window.v226Live)&&window.clinicRpc&&!busy&&!state)loadAppts(false);if(!now)state='';was=now;
   if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'scheduler'))card();}catch(x){console.warn('v226',x);}},1000);
+})();
+</script>
+<style>.p5-mh{margin:10px 0 3px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.v230q{color:#d11a1a;font-weight:800;white-space:nowrap}</style>
+<script>
+// V230: Dispenser shows how many of each medicine to give, in red, from the saved bill rows (display only)
+(function(){
+ const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const canon=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ function amount(it){const q=Number(it.qty),u=String(it.unit||'').trim();if(!(q>0))return '';
+  // a row priced at a bottle rate (Omega 3 ₹480, Infinity Drive ₹650) counts whole bottles, never single tablets
+  if(!/^ml$/i.test(u)&&(/^bottle/i.test(u)||Number(it.price)>=400))return q+(q>1?' bottles':' bottle');
+  if(/^tab/i.test(u))return q+(q>1?' tabs':' tab');
+  return /^(1|unit)?$/i.test(u)?String(q):q+' '+u;}
+ window.v230Rx=function(text,items){
+  const rows=(items||[]).filter(i=>i&&canon(i.name)&&amount(i)),used=new Set();
+  const out=String(text||'').split('\n').map(l=>{const m=/^\s*\d+\s*[.,)]\s*(.*)$/.exec(l);if(!m||/^[-_–—]+\s*x\s*[-_–—]+/i.test(m[1]))return E(l);
+   const t=' '+canon(m[1])+' ';let best=null;for(const it of rows)if(!used.has(it)&&t.includes(' '+canon(it.name)+' ')&&(!best||canon(it.name).length>canon(best.name).length))best=it;
+   if(!best)return E(l);used.add(best);return E(l.replace(/\s+$/,''))+'  <span class="v230q">➜ '+E(amount(best))+'</span>';}).join('\n');
+  // rows that could not be placed on a line are listed below, so none is missed
+  const rest=rows.filter(i=>!used.has(i));
+  return out+(rest.length?'\n\n'+rest.map(i=>'<span class="v230q">'+E(i.name)+' ➜ '+E(amount(i))+'</span>').join('\n'):'');};
 })();
 </script>
 </body></html>
