@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V241</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V242</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5702,7 +5702,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='241';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='242';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8946,7 +8946,7 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
 
  // ---------- actions ----------
  function newCase(){if(!okDrop())return;S=fresh();S.isNew=true;S.ed=true;S.pt={name:'',age:'',sex:'',place:'',phone:'',type:'offline',reg:window.misriyyaDoctor?window.v155NextReg('offline'):'A'+nextNo()};pan='';msg=null;drawPan();draw();keepDraft();setTimeout(()=>{const n=$('p5_name');if(n)n.focus();},30);}
- function follow(k){if(!okDrop())return;const p=plist().find(x=>x.k===k);if(!p)return;S=fresh();S.hk=k;S.pt={name:p.name||'',age:p.age||'',sex:p.sex||'',place:p.place||'',phone:p.phone||'',reg:p.reg||'',type:p.type==='online'||p.type==='counselling'?p.type:'offline'};pan='';view=null;msg=null;drawPan();draw();keepDraft();setTimeout(()=>$('p5CC').focus(),30);}
+ function follow(k,quiet){if(!okDrop())return;const p=plist().find(x=>x.k===k);if(!p)return;S=fresh();S.hk=k;S.pt={name:p.name||'',age:p.age||'',sex:p.sex||'',place:p.place||'',phone:p.phone||'',reg:p.reg||'',type:p.type==='online'||p.type==='counselling'?p.type:'offline'};pan='';view=null;msg=null;drawPan();draw();keepDraft();if(!quiet)setTimeout(()=>$('p5CC').focus(),30);}
  window.v205Follow=k=>{showTab('rx');follow(k);};
  window.v205Key=keyOf;
  window.v205Start=e=>{showTab('rx');givenOld();const x=e.reg&&plist().find(o=>o.k===keyOf(e));
@@ -9030,7 +9030,7 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
    window.billItems=old.has?old.items:[];window.billSourceText=old.has?old.src:'';window.billPrescriptionSnapshot=old.has?old.snap:null;window.billSourceMeta=old.has?old.meta:{};window.ownerEditingBillId=old.ed;misriyyaBillDirty=old.has&&old.dirty;
    try{if(!misriyyaBillDirty)localStorage.removeItem(MISRIYYA_DRAFT_KEY);const e=$('billSaveReminder');if(e&&!misriyyaBillDirty)e.style.display='none';renderBill();}catch(_){}}
   if(!bill)return say('സേവ് ആയില്ല. '+E(said.filter(Boolean).join(' ')),true);
-  last=bill.id;S=fresh();draw();keepDraft();const bad=said.filter(m=>m&&!/Bill saved|Bill updated:/.test(m));
+  last=bill.id;{const old=S.hk;S=fresh();const L=plist(),k=[keyOf(bill),old].find(x=>x&&L.some(o=>o.k===x));if(k)follow(k,true);else draw();keepDraft();}const bad=said.filter(m=>m&&!/Bill saved|Bill updated:/.test(m));
   say('✓ '+E(bill.name)+' '+E(bill.reg)+' — '+R(bill.total)+' · '+(bill.caseType==='online'?'Online':'Dispenser')+'-ലേക്ക് അയച്ചു.'+(bad.length?' '+E(bad.join(' ')):''),false,bill.id);
   window.scrollTo({top:0});if(after==='P')print(bill.id,'rx');if(after==='W')wa(bill.id);}
  const byId=id=>[...(data.bills||[]),...cloudMine()].find(b=>String(b.id)===String(id));
