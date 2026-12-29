@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V253</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V254</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -4298,7 +4298,7 @@ window.addFeeRecord=function(info){
   function buildSummary(kind,b,key,open){
     const got=paySum(b),m=mLabel(b);
     const s=document.createElement('div');s.className='cz-sum';s.setAttribute('role','button');s.setAttribute('tabindex','0');
-    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.date?'<span class="v238-d">'+esc2(fmtDT(b.date))+'</span>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+(b.abroad?'<span class="v240a">✈️ To Abroad</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+(b.abroad&&kind!=='dispenser'&&!(b.online&&b.online.courierSent)?'<div class="v240n">Prescription + Bill കൂടെ വെക്കുക</div>':'')+'</div></div>'+
+    s.innerHTML='<div class="cz-l"><div class="cz-n">'+esc2(b.name||'Patient')+(b.reg?'<small>'+esc2(b.reg)+'</small>':'')+(b.date?'<span class="v238-d">'+esc2(fmtDT(b.date))+'</span>':'')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+(b.abroad?'<span class="v240a">✈️ To Abroad</span>':'')+'</div><div class="cz-t">'+line2(kind,b)+(b.abroad&&!(b.online&&b.online.courierSent)&&!(kind==='dispenser'&&b.dispensing&&b.dispensing.completed)?'<div class="v240n">Prescription + Bill കൂടെ വെക്കുക</div>':'')+'</div></div>'+
       '<div class="cz-r">'+(got>0?'<div class="cz-a">'+inr(got)+'</div><div class="cz-m">'+esc2(m)+'</div>':'<div class="cz-a none">—</div><div class="cz-m">Bill '+inr(billTotal(b))+'</div>')+'</div><span class="cz-c">'+(open?'▴':'▾')+'</span>';
     return s;
   }
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='253';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='254';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8930,11 +8930,11 @@ function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((
  function drawMsg(){const m=$('p5M');if(!msg){m.innerHTML='';return;}m.innerHTML='<div class="p5-msg'+(msg.bad?' bad':'')+'"><span style="flex:1">'+msg.t+'</span>'+(msg.id?acts(msg.id):'')+'<button type="button" class="p5-b sm" data-a="mx">✕</button></div>';}
  const acts=id=>'<button type="button" class="p5-b sm" data-pr="rx" data-id="'+E(id)+'">🖨 Prescription</button><button type="button" class="p5-b sm" data-pr="bill" data-id="'+E(id)+'">🖨 Bill</button><button type="button" class="p5-b sm" data-wa="'+E(id)+'">WhatsApp</button>';
  function say(t,bad,id){msg=t?{t,bad,id}:null;drawMsg();if(t&&bad)$('p5M').scrollIntoView({block:'center'});}
- const abOn=()=>{if(!S.pt||S.pt.type!=='online')return false;if(S.ab!=null)return !!S.ab;const h=S.hk?hist(S.hk):[];return !!(h.length&&h[h.length-1].abroad);};
+ const abOn=()=>{if(!S.pt)return false;if(S.ab!=null)return !!S.ab;const h=S.hk?hist(S.hk):[];return !!(h.length&&h[h.length-1].abroad);};
 function tgBox(){const b=$('p5Pt');if(!b)return null;let t=$('p5Tg');if(!t){t=document.createElement('span');t.id='p5Tg';}const ed=b.querySelector('[data-a="edpt"]');if(ed){if(t.nextSibling!==ed)ed.parentNode.insertBefore(t,ed);}else if(b.nextSibling!==t)b.parentNode.insertBefore(t,b.nextSibling);return t;}
 function tgBtn(id,icon,name,set){const t=tgBox();if(!t)return null;let w=$(id);if(!w){w=document.createElement('label');w.id=id;w.className='p5-card';w.title=name;w.setAttribute('aria-label',name);w.innerHTML='<input type="checkbox">'+icon;w.addEventListener('change',e=>{set(e.target.checked);w.classList.toggle('on',e.target.checked);keepDraft();});}if(w.parentNode!==t)t.appendChild(w);return w;}
 function sbDraw(){if(window.v246Btn)window.v246Btn(tgBox(),S,keepDraft);}
-function drawAb(){const w=tgBtn('p5Aw','✈️','To Abroad',v=>{S.ab=v;});if(!w)return;w.style.display=S.pt&&S.pt.type==='online'&&String(S.pt.name||'').trim()?'':'none';const on=abOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);}
+function drawAb(){const w=tgBtn('p5Aw','✈️','To Abroad',v=>{S.ab=v;});if(!w)return;w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=abOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);}
 const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.name||'').trim())return false;return !!S.isNew||!hist(S.hk||keyOf(p)).length;};
  function drawCard(){const w=tgBtn('p5Cw','🪪','Add card',v=>{S.card=v;});if(!w)return;
   w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);drawAb();sbDraw();}
