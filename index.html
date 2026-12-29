@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V247</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V248</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='247';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='248';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8778,7 +8778,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 .p5-sp{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#7c4a03;background:#fff7e0;border-radius:9px;padding:4px 9px}.p5-sp input{width:52px;padding:4px;text-align:center;font-weight:900}
 .p5-sp .r{color:#b42318}
 .p5-sg{position:absolute;z-index:1200;background:#fff;border:1px solid #b9cdc2;border-radius:10px;box-shadow:0 10px 28px #0003;max-height:290px;overflow:auto;font:14px system-ui}
-.p5-sg div{padding:8px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}.p5-sg div small{color:#667085}.p5-sg div.on{background:#dff3e6}.p5-sg div.add{color:#0b5d3b;font-weight:800;border-top:1px solid #e3ece7}.p5-sg i{font-style:normal;color:#b42318;padding:0 4px}
+.p5-sg div{padding:8px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}.p5-sg div small{color:#667085}.p5-sg div.on{background:#dff3e6}.p5-sg div.add{color:#0b5d3b;font-weight:800;border-top:1px solid #e3ece7}.p5-sg i{font-style:normal;color:#b42318;font-size:18px;line-height:1;padding:2px 12px;margin:-4px -6px -4px 0;border-radius:8px}.p5-sg i:hover{background:#fdecea}
 .p5-s{position:sticky;top:84px}
 .p5-l{display:grid;grid-template-columns:minmax(0,1fr) 34px 62px 62px;gap:6px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #f0f4f2}.p5-l input{padding:4px 5px;font-size:13px;text-align:right}.p5-l span:nth-child(2),.p5-l span:last-child{text-align:right}.p5-l input.w{border-color:#dc2626;background:#fef2f2}
 .p5-t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:14px}.p5-t input{width:92px;text-align:right}
@@ -9199,22 +9199,28 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  function learn(f,v){v=String(v||'').trim();if(!UK[f]||v.length<(f==='t'?2:3)||v.length>80||base(f).includes(v)||(f==='t'&&isD(v))||uList(f).includes(v))return;const o=lw();o[f]=[v,...(o[f]||[])].slice(0,60);lset(o);}
  function flushW(){if(window.misriyyaRole!=='owner')return;const o=lw();if(!Object.values(o).some(a=>a&&a.length))return;const s=ud(),n={...s,updatedAt:new Date().toISOString()};for(const f in UK)n[UK[f]]=uList(f).slice(0,100);data.settings.rxInstr=n;lset({});}
  function forget(f,v){const o=lw();if(o[f]){o[f]=o[f].filter(x=>x!==v);lset(o);}const s=ud(),k=UK[f];if((s[k]||[]).includes(v)){data.settings.rxInstr={...s,[k]:s[k].filter(x=>x!==v),updatedAt:new Date().toISOString()};save();}}
+ // V248: a medicine name can be removed from the suggestion list (only the list; bills and stock are not touched)
+ const HK='v248hide',hidLocal=()=>{try{const a=JSON.parse(localStorage.getItem(HK)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}};
+ const hidden=()=>new Set([...((data.settings&&data.settings.hiddenNames)||[]),...hidLocal()]);
+ function setHidden(list){try{localStorage.setItem(HK,JSON.stringify(list));}catch(_){}if(window.misriyyaRole!=='owner')return;data.settings=data.settings||{};data.settings.hiddenNames=list;save();}
  function closeS(){if(sg){sg.box.remove();sg=null;}}
  function openS(inp){
   const f=inp.dataset.f,q=inp.value.trim().toUpperCase();let L=[];
-  if(f==='n'){if(!q)return closeS();const A=names(),s=A.filter(o=>o.s.startsWith(q)),c=q.length>1?A.filter(o=>!o.s.startsWith(q)&&o.s.includes(q)):[];L=[...s,...c].slice(0,9).map(o=>({v:o.s}));if(L.length===1&&L[0].v===q)return closeS();}
+  if(f==='n'){if(!q)return closeS();const H=hidden(),all=names(),A=all.filter(o=>!H.has(o.s)),s=A.filter(o=>o.s.startsWith(q)),c=q.length>1?A.filter(o=>!o.s.startsWith(q)&&o.s.includes(q)):[];L=[...s,...c].slice(0,9).map(o=>({v:o.s,u:true}));
+   const gone=[...H].filter(x=>q.length>1&&x.includes(q));if(gone.length)L.push({v:'',add:true,undo:gone});else if(L.length===1&&L[0].v===q)return closeS();}
   else if(UK[f]){const u=uList(f),z=x=>x.toUpperCase().replace(/[- ]/g,''),zq=z(q),M=x=>!q||(f==='i'?x.toUpperCase().includes(q):z(x).startsWith(zq));
    L=[...u.filter(M).map(v=>({v,u:true})),...base(f).filter(x=>M(x)&&!u.includes(x)).map(v=>({v}))];const r=o=>!q?0:o.v===q?0:o.v.toUpperCase().startsWith(q)||z(o.v).startsWith(zq)?1:2;L=L.map((o,i)=>({o,i})).sort((x,y)=>r(x.o)-r(y.o)||x.i-y.i).map(x=>x.o);}
   if(!L.length||(L.length===1&&!L[0].add&&L[0].v===q))return closeS();
   if(!sg||sg.inp!==inp){closeS();const b=document.createElement('div');b.className='p5-sg';document.body.appendChild(b);sg={inp,box:b,L,at:-1};
-   b.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-j]');if(!d)return;const o=sg.L[Number(d.dataset.j)];if(e.target.closest('i')){forget(inp.dataset.f,o.v);openS(inp);return;}pick(o);});}
+   b.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-j]');if(!d)return;const o=sg.L[Number(d.dataset.j)];if(e.target.closest('i')){if(inp.dataset.f==='n')setHidden([...new Set([...hidden(),o.v])]);else forget(inp.dataset.f,o.v);openS(inp);return;}pick(o);});}
   sg.L=L;sg.at=-1;
   // Enter takes the first match only when it is safe: never one that adds a potency the doctor has not typed
   if(f==='n'&&L[0].v.startsWith(q)&&(!/\s(?:\d+|\d+M|CM)$/.test(L[0].v)||/\d/.test(q)))sg.at=0;else if(q&&f!=='n'&&!L[0].add&&(L[0].v.startsWith(q)||L[0].v.replace(/[- ]/g,'').startsWith(q.replace(/[- ]/g,''))))sg.at=0;
   drawSg();}
  function drawSg(){const r=sg.inp.getBoundingClientRect();sg.box.style.left=(r.left+scrollX)+'px';sg.box.style.top=(r.bottom+scrollY+3)+'px';sg.box.style.minWidth=Math.max(r.width,170)+'px';
-  sg.box.innerHTML=sg.L.map((o,j)=>'<div data-j="'+j+'" class="'+(j===sg.at?'on ':'')+(o.add?'add':'')+'">'+(o.add?'<span>＋ സേവ്: '+E(o.v)+'</span>':'<span>'+E(o.v)+'</span>')+(o.u?'<i title="നീക്കുക">×</i>':'')+'</div>').join('');const a=sg.box.querySelector('.on');if(a)a.scrollIntoView({block:'nearest'});}
+  sg.box.innerHTML=sg.L.map((o,j)=>'<div data-j="'+j+'" class="'+(j===sg.at?'on ':'')+(o.add?'add':'')+'">'+(o.undo?'<span>↩ നീക്കിയത് തിരികെ ('+o.undo.length+')</span>':o.add?'<span>＋ സേവ്: '+E(o.v)+'</span>':'<span>'+E(o.v)+'</span>')+(o.u?'<i title="നീക്കുക">×</i>':'')+'</div>').join('');const a=sg.box.querySelector('.on');if(a)a.scrollIntoView({block:'nearest'});}
  function pick(o,key){const inp=sg.inp,f=inp.dataset.f,w=inp.closest('.p5-m');
+  if(o.undo){setHidden([...hidden()].filter(x=>!o.undo.includes(x)));openS(inp);return;}
   inp.value=o.v;closeS();inp.__pick=true;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.__pick=false;closeS();
   // repetition chosen and the days are already known → straight to the next medicine
   if(f==='d'&&key){const i=Number(w.dataset.i);if(N(S.rows[i].y)){addRow(i);return;}}
