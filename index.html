@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V250</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V251</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='250';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='251';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8873,7 +8873,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const quLook=r=>isD(r.t)?String(r.n).trim().replace(POT,''):full(r);
  const quMed=look=>{const k=canonicalMedName(look),m=matchMed(look);return m&&canonicalMedName(m.name)===k?m:null;};
  function quSaved(look){const k=canonicalMedName(look);return ((data.settings&&data.settings.qtyUnits)||{})[k]||quLocal()[k]||'';}
- function quKnown(r,m,rule){if(isD(r.t))return 'dose/packet';if(m&&!generic(m.unit))return m.unit;const x=quSaved(quLook(r));if(x)return x;if(rule&&rule.unit)return rule.unit;
+ function quKnown(r,m,rule){if(isD(r.t))return 'dose/packet';const look=quLook(r),x=quSaved(look),ex=quMed(look);if(window.misriyyaRole==='owner'&&ex&&!generic(ex.unit))return ex.unit;if(x)return x;if(m&&!generic(m.unit))return m.unit;if(rule&&rule.unit)return rule.unit;
   if(/\bQ\b/i.test(full(r)))return 'mL';if(/^(BT|OVAL|DISK)|\d\s*X$/i.test(String(r.t).trim()))return 'tablet';return '';}
  function quSet(r,u){const look=quLook(r),k=canonicalMedName(look);if(!k)return;const L=quLocal();L[k]=u;try{localStorage.setItem('v247qu',JSON.stringify(L));}catch(_){}
   if(window.misriyyaRole!=='owner')return;const m=quMed(look);if(m){m.unit=u;}data.settings=data.settings||{};data.settings.qtyUnits=Object.assign({},data.settings.qtyUnits,{[k]:u});save();}
@@ -8883,17 +8883,24 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   if(!c.skip&&known&&quShort(known)){if(!tag){tag=document.createElement('button');tag.type='button';tag.tabIndex=-1;tag.className='p5-qt';w.appendChild(tag);tag.addEventListener('click',()=>{const z=S.rows[Number(w.dataset.i)];if(!z)return;z.qa=!z.qa;upRow(Number(w.dataset.i));});}
    tag.textContent=quShort(known);tag.style.left=(q.offsetLeft+q.offsetWidth-4)+'px';tag.style.top=(q.offsetTop-7)+'px';}else if(tag)tag.remove();
   if(!ask){if(box)box.remove();return;}
-  const sig=look+'|'+known+'|'+c.price;if(box&&box.dataset.s===sig)return;if(!box){box=document.createElement('div');box.className='p5-qu';w.appendChild(box);
-   box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=Number(w.dataset.i),z=S.rows[k];if(!z)return;z.qa=false;quSet(z,b.dataset.u);S.rows.forEach((_,n)=>upRow(n));drawS();keepDraft();});}
-  box.dataset.s=sig;box.innerHTML='<b>'+E(look)+' — Qty എന്തിലാണ്?</b>'+(c.price>0?'<small>(₹'+c.price+' അതിൽ ഒന്നിൻ്റെ വില)</small>':'')+'<span>'+QU.map(([u,l])=>'<button type="button" tabindex="-1" data-u="'+u+'"'+(u===known?' class="on"':'')+'>'+l+'</button>').join('')+'</span>';}
+  const sig=look+'|'+known+'|'+c.price+'|'+!!c.bm;if(box&&box.dataset.s===sig)return;if(!box){box=document.createElement('div');box.className='p5-qu';w.appendChild(box);
+   box.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT')e.preventDefault();});
+   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();e.target.blur();}});
+   box.addEventListener('change',e=>{if(e.target.tagName==='INPUT')quPrice(Number(w.dataset.i),e.target.value);});box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=Number(w.dataset.i),z=S.rows[k];if(!z)return;z.qa=false;
+    if(calc(z).bm){const t=b.dataset.u!=='bottle';if(!!z.tab!==t){z.p=null;z.q='';const q=w.querySelector('[data-f="q"]');if(q)q.value='';}z.tab=t;z.qu=t?b.dataset.u:'';}else quSet(z,b.dataset.u);S.rows.forEach((_,n)=>upRow(n));drawS();keepDraft();});}
+  box.dataset.s=sig;box.innerHTML='<b>'+E(look)+' — Qty എന്തിലാണ്?</b>'+'<label>ഒന്നിൻ്റെ വില ₹<input inputmode="decimal" autocomplete="off" value="'+(c.price>0?c.price:'')+'"></label>'+'<span>'+QU.filter(([u])=>!c.bm||u==='bottle'||u==='tablet'||u==='capsule').map(([u,l])=>'<button type="button" tabindex="-1" data-u="'+u+'"'+(u===known?' class="on"':'')+'>'+l+'</button>').join('')+'</span>';}
+ function quPrice(i,v){const z=S.rows[i];if(!z)return;const n=Number(String(v).replace(/,/g,'').trim());if(!(n>0))return;const c=calc(z),look=quLook(z),ex=c.bm?matchMed(look):quMed(look);
+  if(window.misriyyaRole==='owner'&&ex){if(c.bm&&!z.tab)ex.bottlePrice=n;else ex.price=n;save();}
+  z.p=String(n);upRow(i);drawS();keepDraft();}
  function calc(r){
   const nm=full(r),o={nm,qty:0,price:0,unit:'',ml:false,warn:''};if(!String(r.n).trim()||r.x||V204_X.test(r.n))return Object.assign(o,{skip:true});
   const D=isD(r.t),look=D?String(r.n).trim().replace(POT,''):nm,dose=D?r.t:r.d;
   const m=matchMed(look)||(D?null:null),rule=clinicPriceRule(look,dose,r.y);
   o.unit=quKnown(r,m,rule);
   // V249: a bottle-only medicine — Qty is the number of bottles (a row of an old per-tab bill keeps its tabs)
-  const bo=!D&&!r.tab&&window.v249Bo&&window.v249Bo(m);
+  const bm=!D&&window.v249Bo&&window.v249Bo(m),bo=r.tab?null:bm;o.bm=!!bm;
   if(bo){const q=N(r.q),big=q>=15;o.unit='bottle';o.price=r.p!=null&&r.p!==''?N(r.p):bo.rate;o.auto=1;o.qty=q>0&&!big?q:1;o.warn=!(o.price>0)?'rate':big?'btl':'';return o;}
+  if(bm){o.unit=r.qu||'tablet';}
   o.price=r.p!=null&&r.p!==''?N(r.p):rule&&rule.overridePrice?N(rule.price):m&&N(m.price)>0?N(m.price):N(rule&&rule.price);
   const lm=/\b0\s*\/\s*\d+/.test(nm);o.ml=/ml/i.test(o.unit)||lm;
   let a=null;if(rule&&rule.qty!==undefined)a=rule.qty;else if(/\bX\s*1\b/i.test(nm))a=1;else if(!o.ml)a=calculateCourseQty(r.d,r.y,o.unit,nm+' '+(r.i||''));
@@ -9973,7 +9980,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
 })();
 </script>
 <style>
-.p5-m{position:relative}.p5-qt{position:absolute;transform:translateX(-100%);font:inherit;font-size:10.5px;font-weight:800;line-height:1;padding:2px 6px;border:1px solid #a7d3cb;border-radius:999px;background:#eef7f5;color:#0f766e;cursor:pointer;z-index:2}.p5-qu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13.5px}.p5-qu small{color:#6b5b23}.p5-qu span{display:flex;flex-wrap:wrap;gap:6px}.p5-qu button{font:inherit;font-weight:800;padding:6px 12px;border:1px solid #cbd5d1;border-radius:999px;background:#fff;color:#14261f;cursor:pointer}.p5-qu button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.p5-m{position:relative}.p5-qt{position:absolute;transform:translateX(-100%);font:inherit;font-size:10.5px;font-weight:800;line-height:1;padding:2px 6px;border:1px solid #a7d3cb;border-radius:999px;background:#eef7f5;color:#0f766e;cursor:pointer;z-index:2}.p5-qu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13.5px}.p5-qu small{color:#6b5b23}.p5-qu label{display:flex;gap:4px;align-items:center;margin:0;font-weight:800;text-transform:none;width:auto}.p5-qu input{width:90px!important;min-height:0;margin:0;padding:5px 8px;font-weight:800}.p5-qu span{display:flex;flex-wrap:wrap;gap:6px}.p5-qu button{font:inherit;font-weight:800;padding:6px 12px;border:1px solid #cbd5d1;border-radius:999px;background:#fff;color:#14261f;cursor:pointer}.p5-qu button.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .v240a{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#1d4ed8;background:#e5edff;border:1px solid #a9c0f5;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}.v240n{color:#1d4ed8;font-weight:800}
 .v233c{display:inline-block;margin-left:8px;font-size:12px;font-weight:900;color:#b42318;background:#fde8e7;border:1px solid #f1aaaa;border-radius:999px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
 #p5Tg{display:inline-flex;gap:6px;vertical-align:middle}#p5Tg label.p5-card{display:inline-flex;align-items:center;justify-content:center;width:40px!important;height:34px;margin:0;padding:0;font-size:18px;border:1px solid #cbd5d1;border-radius:9px;background:#fff;cursor:pointer;position:relative;filter:grayscale(1);opacity:.6}#p5Tg label.p5-card input{position:absolute;opacity:0;width:100%!important;height:100%;margin:0;cursor:pointer}#p5Tg label.p5-card.on{background:#22c55e;border-color:#15803d;filter:none;opacity:1;box-shadow:0 0 0 2px #bbf7d0}</style>
