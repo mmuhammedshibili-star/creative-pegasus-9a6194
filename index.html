@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V252</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V253</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3133,7 +3133,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
       const originalRx=String(b.prescriptionText||b.billSourceText||snap?.sourceText||'').trim();
       const structuredRx=snap&&Array.isArray(snap.rows)?['Diagnosis: '+(snap.diagnosis||''),...snap.rows.map((r,i)=>(i+1)+'. '+(r.name||'')+' | '+(r.dose||'')+' | '+(r.duration||'')+' | '+(r.instruction||''))].filter(Boolean).join('\n'):'';
       const itemsTxt=(Array.isArray(b.items)?b.items:[]).map((x,i)=>(i+1)+'. '+(x.name||'')+' × '+(x.qty??'')).join('\n');
-      const rawRx=de(originalRx||structuredRx||itemsTxt);
+      const rawRx=(originalRx||structuredRx)&&window.v230Rx?window.v230Rx(originalRx||structuredRx,Array.isArray(b.items)?b.items:[]):de(originalRx||structuredRx||itemsTxt);
       const tog=(field,label,on,by,at)=>'<button type="button" class="online-toggle '+(on?'on':'')+'" data-online-action="'+field+'" data-bill-id="'+de(id)+'">'+(on?'✓ ':'')+label+(on&&(by||at)?'<small>'+de(by||'')+(by&&at?' · ':'')+de(at?fmtWhen(at):'')+'</small>':'')+'</button>';
       return '<article class="dispenser-card '+(inPkg(b)?'done':'')+'" data-online-card="'+de(id)+'">'+
         '<div class="dispenser-card-head"><div class="dispenser-patient"><h3>'+de(b.name||'Patient name not recorded')+(b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'</h3><div class="dispenser-patient-meta">'+de([b.reg,b.phone,fmtWhen(b.date)].filter(Boolean).join(' · '))+(window.v149Wa?window.v149Wa(b.phone):'')+'</div>'+(window.v140EditBadge?window.v140EditBadge(b):'')+'</div>'+'<div class="v144-sent">'+tog('sent',o.billSent?'Bill sent':'📤 Send bill',!!o.billSent,o.billSentBy,o.billSentAt).replace('class="online-toggle','class="online-toggle sent')+'</div>'+(paidTotal(b)>0?'<details class="kebab" style="margin-left:auto"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" data-online-action="editpay" data-bill-id="'+de(id)+'">✏ Payment തിരുത്തുക</button></div></details>':'')+'</div>'+
@@ -3350,7 +3350,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
                :'<div class="wa-addrbtn"><button type="button" class="pkg-b" data-pkg="editaddr" data-bill-id="'+idA+'">+ Add address</button></div>');
       return '<article class="wa-bubble '+(o.courierSent?'sent':'')+'" data-pkg-card="'+idA+'">'+(window.v150Badge?window.v150Badge(b):'')+
         (hasId?'':'<div class="wa-name">'+de([b.reg,b.name].filter(Boolean).join(' ')||'Patient name not recorded')+'</div>'+(phone?'<a class="wa-phone" href="tel:'+de(phone)+'">'+de(phone)+'</a>'+(window.v149Wa?window.v149Wa(phone):'')+'<hr class="wa-sep">':'<hr class="wa-sep">'))+
-        (b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'<pre class="wa-rx">'+de(pkgRxText(b))+'</pre><hr class="wa-sep">'+amt+(window.v140PkgCourier?window.v140PkgCourier(b,idA):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
+        (b.addCard?'<span class="v233c">🪪 Add card</span>':'')+'<pre class="wa-rx">'+(window.v230Rx?window.v230Rx(pkgRxText(b),Array.isArray(b.items)?b.items:[]):de(pkgRxText(b)))+'</pre><hr class="wa-sep">'+amt+(window.v140PkgCourier?window.v140PkgCourier(b,idA):'')+(window.v141CourierTag?window.v141CourierTag(b):'')+
         addrBlock+ptBlock+
         '<div class="wa-meta">'+(window.v140EditBadge?window.v140EditBadge(b):'')+de(t)+' '+tick+'</div>'+
         '<div class="wa-actions">'+pb(!!o.packed,'Packed','packed')+pb(!!o.courierSent,'Sent','sent')+menu('bill','Bill')+menu('rx','Rx')+'</div><div class="wa-actions v152-act"><button type="button" class="pkg-b" data-pkg="editpt" data-bill-id="'+idA+'">✎ Edit</button><button type="button" class="pkg-b v152-del" data-pkg="delbill" data-bill-id="'+idA+'">🗑 Delete</button></div>'+
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='252';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='253';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
