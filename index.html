@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V255</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V256</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='255';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='256';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7231,7 +7231,7 @@ function nextReg(type){
  const keyOf=d=>{const sec=d.closest('section.tab');if(!sec)return null;const sm=d.querySelector(':scope>summary');const t=(sm?sm.textContent:'').replace(/\s+/g,' ').trim().slice(0,60);
   const host=d.closest('[data-v113],[data-dispenser-card],[data-online-card],[data-pkg-card],[data-ap],tr,[id]');const hid=host?(host.id||host.getAttribute('data-dispenser-card')||host.getAttribute('data-online-card')||host.getAttribute('data-pkg-card')||host.getAttribute('data-ap')||(host.tagName==='TR'?(host.textContent||'').trim().slice(0,30):'')):'';
   return sec.id+'|'+hid+'|'+t;};
- document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||d.classList.contains('kebab'))return;const k=keyOf(d);if(k)detOpen[k]=d.open;},true);
+ document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||d.classList.contains('kebab')||d.id==='sik2Gx')return;const k=keyOf(d);if(k)detOpen[k]=d.open;},true);
  function reapply(root){try{(root||document).querySelectorAll('section.tab details:not(.kebab)').forEach(d=>{const k=keyOf(d);if(k&&k in detOpen&&d.open!==detOpen[k])d.open=detOpen[k];});}catch(_){}}
  let t=null;try{new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>reapply(),60);}).observe(document.body,{childList:true,subtree:true});}catch(_){}
  const last={};
