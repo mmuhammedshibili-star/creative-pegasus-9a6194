@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V254</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V255</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='254';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='255';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7838,7 +7838,7 @@ function nextReg(type){
    const m=window.__sik2pm||today.slice(0,7),d=monthData(m),list=d.pay.slice().sort((a,b)=>b.date.localeCompare(a.date));
    box.innerHTML='<h2 style="margin:0 0 8px">💸 Sikanjabeen-ന് കൊടുത്ത Payments</h2>'+
     '<div class="sik2-f"><div><label>തീയതി</label><input type="date" id="sik2PD" value="'+today+'"></div><div><label>തുക (₹)</label><input type="number" id="sik2PA" min="0" inputmode="decimal"></div><div><label>എങ്ങനെ</label><select id="sik2PMo"><option>Bank / UPI</option><option>Cash</option><option>Cheque</option></select></div><div><label>ഏത് മാസത്തെ കണക്കിൽ</label><input type="month" id="sik2PFor" value="'+m+'"></div><div><label>Note</label><input id="sik2PNo"></div><div><button type="button" class="btn primary" id="sik2PAdd">+ Payment ചേർക്കുക</button></div></div>'+
-    '<h3 style="margin:18px 0 6px">🧾 Add GST amount</h3><div class="sik2-f"><div><label>കമ്പനി ബിൽ തീയതി</label><input type="date" id="sik2GD" value="'+today+'"></div><div><label>ബിൽ നമ്പർ</label><input id="sik2GB"></div><div><label>GST തുക (₹)</label><input type="number" id="sik2GA" min="0" step="any" inputmode="decimal"></div><div><label>ഏത് മാസത്തെ കണക്കിൽ</label><input type="month" id="sik2GF" value="'+m+'"></div><div><button type="button" class="btn primary" id="sik2GAdd">+ GST ചേർക്കുക</button></div></div>'+
+    '<details id="sik2Gx" style="margin:14px 0 4px"><summary style="cursor:pointer;font-weight:800;font-size:17px;padding:11px 14px;border:1px solid #cbd5d1;border-radius:12px;background:#fff">🧾 Add GST amount</summary><div class="sik2-f" style="margin-top:10px"><div><label>കമ്പനി ബിൽ തീയതി</label><input type="date" id="sik2GD" value="'+today+'"></div><div><label>ബിൽ നമ്പർ</label><input id="sik2GB"></div><div><label>GST തുക (₹)</label><input type="number" id="sik2GA" min="0" step="any" inputmode="decimal"></div><div><label>ഏത് മാസത്തെ കണക്കിൽ</label><input type="month" id="sik2GF" value="'+m+'"></div><div><button type="button" class="btn primary" id="sik2GAdd">+ GST ചേർക്കുക</button></div></div></details>'+
     '<div style="display:flex;gap:8px;align-items:center;margin:14px 0 6px"><b>മാസം</b><input type="month" id="sik2PM" value="'+m+'" style="max-width:180px"></div>'+
     '<div class="sik2-k"><div><span>ഈ മാസം കൊടുക്കേണ്ടത്</span><b>'+rs(d.due)+'</b></div><div><span>അതിൽ GST</span><b>'+rs(d.gt)+'</b></div><div class="ok"><span>കൊടുത്തത്</span><b>'+rs(d.pt)+'</b></div><div class="due"><span>ബാക്കി</span><b>'+rs(d.due-d.pt)+'</b></div></div>'+
     (d.gst.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>ബിൽ തീയതി</th><th>ബിൽ നമ്പർ</th><th style="text-align:right">GST</th><th></th></tr></thead><tbody>'+d.gst.map(x=>'<tr><td>'+E(x.billDate||x.date)+'</td><td>'+E(x.bill||'')+'</td><td style="text-align:right"><b>'+rs(x.amount)+'</b></td><td><button type="button" class="btn" data-sik2dg="'+E(x.id)+'" style="color:#b42318;padding:3px 8px">✕</button></td></tr>').join('')+'</tbody></table></div>':'')+
@@ -7882,7 +7882,7 @@ function nextReg(type){
    // payment is counted in the month it is for (date = first day of that month; paidOn = actual date)
    P().pay.push({id:'P'+Date.now(),date:f+'-01',paidOn:d,amount:a,mode:document.getElementById('sik2PMo').value,note:document.getElementById('sik2PNo').value.trim()});window.__sik2pm=f;await persist();render();return;}
   if(t.closest('#sik2GAdd')){const d=document.getElementById('sik2GD').value,a=N(document.getElementById('sik2GA').value),f=document.getElementById('sik2GF').value,b=document.getElementById('sik2GB').value.trim();if(!d||!(a>0)||!f)return alert('തീയതി, GST തുക, മാസം കൊടുക്കുക.');
-   const p=P();if(b&&p.gst.some(x=>String(x.bill||'').toLowerCase()===b.toLowerCase())&&!confirm('ബിൽ നമ്പർ '+b+'-ൻ്റെ GST മുമ്പ് ചേർത്തിട്ടുണ്ട്. വീണ്ടും ചേർക്കണോ?'))return;p.gst.push({id:'G'+Date.now(),date:f+'-01',billDate:d,bill:b,amount:r2(a)});window.__sik2pm=f;await persist();render();return;}
+   const p=P();if(b&&p.gst.some(x=>String(x.bill||'').toLowerCase()===b.toLowerCase())&&!confirm('ബിൽ നമ്പർ '+b+'-ൻ്റെ GST മുമ്പ് ചേർത്തിട്ടുണ്ട്. വീണ്ടും ചേർക്കണോ?'))return;p.gst.push({id:'G'+Date.now(),date:f+'-01',billDate:d,bill:b,amount:r2(a)});window.__sik2pm=f;await persist();render();{const g=document.getElementById('sik2Gx');if(g)g.open=false;}return;}
   const dg=t.closest('[data-sik2dg]');if(dg){if(!confirm('ഈ GST ഡിലീറ്റ് ചെയ്യണോ?'))return;const p=P();p.gst=p.gst.filter(x=>x.id!==dg.dataset.sik2dg);p.del.push(dg.dataset.sik2dg);await persist();render();return;}
   const dp=t.closest('[data-sik2dp]');if(dp){if(!confirm('ഈ payment ഡിലീറ്റ് ചെയ്യണോ?'))return;const p=P();p.pay=p.pay.filter(x=>x.id!==dp.dataset.sik2dp);p.del.push(dp.dataset.sik2dp);await persist();render();return;}
  });
@@ -10198,4 +10198,5 @@ body.doctor-mode #dashboard > .card.v246:not(#zz1):not(#zz2){display:none!import
  document.addEventListener('input',e=>{if(e.target&&e.target.id==='mName')sync();});
 })();
 </script>
+<script>/* V255: the GST boxes close again when another Sikanjabeen page is chosen */document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-sik2]'))setTimeout(function(){var g=document.getElementById('sik2Gx');if(g)g.open=false;},0);});</script>
 </body></html>
