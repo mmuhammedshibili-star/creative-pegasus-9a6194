@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V251</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V252</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -5704,7 +5704,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='251';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='252';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8847,11 +8847,13 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const byDay=h=>{const G=[];for(const b of h){const g=G[G.length-1],d=phDay(b);if(g&&d&&phDay(g[0])===d)g.push(b);else G.push([b]);}return G;};
  const noteOf=v=>String((v._o?((oMed(v.text)||[v.text])[0]):v._c?v.complaints:(v.complaints||v.diagnosis||(v.prescriptionSnapshot&&(v.prescriptionSnapshot.clinicalNotes||v.prescriptionSnapshot.diagnosis))))||'').trim();
  const medsOf=v=>v._o&&!oMed(v.text)?[]:lines(v);
- function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
+ function medHtml(L,items){const plain=l=>xl(l)?'<s>'+E(l)+'</s>':E(l);if(!window.v230Rx)return L.map((l,j)=>(j+1)+'. '+plain(l)).join('<br>');
+  return window.v230Rx(L.map((l,j)=>(j+1)+'. '+l).join('\n'),items).split('\n').map((h,j)=>j<L.length&&xl(L[j])?'<s>'+h+'</s>':h).join('<br>');}
+function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
   const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
-  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+'</div>':'')+meds.map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>';}
+  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+'</div>':'')+medHtml(meds,g.flatMap(v=>v.items||[]))+'</div></div>';}
  function histHtml(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
- function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+'</div>':'')+lines(b).map((l,j)=>(j+1)+'. '+(xl(l)?'<s>'+E(l)+'</s>':E(l))).join('<br>')+'</div></div>');}
+ function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+'</div>':'')+medHtml(lines(b),b.items)+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
  const TABS=['BT 3G','BT OVAL','BT 1G','1D','2D','3D','4D','7D','MP 6X','CF 6X','FP 6X','KM 6X','KS 6X','NM 6X','FIVE PHOS 6X','DISKETS','Q'];
@@ -8998,7 +9000,7 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  function setType(v){if(!S.pt)return;S.pt.type=v;if(S.isNew){const m=/^[AB](\d+)$/.exec(rg(S.pt.reg));if(window.misriyyaDoctor)S.pt.reg=window.v155NextReg(v==='online'?'online':'offline');else if(m)S.pt.reg=(v==='online'?'B':'A')+m[1];}drawPt();drawS();keepDraft();}
  // one stored line → one row
  function toRow(l,y){const r=blank();if(xl(l)){r.x=true;l=l.replace(/^[-_–—]+\s*x\s*[-_–—]+/i,'').trim();}
-  l=l.split('==')[0].replace(/\s+/g,' ').trim();let m=/\s*=\s*(\d+(?:\.\d+)?)\s*(?:ML|TABS?)\b/i.exec(l);if(m){r.q=m[1];l=l.replace(m[0],' ').trim();}
+  l=l.split('==')[0].replace(/\s+/g,' ').trim();let m=/\s*=\s*(\d+(?:\.\d+)?)\s*(?:ML|TABS?|CAPSULES?|BOTTLES?|TUBES?|DOSES?)\b/i.exec(l);if(m){r.q=m[1];l=l.replace(m[0],' ').trim();}
   m=/\s*\bFOR (\d+) DAYS?\b/i.exec(l);r.y=y?String(y):'';if(m){r.y=m[1];l=l.replace(m[0],'').trim();}
   m=/^(.*?\S)\s+((?:\d+(?:\/\d+)?\s*-\s*\d+(?:\/\d+)?\s*-\s*\d+(?:\/\d+)?(?:\s*(?:TSP|TEASPOON))?)|\d+(?:\/\d+)?\s*TSP|\d+\s*\/\s*(?:\d+\s*)?HOURLY)\s*[.=]*\s*(.*)$/i.exec(l);
   if(m){l=m[1];r.d=m[2].replace(/\s*-\s*/g,'-').toUpperCase();r.i=m[3].replace(/^[=.\s-]+/,'').trim();}
@@ -9029,8 +9031,9 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
   if(Math.abs(nt-ot)>0.5)w.push('Old total '+R(ot)+', now '+R(nt)+' — check before saving.');
   if(lost.length)w.push('Not in the old bill (₹0): '+E(lost.join(', ')));
   if(w.length)say(w.join(' '),true);}
- function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r=>{if(N(r.y))cnt[N(r.y)]=(cnt[N(r.y)]||0)+1;});const main=N(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]);
-  const L=rs.map((r,i)=>{const c=calc(r),x=r.x&&!V204_X.test(r.n);return (i+1)+'. '+[(x?'---X--- ':'')+full(r),r.d,r.i,N(r.q)>0?'= '+N(r.q)+(c.ml?' ML':' TABS'):'',N(r.y)&&N(r.y)!==main?'FOR '+N(r.y)+' DAYS':''].filter(Boolean).join(' ').trim();});
+ function qWord(c,q){if(c.ml)return 'ML';const u=String(c.unit||''),one=q===1;if(/cap/i.test(u)||c.bm&&!/bottle/i.test(u))return one?'CAPSULE':'CAPSULES';if(/bottle/i.test(u))return one?'BOTTLE':'BOTTLES';if(/tube/i.test(u))return one?'TUBE':'TUBES';if(/dose/i.test(u))return one?'DOSE':'DOSES';return one?'TAB':'TABS';}
+function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r=>{if(N(r.y))cnt[N(r.y)]=(cnt[N(r.y)]||0)+1;});const main=N(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]);
+  const L=rs.map((r,i)=>{const c=calc(r),x=r.x&&!V204_X.test(r.n);return (i+1)+'. '+[(x?'---X--- ':'')+full(r),r.d,r.i,N(r.q)>0?'= '+N(r.q)+' '+qWord(c,N(r.q)):'',N(r.y)&&N(r.y)!==main?'FOR '+N(r.y)+' DAYS':''].filter(Boolean).join(' ').trim();});
   return {main,t:[(p.name+' '+p.reg).trim(),p.phone,'--------------------------',...L,'--------------------------'+(main?' '+main+' DAYS':'')].filter(Boolean).join('\n')};}
  let busy=false;
  function save_(after){
@@ -9961,6 +9964,9 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const canon=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  function amount(it){const q=Number(it.qty),u=String(it.unit||'').trim();if(!(q>0))return '';
+  // V252: the unit chosen on the prescription comes first
+  if(/^cap/i.test(u)||(/omega/i.test(it.name)&&/^tab/i.test(u)&&Number(it.price)<100))return q+(q>1?' capsules':' capsule');
+  if(/^tube/i.test(u))return q+(q>1?' tubes':' tube');
   // a row priced at a bottle rate (Omega 3 ₹480, Infinity Drive ₹650) counts whole bottles, never single tablets
   if(!/^ml$/i.test(u)&&(/^bottle/i.test(u)||Number(it.price)>=400))return q+(q>1?' bottles':' bottle');
   if(/^tab/i.test(u))return q+(q>1?' tabs':' tab');
@@ -9973,7 +9979,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   const rows=[...G.values()],used=new Set(),red=g=>g.parts.join(' + ');
   const out=String(text||'').split('\n').map(l=>{const m=/^\s*\d+\s*[.,)]\s*(.*)$/.exec(l);if(!m||/^[-_–—]+\s*x\s*[-_–—]+/i.test(m[1]))return E(l);
    const t=' '+canon(m[1])+' ';let best=null;for(const g of rows)if(!used.has(g)&&t.includes(' '+g.k+' ')&&(!best||g.k.length>best.k.length))best=g;
-   if(!best)return E(l);used.add(best);return E(l.replace(/\s+$/,''))+'  <span class="v230q">➜ '+E(red(best))+'</span>';}).join('\n');
+   if(!best)return E(l);used.add(best);return E(l.replace(/\s*=\s*\d+(?:\.\d+)?\s*(?:ML|TABS?|CAPSULES?|BOTTLES?|TUBES?|DOSES?)\b/i,'').replace(/\s+$/,''))+'  <span class="v230q">➜ '+E(red(best))+'</span>';}).join('\n');
   // rows that could not be placed on a line are listed below, so none is missed
   const rest=rows.filter(g=>!used.has(g));
   return out+(rest.length?'\n\n'+rest.map(g=>'<span class="v230q">'+E(g.nm)+' ➜ '+E(red(g))+'</span>').join('\n'):'');};
