@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V256</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V257</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -443,6 +443,17 @@
 <div id="msMsg" style="margin-top:8px;font-weight:700"></div></div>
 <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">ഇന്നത്തെ medicine sales</h3><div class="tablewrap"><table><thead><tr><th>Time</th><th>Customer</th><th>Medicines</th><th style="text-align:right">Total</th><th></th></tr></thead><tbody id="msToday"></tbody></table></div></div><div class="card owner-only" id="v141MsStaffCard" style="margin-top:14px"><h3 style="margin:0 0 8px">Staff തിരിച്ചുള്ള Medicine sale</h3><div class="row two" style="align-items:end"><div><label for="v141MsFrom">From</label><input id="v141MsFrom" type="date"/></div><div><label for="v141MsTo">To</label><input id="v141MsTo" type="date"/></div></div><div id="v141MsStaff" style="margin-top:10px"></div></div></section><section class="tab" id="rxPrint"><div class="rx-paper" id="rxPaper"></div></section><section class="tab" id="billPrint"><div class="bill-paper" id="billPaper"></div></section>
 </main>
+<script>/* V257: single login renewal */
+window.v257Refresh=window.v257Refresh||(function(){let flying=null;return function(url,key,AK,RK){
+ if(flying)return flying;const seen=localStorage.getItem(RK);if(!seen)return Promise.resolve(false);
+ const run=async()=>{const now=localStorage.getItem(RK);if(!now)return false;if(now!==seen)return true;
+  let resp,j={};try{resp=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify({refresh_token:now})});j=await resp.json().catch(()=>({}));}catch(_){return false;}
+  if(resp.ok&&j.access_token){localStorage.setItem(AK,j.access_token);if(j.refresh_token)localStorage.setItem(RK,j.refresh_token);await new Promise(r=>setTimeout(r,300));return true;}
+  if(localStorage.getItem(RK)!==now)return true;
+  if(resp.status===400||resp.status===401||resp.status===403){localStorage.removeItem(AK);localStorage.removeItem(RK);}
+  return false;};
+ flying=(navigator.locks&&navigator.locks.request?navigator.locks.request('misriyya-login',run):run()).finally(()=>{flying=null;});return flying;};})();
+</script>
 <script>
 /* V109 storage guard: browser storage (localStorage) holds ~5 million characters per site.
    The clinic data alone is now ~1.8 million, and the app also kept several full extra copies
@@ -1957,13 +1968,7 @@ updateDash();
     const resp = await fetch(BOOT_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify(body)});
     return parseResponse(resp);
   }
-  async function refreshToken(){
-    const old=localStorage.getItem(REFRESH_KEY); if(!old) return false;
-    const resp=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({refresh_token:old})});
-    let j={};try{j=await resp.json()}catch(_){ }
-    if(!resp.ok || !j.access_token) {if(resp.status>=500||resp.status===429)return false;localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);return false;}
-    localStorage.setItem(ACCESS_KEY,j.access_token); if(j.refresh_token)localStorage.setItem(REFRESH_KEY,j.refresh_token); return true;
-  }
+  async function refreshToken(){ return window.v257Refresh(SB_URL,SB_KEY,ACCESS_KEY,REFRESH_KEY); }
   async function apiRaw(body, token){
     const resp=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+token},body:JSON.stringify(body)});
     return {resp, json: await resp.json().catch(()=>({}))};
@@ -2765,10 +2770,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   }
   function dMethod(m){return ({cash:'Cash',googlepay:'Google Pay',upi:'UPI',bank:'Bank transfer',other:'Other'})[String(m||'').toLowerCase()]||String(m||'Not recorded');}
   function dDateKey(v){if(typeof window.localDateKey==='function')return window.localDateKey(v);const d=new Date(v||'');if(Number.isNaN(d.getTime()))return String(v||'');return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  async function refreshToken(){
-    if(refreshInFlight)return refreshInFlight;
-    refreshInFlight=(async()=>{const old=localStorage.getItem(REFRESH_KEY);if(!old)return false;const resp=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({refresh_token:old})});const j=await resp.json().catch(()=>({}));if(!resp.ok||!j.access_token){if(resp.status>=500||resp.status===429)return false;localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);return false;}localStorage.setItem(ACCESS_KEY,j.access_token);if(j.refresh_token)localStorage.setItem(REFRESH_KEY,j.refresh_token);return true;})().finally(()=>{refreshInFlight=null;});return refreshInFlight;
-  }
+  async function refreshToken(){return window.v257Refresh(SB_URL,SB_KEY,ACCESS_KEY,REFRESH_KEY);}
   // Egress saver: remember the last full Dispenser load (text + revision, per login). Next time only the
   // revision is sent; if the server says "unchanged" the saved copy is reused instead of downloading everything.
   let loadCache=null;
@@ -5704,7 +5706,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='256';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='257';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
