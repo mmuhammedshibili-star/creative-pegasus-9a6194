@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V258</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V259</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -441,7 +441,7 @@
 <div id="msCMsg" style="margin-top:6px;font-weight:700"></div></div>
 
 <div id="msMsg" style="margin-top:8px;font-weight:700"></div></div>
-<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">ഇന്നത്തെ medicine sales</h3><div class="tablewrap"><table><thead><tr><th>Time</th><th>Customer</th><th>Medicines</th><th style="text-align:right">Total</th><th></th></tr></thead><tbody id="msToday"></tbody></table></div></div><div class="card owner-only" id="v141MsStaffCard" style="margin-top:14px"><h3 style="margin:0 0 8px">Staff തിരിച്ചുള്ള Medicine sale</h3><div class="row two" style="align-items:end"><div><label for="v141MsFrom">From</label><input id="v141MsFrom" type="date"/></div><div><label for="v141MsTo">To</label><input id="v141MsTo" type="date"/></div></div><div id="v141MsStaff" style="margin-top:10px"></div></div></section><section class="tab" id="rxPrint"><div class="rx-paper" id="rxPaper"></div></section><section class="tab" id="billPrint"><div class="bill-paper" id="billPaper"></div></section>
+<div class="card" style="margin-top:14px"><div class="ms-q"><h3 id="msHead">ഇന്നത്തെ medicine sales</h3><input id="msFind" type="search" placeholder="🔍 പേര്, ഫോൺ, മരുന്ന്" autocomplete="off" aria-label="Search medicine sales"></div><div class="tablewrap"><table><thead><tr><th>Time</th><th>Customer</th><th>Medicines</th><th style="text-align:right">Total</th><th></th></tr></thead><tbody id="msToday"></tbody></table></div></div><div class="card owner-only" id="v141MsStaffCard" style="margin-top:14px"><h3 style="margin:0 0 8px">Staff തിരിച്ചുള്ള Medicine sale</h3><div class="row two" style="align-items:end"><div><label for="v141MsFrom">From</label><input id="v141MsFrom" type="date"/></div><div><label for="v141MsTo">To</label><input id="v141MsTo" type="date"/></div></div><div id="v141MsStaff" style="margin-top:10px"></div></div></section><section class="tab" id="rxPrint"><div class="rx-paper" id="rxPaper"></div></section><section class="tab" id="billPrint"><div class="bill-paper" id="billPaper"></div></section>
 </main>
 <script>/* V257: single login renewal */
 window.v257Refresh=window.v257Refresh||(function(){let flying=null;return function(url,key,AK,RK){
@@ -1022,7 +1022,9 @@ function clearMedicineForm(){['mName','mUnit','mPrice','mStockQty','mPurchasePri
 
 function editMed(id){const m=data.meds.find(x=>String(x.id)===String(id));if(!m)return;document.getElementById('mName').value=m.name||'';document.getElementById('mUnit').value=m.unit||'';document.getElementById('mPrice').value=m.price??0;document.getElementById('mStockQty').value=m.stockQty??'';document.getElementById('mPurchasePrice').value=m.purchasePrice??'';document.getElementById('mLowStock').value=m.lowStockLevel??'';document.getElementById('mExpiry').value=m.expiryDate||'';{const c=document.getElementById('mCat');if(c)c.value=m.cat||'';}{const t=document.getElementById('mTpb');if(t){t.value=window.v183Tpb?(window.v183Tpb(m)||''):(m.tabsPerBottle||'');}if(window.v183SyncB)window.v183SyncB();}showTab('meds');document.getElementById('mName').focus()}
 function restockMedicine(id){const m=data.meds.find(x=>String(x.id)===String(id));if(!m)return;const raw=prompt('How many '+(m.unit||'units')+' are being added to stock for '+m.name+'?');if(raw===null)return;const q=Number(raw);if(!Number.isFinite(q)||q<=0){alert('Enter a positive stock quantity.');return}if(m.stockQty===null||m.stockQty===undefined||m.stockQty==='')m.stockQty=0;m.stockQty=Number(m.stockQty)+q;const cost=prompt('Purchase cost per '+(m.unit||'unit')+' (₹). Leave blank to keep current cost:',m.purchasePrice??'');if(cost!==null&&String(cost).trim()!==''&&Number.isFinite(Number(cost)))m.purchasePrice=Number(cost);data.inventoryMovements=data.inventoryMovements||[];data.inventoryMovements.push({date:new Date().toISOString(),medicineId:m.id,medicineName:m.name,change:q,unit:m.unit||'',reason:'Stock received',note:'Manual stock addition'});save()}
-function resolveMedicineForBillRow(r){if(r.medId){const explicit=data.meds.find(m=>String(m.id)===String(r.medId));if(explicit)return explicit}const m=matchMed(r.name||'');return m||null}
+window.v259Twin=function(name,price){const n=String(name||'').replace(/\s*\(loose\)/ig,'').trim(),b=/^qes\b/i.test(n)&&!/poost|honey|\+|\bml\b/i.test(n)?'qes':/^poost oil$/i.test(n)?'poost oil':'';if(!b)return null;
+ const t=(data.meds||[]).find(m=>m&&m.looseOf!=null&&String(m.name||'').toLowerCase().replace(/\s*\(loose\)\s*/,'').trim()===b);return t&&Math.abs(Number(price)-Number(t.price))<=0.2*Number(t.price)?t:null;};
+function resolveMedicineForBillRow(r){{const t=window.v259Twin(r.name,r.price);if(t)return t;}if(r.medId){const explicit=data.meds.find(m=>String(m.id)===String(r.medId));if(explicit)return explicit}const m=matchMed(r.name||'');return m||null}
 // V199: a row sold at a bottle rate (e.g. 1 × ₹480 Omega) takes a full bottle of tabs from stock (bills from V199 on only)
 const V199_CUT='2026-12-13T03:45:00Z';
 function v199Units(m,r,when){const q=Number(r&&r.qty||0);try{if(String(when||new Date().toISOString())<V199_CUT)return q;if(!m||m.looseOf!=null||/\(loose\)/i.test(String(r&&r.name||'')))return q;
@@ -2172,7 +2174,9 @@ updateDash();
       return {...rest,bills,packingJobs:pj};
     }catch(_){return null;}
   }
-  async function checkOwnerCloudUpdates(){
+  let ownerCheck=null;
+  function checkOwnerCloudUpdates(){return ownerCheck||(ownerCheck=checkOwnerCloudUpdates0().finally(()=>{ownerCheck=null;}));}
+  async function checkOwnerCloudUpdates0(){
     if(window.misriyyaRole!=='owner'||!clinicCloudReady||clinicCloudBusy||clinicCloudDirty)return;
     try{
       const status=await clinicDataCall({action:'status'});
@@ -2778,7 +2782,13 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   window.dispenserRawRequest=(b)=>rawRequest(b);
   window.v209Refresh=()=>refreshToken();
   window.v205Print=(id,k)=>printDispenserDocument(id,k);
-  async function rawRequest(body){
+  let loadNow=null,loadAt=0;
+  function rawRequest(body){
+    if(!(body&&body.action==='load'&&Object.keys(body).length===1)){if(body&&body.action==='update')loadNow=null;return rawRequest0(body);}
+    if(loadNow&&Date.now()-loadAt<8000)return loadNow;
+    loadAt=Date.now();const p=loadNow=rawRequest0(body).finally(()=>{if(loadNow===p)loadNow=null;});return p;
+  }
+  async function rawRequest0(body){
     if(window.v204Gate&&body&&body.action==='update')await window.v204Gate(body);
     try{if(window.v203Body)body=window.v203Body(body);}catch(_){}
     let token=localStorage.getItem(ACCESS_KEY);if(!token){loadCache=null;throw new Error('Cloud login ആവശ്യമുണ്ട്. വീണ്ടും login ചെയ്ത് ശ്രമിക്കുക.');}
@@ -3873,8 +3883,13 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  };
  function renderToday(){
   const tb=$('msToday');if(!tb)return;const day=localDateKey(new Date());
-  const arr=(data.bills||[]).filter(b=>b.saleOnly&&localDateKey(b.date)===day).sort((a,b)=>new Date(b.date)-new Date(a.date));
-  tb.innerHTML=arr.map(b=>'<tr><td style="width:1%">'+esc(new Date(b.date).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td><td>'+esc(b.name||'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</td><td style="min-width:88px">'+esc((b.items||[]).map(r=>r.name+' × '+r.qty).join(', '))+'</td><td style="white-space:nowrap;text-align:right;font-weight:700">'+money(savedBillTotal(b)).replace(/\.00$/,'')+(Math.abs(totalPaid(b)-savedBillTotal(b))<0.01?'':'<div style="font-size:11px;font-weight:700;color:#b42318">കിട്ടിയത് '+money(totalPaid(b)).replace(/\.00$/,'')+'</div>')+'</td><td style="white-space:nowrap"><details class="kebab"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'bill\')">Bill</button><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'rx\')">Rx</button>'+((b.kind==='fee'||b.newCase)?'':'<button class="btn" type="button" onclick="msaleEditStart(\''+esc(String(b.id))+'\')">✏ Edit</button>')+(window.misriyyaRole==='owner'?'<button class="btn" type="button" onclick="ownerDeleteBill(\''+esc(String(b.id))+'\');setTimeout(function(){window.msaleRender&&window.msaleRender()},400)">Delete</button>':'')+'</div></details></td></tr>').join('')||'<tr><td colspan="6" class="muted">ഇന്ന് medicine sale ഒന്നും ഇല്ല.</td></tr>';
+  const fq=String(($('msFind')||{}).value||'').trim().toLowerCase(),fd=fq.replace(/\D/g,''),find=fq.length>1;
+  const all=new Map();if(find)for(const b of (window.__sideBills||[]))if(b)all.set(String(b.id),b);for(const b of (data.bills||[]))all.set(String(b.id),b);
+  const gone=new Set((data.deletedBillIds||[]).map(String));
+  const hit=b=>{const t=[b.name,b.reg,b.id,...(b.items||[]).map(i=>i.name)].join(' ').toLowerCase();return fq.split(/\s+/).every(w=>t.includes(w))||(fd.length>2&&String(b.phone||'').replace(/\D/g,'').includes(fd))||(fd===fq&&Math.round(savedBillTotal(b))===Number(fq));};
+  const arr=[...all.values()].filter(b=>b.saleOnly&&!gone.has(String(b.id))&&(find?b.kind!=='fee'&&!b.newCase&&hit(b):localDateKey(b.date)===day)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,find?40:1000);
+  if($('msHead'))$('msHead').textContent=find?'Search: '+arr.length+(arr.length===40?'+':''):'ഇന്നത്തെ medicine sales';
+  tb.innerHTML=arr.map(b=>'<tr><td style="width:1%">'+esc(find?new Date(b.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):new Date(b.date).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td><td>'+esc(b.name||'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</td><td style="min-width:88px">'+esc((b.items||[]).map(r=>r.name+' × '+r.qty).join(', '))+'</td><td style="white-space:nowrap;text-align:right;font-weight:700">'+money(savedBillTotal(b)).replace(/\.00$/,'')+(Math.abs(totalPaid(b)-savedBillTotal(b))<0.01?'':'<div style="font-size:11px;font-weight:700;color:#b42318">കിട്ടിയത് '+money(totalPaid(b)).replace(/\.00$/,'')+'</div>')+'</td><td style="white-space:nowrap"><details class="kebab"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'bill\')">Bill</button><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'rx\')">Rx</button>'+((b.kind==='fee'||b.newCase)?'':'<button class="btn" type="button" onclick="msaleEditStart(\''+esc(String(b.id))+'\')">✏ Edit</button>')+(window.misriyyaRole==='owner'?'<button class="btn" type="button" onclick="ownerFullDelete(\''+esc(String(b.id))+'\');setTimeout(function(){window.msaleRender&&window.msaleRender()},400)">Delete (return)</button>':'')+'</div></details></td></tr>').join('')||'<tr><td colspan="6" class="muted">'+(find?'ഒന്നും കിട്ടിയില്ല.':'ഇന്ന് medicine sale ഒന്നും ഇല്ല.')+'</td></tr>';
   const sum=arr.reduce((a,b)=>a+savedBillTotal(b),0);
  }
 
@@ -3915,6 +3930,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const b=(data.bills||[]).find(x=>String(x.id)===String(id));if(!b)return;
   printD({id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),disc:n(b.discountAmount),discLabel:b.discountType==='percent'?n(b.discountValue)+'%':'',courier:n(b.courier),total:savedBillTotal(b),received:totalPaid(b)},kind);
  };
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='msFind'){clearTimeout(window.__msF);window.__msF=setTimeout(renderToday,200);}});
  window.msaleRender=function(){fillList();render();renderToday();};
  const prev=showTab;
  showTab=function(id){
@@ -5706,7 +5722,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='258';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='259';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -8257,7 +8273,7 @@ body.staff-dashboard-minimal #dashboard > #v175Btns.v175-btns:not(#zz1):not(#zz2
   if(!v)return null;let t=tpbM[cn(bn)]||0;if(!t)try{const sp=window.skuSpec&&window.skuSpec(bn);t=N(sp&&sp.tabs);}catch(_){}
   return {base:bn,loose:v.name,ls:N(v.stock),bs:v.bottle==null?null:N(v.bottle),tpb:t};
  };
- function info(name){
+ function info(name){return null; // V259: everything is sold as bottles now, nothing to ask
   if(isOwner()){const b=baseFor(name);if(!b)return null;const l=looseOf(b);if(!l||!(N(l.stockQty)>0))return null;return {base:b.name,loose:l.name,ls:N(l.stockQty),bs:b.stockQty==null||b.stockQty===''?null:N(b.stockQty),unit:b.unit||''};}
   const v=meta[cn(name)];if(!v||!(N(v.stock)>0))return null;return {base:String(name),loose:v.name,ls:N(v.stock),bs:v.bottle==null?null:N(v.bottle),unit:v.unit||''};
  }
@@ -8922,7 +8938,7 @@ function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((
 
  // ---------- layout ----------
  const root=document.createElement('div');root.className='p5';sec.appendChild(root);sec.classList.add('v205');
- root.innerHTML='<div class="p5-bar"><h2>Prescription</h2><button type="button" class="p5-b" data-a="new">＋ New<kbd>Alt+N</kbd></button><button type="button" class="p5-b" data-a="fu">Follow-up<kbd>Ctrl+F</kbd></button><button type="button" class="p5-b" data-a="today">Today\'s Cases</button><button type="button" class="p5-b" data-a="search" aria-label="Search patients" title="Search patients (Ctrl+S)">🔍<kbd>Ctrl+S</kbd></button><button type="button" class="p5-b" data-a="bill">Bill</button><button type="button" class="p5-b" data-a="paste">Paste</button><button type="button" class="p5-b" data-a="cam" aria-label="Photo" title="Photo">📷</button><button type="button" class="p5-b" data-a="lab" aria-label="Lab tests" title="Lab tests">🧪</button></div><div id="p5M"></div><div id="p5P"></div><div class="p5-g"><div><div id="p5Pt"></div><div id="p5Sv"></div><div id="p5H"></div><div id="p5Ph"></div><div class="p5-c"><label for="p5CC">Complaints</label><textarea id="p5CC" rows="3" placeholder="രോഗി പറയുന്ന ബുദ്ധിമുട്ടുകൾ…"></textarea></div><div class="p5-c"><div id="p5R"></div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px"><button type="button" class="p5-b sm" data-a="add">＋ Medicine<kbd>Enter</kbd></button><button type="button" class="p5-b sm" data-a="rep" id="p5Rep">↻ കഴിഞ്ഞ മരുന്ന് ആവർത്തിക്കുക</button></div></div><div class="p5-c" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">അടുത്ത Follow-up</b><input type="date" id="p5Fu" style="width:150px">'+[7,15,21,30].map(d=>'<button type="button" class="p5-b sm" data-fu="'+d+'">'+d+' ദിവസം</button>').join('')+'</div></div><div class="p5-c p5-s" id="p5S"></div></div><div class="p5-mini"><div><label for="p5Fee">Consultation</label><input id="p5Fee" data-s="fee" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" class="tt" data-a="bo" title="Bill"><small>‹ Bill</small><b id="p5Tot">₹0</b></button><button type="button" class="sv" data-a="save" title="Shift+Enter">Save</button></div>';
+ root.innerHTML='<div class="p5-bar"><h2>Prescription</h2><button type="button" class="p5-b" data-a="new">＋ New<kbd>Alt+N</kbd></button><button type="button" class="p5-b" data-a="fu">Follow-up<kbd>Ctrl+F</kbd></button><button type="button" class="p5-b" data-a="today">Today<span class="w">\'s Cases</span></button><button type="button" class="p5-b" data-a="search" aria-label="Search patients" title="Search patients (Ctrl+S)">🔍<kbd>Ctrl+S</kbd></button><button type="button" class="p5-b" data-a="paste">Paste</button><button type="button" class="p5-b" data-a="cam" aria-label="Photo" title="Photo">📷</button><button type="button" class="p5-b" data-a="lab" aria-label="Lab tests" title="Lab tests">🧪</button></div><div id="p5Old"></div><div id="p5M"></div><div id="p5P"></div><div class="p5-g"><div><div id="p5Pt"></div><div id="p5Sv"></div><div id="p5H"></div><div id="p5Ph"></div><div class="p5-c"><label for="p5CC">Complaints</label><textarea id="p5CC" rows="3" placeholder="രോഗി പറയുന്ന ബുദ്ധിമുട്ടുകൾ…"></textarea></div><div class="p5-c"><div id="p5R"></div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px"><button type="button" class="p5-b sm" data-a="add">＋ Medicine<kbd>Enter</kbd></button><button type="button" class="p5-b sm" data-a="rep" id="p5Rep">↻ കഴിഞ്ഞ മരുന്ന് ആവർത്തിക്കുക</button></div></div><div class="p5-c" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">അടുത്ത Follow-up</b><input type="date" id="p5Fu" style="width:150px">'+[7,15,21,30].map(d=>'<button type="button" class="p5-b sm" data-fu="'+d+'">'+d+' ദിവസം</button>').join('')+'</div></div><div class="p5-c p5-s" id="p5S"></div></div><div class="p5-mini"><div><label for="p5Fee">Consultation</label><input id="p5Fee" data-s="fee" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" class="tt" data-a="bo" title="Bill"><small>‹ Bill</small><b id="p5Tot">₹0</b></button><button type="button" class="sv" data-a="save" title="Shift+Enter">Save</button></div>';
  // V208: in the installed app window Ctrl+N works and is easier than Alt+N (next to the Windows key)
  try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay)').matches)root.querySelector('[data-a="new"] kbd').textContent='Ctrl+N';}catch(_){}
  const drawer=v=>{root.classList.toggle('bo',v);if(v)drawS();};
@@ -8941,14 +8957,15 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  function drawCard(){const w=tgBtn('p5Cw','🪪','Add card',v=>{S.card=v;});if(!w)return;
   w.style.display=S.pt&&String(S.pt.name||'').trim()?'':'none';const on=cardOn();w.querySelector('input').checked=on;w.classList.toggle('on',on);drawAb();sbDraw();}
  setInterval(()=>{try{if($('rx')&&$('rx').classList.contains('active'))drawCard();}catch(_){}},700);
+ const typeSel=p=>'<select class="p5-ts" data-ts aria-label="Case type">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<option value="'+v+'"'+(p.type===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
  function drawPt(){drawPt0();try{drawCard();}catch(_){}if(window.v237Bar)window.v237Bar($('p5Pt'),S);}
  function drawPt0(){
   const b=$('p5Pt'),p=S.pt;let eb=$('p5Eb');if(!eb){eb=document.createElement('div');eb.id='p5Eb';b.parentNode.insertBefore(eb,b);eb.onclick=e=>{if(!e.target.closest('button'))return;const q=S.pt,k=S.hk;S=fresh();S.pt=q;S.hk=k;msg=null;draw();keepDraft();};}
   const ev=S.editId&&(data.bills||[]).find(x=>String(x.id)===String(S.editId));eb.innerHTML=S.editId?'<div class="p5-msg" style="margin:0 0 8px"><span style="flex:1">✏️ Editing the visit of '+E(ev?fd(ev.date):'')+' — Save updates the same bill.</span><button type="button" class="p5-b sm">Cancel</button></div>':'';
   if(!p){b.innerHTML='<div class="p5-pt">＋ New അല്ലെങ്കിൽ Follow-up അമർത്തി രോഗിയെ തിരഞ്ഞെടുക്കുക.</div>';return;}
-  if(!S.ed){b.innerHTML='<div class="p5-pt"><b>'+E(p.name)+'</b>'+[E(p.place),E(p.reg),E(p.phone),p.age?E(p.age)+' വയസ്സ്':'',E(p.sex)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'<span class="p5-seg" data-sg="type" style="margin-left:auto">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</span><button type="button" class="p5-b sm" data-a="edpt">✎</button></div>';return;}
+  if(!S.ed){b.innerHTML='<div class="p5-pt"><b>'+E(p.name)+'</b>'+[E(p.place),E(p.reg),E(p.phone),p.age?E(p.age)+' വയസ്സ്':'',E(p.sex)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'<span class="p5-seg" data-sg="type" style="margin-left:auto">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</span>'+typeSel(p)+'<button type="button" class="p5-b sm" data-a="edpt">✎</button></div>';return;}
   const f=(k,l,x)=>'<div><label for="p5_'+k+'">'+l+'</label><input id="p5_'+k+'" data-pt="'+k+'" value="'+E(p[k]||'')+'" autocomplete="off" '+(x||'')+'></div>';
-  b.innerHTML='<div class="p5-c"><div class="p5-new">'+f('name','പേര്')+f('age','വയസ്സ്','inputmode="numeric"')+'<div><label>M / F</label><div class="p5-seg" data-sg="sex">'+[['Male','M'],['Female','F']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.sex===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('place','സ്ഥലം')+f('phone','ഫോൺ','inputmode="tel"')+'<div><label>Case</label><div class="p5-seg" data-sg="type">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('reg','Reg No.')+'<button type="button" class="p5-b pr" data-a="okpt">OK</button></div><div id="p5Du"></div></div>';dup();}
+  b.innerHTML='<div class="p5-c"><div class="p5-new">'+f('name','പേര്')+f('age','വയസ്സ്','inputmode="numeric"')+'<div><label>M / F</label><div class="p5-seg" data-sg="sex">'+[['Male','M'],['Female','F']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.sex===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('place','സ്ഥലം')+f('phone','ഫോൺ','inputmode="tel"')+'<div><label>Case</label><div class="p5-seg" data-sg="type">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</div>'+typeSel(p)+'</div>'+f('reg','Reg No.')+'<button type="button" class="p5-b pr" data-a="okpt">OK</button></div><div id="p5Du"></div></div>';dup();}
  function dup(){const el=$('p5Du'),p=S.pt;if(!el||!p||!S.isNew)return;const L=plist(),ph=digits(p.phone).slice(-10),r=rg(p.reg);const a=r&&L.find(x=>keyOf({reg:r})===x.k),b=!a&&ph.length===10?L.filter(x=>digits(x.phone).slice(-10)===ph).slice(0,3):[];
   el.innerHTML=(a?'<div class="p5-msg bad" style="margin:8px 0 0"><span>'+E(p.reg)+' നമ്പർ '+E(a.name)+'-ന്റേതാണ്.</span></div>':'')+b.map(x=>'<div class="p5-msg" style="margin:8px 0 0"><span style="flex:1">ഈ ഫോണിൽ '+E(x.name)+' ('+E(x.reg||'')+') ഉണ്ട്.</span><button type="button" class="p5-b sm" data-fup="'+E(x.k)+'">Follow-up ആക്കുക</button></div>').join('');}
  function drawPh(){const el=$('p5Ph'),k=S.hk||(S.pt&&S.pt.name?keyOf(S.pt):''),x=k&&window.v210Rest?window.v210Rest(k,S.pt,S.hk?hist(S.hk).map(phDay):[]):'';el.innerHTML=x?'<div class="p5-c"><label>Photos</label>'+x+'</div>':'';if(window.v210Fill)window.v210Fill();}
@@ -8991,7 +9008,24 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  const okDrop=()=>!unsaved()||confirm('ഇപ്പോൾ എഴുതിയത് സേവ് ചെയ്തിട്ടില്ല. കളയട്ടെ?');
 
  // ---------- actions ----------
- function newCase(){if(!okDrop())return;S=fresh();S.isNew=true;S.ed=true;S.pt={name:'',age:'',sex:'',place:'',phone:'',type:'offline',reg:window.misriyyaDoctor?window.v155NextReg('offline'):'A'+nextNo()};pan='';msg=null;drawPan();draw();keepDraft();setTimeout(()=>{const n=$('p5_name');if(n)n.focus();},30);}
+ const regNew=()=>window.misriyyaDoctor?window.v155NextReg('offline'):'A'+nextNo();
+ function blankCase(){S=fresh();S.isNew=true;S.ed=true;S.pt={name:'',age:'',sex:'',place:'',phone:'',type:'offline',reg:regNew()};pan='';msg=null;drawPan();draw();keepDraft();}
+ // V259
+ const oldKey=()=>dKey()+':old';let opened='',openReg='',openN=-1,hidAt=0;
+ function drawOld(){const b=$('p5Old');if(!b)return;let d=null;try{d=JSON.parse(localStorage.getItem(oldKey())||'null');}catch(_){}
+  if(!d||!d.S||Date.now()-d.at>1728e5){b.innerHTML='';return;}const p=d.S.pt||{};
+  b.innerHTML='<div class="p5-msg" style="background:#fff7e0;color:#7c4a03"><span style="flex:1">സേവ് ചെയ്യാത്തത്: '+E([p.name,p.reg].filter(Boolean).join(' ')||'—')+'</span><button type="button" class="p5-b sm" data-old="go">തുടരുക</button><button type="button" class="p5-b sm" data-old="x" aria-label="Remove">✕</button></div>';}
+ function openNew(){if(unsaved()){try{localStorage.setItem(oldKey(),JSON.stringify({at:Date.now(),S}));}catch(_){return drawOld();}}blankCase();openReg=S.pt.reg;openN=(data.bills||[]).length;drawOld();}
+ root.addEventListener('click',e=>{const t=e.target.closest('[data-old]');if(!t)return;
+  if(t.dataset.old==='go'){if(!okDrop())return;try{const d=JSON.parse(localStorage.getItem(oldKey())||'null');if(d&&d.S){S=Object.assign(fresh(),d.S);putDraft();}}catch(_){}msg=null;draw();}
+  else if(!confirm('സേവ് ചെയ്യാത്ത ഈ prescription കളയട്ടെ?'))return;
+  localStorage.removeItem(oldKey());drawOld();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return;}if(hidAt&&Date.now()-hidAt>600000&&opened&&!unsaved()&&!S.editId)openNew();});
+ setInterval(()=>{try{if(!window.misriyyaRole||(window.misriyyaRole==='staff'&&!window.misriyyaDoctor))return;
+  if(opened!==curU){opened=curU;openNew();return;}
+  // the next Reg No. follows bills that arrive from the cloud until a name is written
+  const n=(data.bills||[]).length;if(openReg&&n!==openN){openN=n;if(S.isNew&&S.pt&&S.pt.reg===openReg&&S.pt.type==='offline'&&!unsaved()){const r=regNew();if(r!==openReg){S.pt.reg=openReg=r;const i=$('p5_reg');if(i)i.value=r;}}}}catch(x){console.warn('v259',x);}},700);
+ function newCase(){if(!okDrop())return;blankCase();setTimeout(()=>{const n=$('p5_name');if(n)n.focus();},30);}
  function follow(k,quiet){if(!okDrop())return;const p=plist().find(x=>x.k===k);if(!p)return;S=fresh();S.hk=k;S.pt={name:p.name||'',age:p.age||'',sex:p.sex||'',place:p.place||'',phone:p.phone||'',reg:p.reg||'',type:p.type==='online'||p.type==='counselling'?p.type:'offline'};pan='';view=null;msg=null;drawPan();draw();keepDraft();if(!quiet)setTimeout(()=>$('p5CC').focus(),30);}
  window.v205Follow=k=>{showTab('rx');follow(k);};
  window.v205Key=keyOf;
@@ -9001,7 +9035,7 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  function okPt(){const p=S.pt;if(!String(p.name).trim()){$('p5_name').focus();return say('പേര് എഴുതുക.',true);}p.name=p.name.trim().toUpperCase();p.place=String(p.place||'').trim();S.ed=false;msg=null;draw();keepDraft();$('p5CC').focus();}
  function setType(v){if(!S.pt)return;S.pt.type=v;if(S.isNew){const m=/^[AB](\d+)$/.exec(rg(S.pt.reg));if(window.misriyyaDoctor)S.pt.reg=window.v155NextReg(v==='online'?'online':'offline');else if(m)S.pt.reg=(v==='online'?'B':'A')+m[1];}drawPt();drawS();keepDraft();}
  // one stored line → one row
- function toRow(l,y){const r=blank();if(xl(l)){r.x=true;l=l.replace(/^[-_–—]+\s*x\s*[-_–—]+/i,'').trim();}
+ function toRow(l,y){const r=blank();l=String(l).replace(/\s*\(loose\)/ig,'');if(xl(l)){r.x=true;l=l.replace(/^[-_–—]+\s*x\s*[-_–—]+/i,'').trim();}
   l=l.split('==')[0].replace(/\s+/g,' ').trim();let m=/\s*=\s*(\d+(?:\.\d+)?)\s*(?:ML|TABS?|CAPSULES?|BOTTLES?|TUBES?|DOSES?)\b/i.exec(l);if(m){r.q=m[1];l=l.replace(m[0],' ').trim();}
   m=/\s*\bFOR (\d+) DAYS?\b/i.exec(l);r.y=y?String(y):'';if(m){r.y=m[1];l=l.replace(m[0],'').trim();}
   m=/^(.*?\S)\s+((?:\d+(?:\/\d+)?\s*-\s*\d+(?:\/\d+)?\s*-\s*\d+(?:\/\d+)?(?:\s*(?:TSP|TEASPOON))?)|\d+(?:\/\d+)?\s*TSP|\d+\s*\/\s*(?:\d+\s*)?HOURLY)\s*[.=]*\s*(.*)$/i.exec(l);
@@ -9057,7 +9091,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
   if(W.length&&!confirm('ഇവ ഒന്ന് നോക്കുക:\n'+W.map(z=>'• '+z.c.nm+' — '+({rate:'rate ഇല്ല (₹0)',ml:'എത്ര ml എന്ന് എഴുതിയിട്ടില്ല',days:'എത്ര ദിവസം എന്ന് എഴുതിയിട്ടില്ല',btl:'Qty-യിൽ ബോട്ടിലിൻ്റെ എണ്ണം എഴുതണം (1 ആയി എടുക്കും)'}[z.c.warn])).join('\n')+'\n\nഎങ്കിലും സേവ് ചെയ്യട്ടെ?'))return;
   busy=true;['t','d','i'].forEach(k=>S.rows.forEach(r=>{if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f===k)learn(k,r[k]);}));flushW();
   const items=[];for(const {r,c} of t.it){const o={name:c.nm,qty:c.qty,price:c.price,unit:c.unit,dose:isD(r.t)?r.t:r.d,duration:N(r.y)?N(r.y)+' days':'',instruction:r.i};
-   if(c.sp){if(c.sp.b)items.push(Object.assign({},o,{name:c.sp.x.base,qty:c.sp.b*c.sp.x.tpb,sp:1}));if(c.sp.l)items.push(Object.assign({},o,{name:c.sp.x.loose,qty:c.sp.l,sp:1}));}else items.push(o);}
+   if(c.sp){if(c.sp.b)items.push(Object.assign({},o,{name:c.sp.x.base,qty:c.sp.b*c.sp.x.tpb,sp:1}));if(c.sp.l)items.push(Object.assign({},o,{name:c.sp.x.loose,qty:c.sp.l,sp:1}));}else{const tw=window.v259Twin(o.name,o.price);if(tw)o.medId=tw.id;items.push(o);}}
   // borrow the Billing form (anything unsaved there is put back afterwards)
   const F=['pasteBill','bName','bAge','bReg','bPhone','billFollowup','billDays','consult','courier','discountType','discountValue','fixedBillAmount','v146Kind'],old={v:{},items:window.billItems,src:window.billSourceText,snap:window.billPrescriptionSnapshot,meta:window.billSourceMeta,ed:window.ownerEditingBillId,dirty:misriyyaBillDirty,has:billHasContent()};
   F.forEach(k=>{const e=$(k);if(e)old.v[k]=e.value;});const put=(k,v)=>{const e=$(k);if(e)e.value=v;};
@@ -9257,6 +9291,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
  function dyStart(t){const i=Number(t.closest('.p5-m').dataset.i),r=S.rows[i];if(!r)return;const lead=S.rows.findIndex(z=>z.n.trim()&&!z.x);
   const F=i===lead?S.rows.map((z,k)=>({z,k})).filter(o=>o.k!==i&&o.z.n.trim()&&!o.z.x&&(o.z.y?o.z.y===r.y:!!o.z.d.trim())).map(o=>o.z):[];dy={t,F};}
  function dyApply(t){if(!dy||dy.t!==t)return;for(const z of dy.F){z.y=t.value;const k=S.rows.indexOf(z),w=el(k);if(w){w.querySelector('[data-f="y"]').value=t.value;upRow(k);}}}
+ root.addEventListener('change',e=>{if(e.target.hasAttribute('data-ts')&&S.pt)setType(e.target.value);});
  root.addEventListener('focusin',e=>{if(e.target.dataset.f==='y')dyStart(e.target);});
  root.addEventListener('focusout',e=>{if(e.target.dataset.f!=='n')return;const w=e.target.closest('.p5-m');if(w)setTimeout(()=>{if(w.isConnected)upRow(Number(w.dataset.i));},200);});
  // V244: touch a medicine's amount to change it, for this bill only
@@ -10184,7 +10219,7 @@ body.doctor-mode #dashboard > .card.v246:not(#zz1):not(#zz2){display:none!import
   let sp=null;try{sp=window.skuSpec&&window.skuSpec(m.name);}catch(_){}const tpb=N(m.tabsPerBottle)||N(sp&&sp.tabs);if(!(tpb>1))return null;
   return {tpb,rate:N(m.bottlePrice)||N(sp&&sp.rate)||N(m.price)*tpb};}catch(_){return null;}};
  // no more splitting an Omega quantity into bottles + loose tabs
- const info=window.v185Info;if(info)window.v185Info=function(name,srv){const x=info(name,srv);return x&&/omega/i.test(x.base)?null:x;};
+ const info=window.v185Info;if(info)window.v185Info=function(){return null;};
  // Medicines page: the stock of a bottle-only medicine is typed and shown in bottles
  const $=id=>document.getElementById(id),lab=()=>document.querySelector('label[for="mStockQty"]');
  const current=()=>{const n=String(($('mName')||{}).value||'').trim().toLowerCase();return n?(data.meds||[]).find(m=>String(m.name||'').trim().toLowerCase()===n):null;};
@@ -10201,4 +10236,41 @@ body.doctor-mode #dashboard > .card.v246:not(#zz1):not(#zz2){display:none!import
 })();
 </script>
 <script>/* V255: the GST boxes close again when another Sikanjabeen page is chosen */document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-sik2]'))setTimeout(function(){var g=document.getElementById('sik2Gx');if(g)g.open=false;},0);});</script>
+<style>
+/* V259: compact phone screen */
+.p5-ts{display:none}
+#p5Old:empty{display:none}
+.ms-q{display:flex;gap:8px;align-items:center;margin:0 0 8px}.ms-q h3{margin:0;flex:1;font-size:16px}.ms-q input{width:190px;max-width:55%;margin:0;padding:6px 10px;font-size:14px;border-radius:999px}
+@media(max-width:760px){
+ .top .bar{padding:6px 10px!important;gap:6px 8px!important}
+ .top .nav-burger{width:34px;height:34px;gap:4px}.top .nav-burger span{width:16px;height:2px}
+ .top .logo{width:30px;height:30px}.top .brand b{font-size:14.5px}.top .brand>span{display:none}
+ .top .nav{gap:5px!important}
+ .top .nav>button[data-tab],.top .nav>.scheduler-nav-wrap{flex:1 1 22%;margin:0;min-width:0}
+ .top .nav>button[data-tab],.top .nav>.scheduler-nav-wrap>button{height:32px;min-height:0;padding:0 3px!important;font-size:11.5px!important;line-height:1.1;border-radius:8px}
+ .top .nav>.scheduler-nav-wrap>button{width:100%}
+ .top .nav>:not(.nav-more):not(button){flex:1 1 22%;margin:0;min-width:0}.top .nav>:not(.nav-more) button[data-tab]{width:100%;height:32px;min-height:0;padding:0 3px!important;font-size:11.5px!important;line-height:1.1;border-radius:8px}
+ #rx .p5-bar{gap:5px;margin-bottom:8px;flex-wrap:nowrap}
+ #rx .p5-bar h2{display:none}
+ #rx .p5-bar .p5-b{flex:1 1 auto;min-width:0;min-height:0;height:34px;padding:0 7px;font-size:12.5px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
+ #rx .p5-bar .p5-b .w{display:none}
+ #rx .p5-pt{gap:3px 9px;padding:6px 9px;font-size:12.5px;margin-bottom:7px}#rx .p5-pt b{font-size:14.5px}
+ #rx .p5-pt>.p5-seg[data-sg="type"],#rx .p5-new .p5-seg[data-sg="type"]{display:none}
+ #rx .p5-ts{display:block}
+ #rx .p5-pt .p5-ts{margin-left:auto;width:auto!important;height:30px;min-height:0;padding:0 24px 0 9px;font-size:13px!important;font-weight:800;border-radius:8px;color:#0b5d3b}
+ #rx #p5Tg{gap:4px}#rx #p5Tg label.p5-card,#rx #p5Tg button#p5Sb{width:32px!important;height:30px;min-height:0;font-size:15px;border-radius:8px}
+ #rx .p5-pt [data-a="edpt"]{height:30px;min-height:0;padding:0 9px}
+ #rx .v225-row{gap:6px;margin:0 0 7px;flex-wrap:wrap}
+ #p5Sv .v225-row label{font-size:0;gap:0}
+ #p5Sv .v225-row select,#p5Sv .v225-row input{height:32px;min-height:0;padding:0 7px;font-size:13px!important}
+ #p5Sv .v225-row input{width:70px!important}
+ #rx .p5-c{padding:8px 10px;margin-bottom:7px;border-radius:11px}
+ #rx .p5-h{max-height:220px}
+ #rx .p5-new{gap:6px}#rx .p5-new input,#rx .p5-new .p5-ts{height:36px;min-height:0;padding:0 9px}#rx .p5-new .p5-seg button{height:36px;min-height:0;padding:0 8px}
+ #rx .p5-m{gap:5px;padding:6px;margin-top:5px}#rx .p5-m input{height:34px;min-height:0;padding:0 7px}
+ #rx .p5-mini{padding:5px;gap:6px;left:8px;right:8px;bottom:8px;border-radius:12px}
+ #rx .p5-mini label{font-size:10px}#rx .p5-mini input{width:72px;height:28px;min-height:0;padding:0 7px}
+ #rx .p5-mini .tt{padding:3px 10px}#rx .p5-mini .tt small{font-size:10px}#rx .p5-mini .tt b{font-size:17px}#rx .p5-mini .sv{padding:0 20px;min-height:0}
+}
+</style>
 </body></html>
