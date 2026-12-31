@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V260</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V261</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -237,7 +237,7 @@
 #dispenserToast{position:fixed;left:50%;transform:translateX(-50%);bottom:60px;z-index:100000;max-width:min(560px,94vw);padding:12px 16px;border-radius:12px;color:#fff;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px #0004;display:none}
 #dispenserToast button{margin-left:10px;border:0;border-radius:8px;padding:5px 11px;font-weight:700;cursor:pointer}
 </style></head>
-<body><div id="authOverlay" role="dialog" aria-modal="true"><div id="authCard"><h2 id="authTitle">MISRIYYA HEALTH CARE</h2><p class="muted" id="authIntro">Login to continue.</p><div id="authSetup" style="display:none"><label for="setupOwnerPin">Owner/Admin PIN (at least 4 digits)</label><input id="setupOwnerPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="Create owner PIN"><button class="btn primary" style="width:100%" onclick="saveInitialPins()">Save Owner PIN &amp; Continue</button></div><div id="authLogin"><label for="authRole">Login type</label><select id="authRole" onchange="toggleLoginFields()"><option value="staff">Staff Login</option><option value="owner">Owner / Admin Login</option></select><div id="staffLoginFields"><label for="authUsername">Staff username</label><input id="authUsername" autocomplete="username" placeholder="Enter your username" onkeydown="if(event.key==='Enter')loginMISRIYYA()"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')loginMISRIYYA()"></div><div id="ownerLoginFields" style="display:none"><label for="authPin">Owner/Admin PIN</label><input id="authPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter Owner PIN" onkeydown="if(event.key==='Enter')loginMISRIYYA()"></div><button class="btn primary" style="width:100%" onclick="loginMISRIYYA()">Login</button></div><div id="authError" aria-live="polite"></div><p class="muted" style="font-size:12px;margin-bottom:0">This login restricts the interface on this browser. It is not a secure server-side account system.</p></div></div><div aria-labelledby="paymentModalTitle" aria-modal="true" class="modal-overlay" id="paymentModal" role="dialog" style="display:none"><div class="modal-card"><div class="modal-head"><h2 id="paymentModalTitle">Record Payment</h2><button class="btn" onclick="closePaymentModal()">Close</button></div><p class="muted" id="paymentModalBillInfo"></p><label for="paymentModalAmount">Amount received / total paid so far (₹)</label><input id="paymentModalAmount" inputmode="decimal" min="0" step="0.01" type="number"/><div class="row two" style="margin-top:10px"><div><label for="paymentModalMethod">Payment method</label><select id="paymentModalMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></div><div><label for="paymentModalDate">Payment date</label><input id="paymentModalDate" type="date"/></div></div><p class="muted" id="paymentModalHelp"></p><div class="actions"><button class="btn primary" onclick="applyPayment()">Save Payment</button><button class="btn" onclick="closePaymentModal()">Cancel</button></div></div></div>
+<body><div id="authOverlay" role="dialog" aria-modal="true"><style>#authOverlay.v261-boot #authCard>*:not(#authTitle){display:none!important}#authOverlay.v261-boot #authCard::after{content:"തുറക്കുന്നു…";display:block;text-align:center;padding:14px 0 4px;color:#5b6b64}</style><script>/* V261: already signed in → no login window while the app loads */try{if(localStorage.getItem('misriyya_cloud_access_token_v47')&&localStorage.getItem('misriyya_cloud_profile_v261'))document.getElementById('authOverlay').classList.add('v261-boot');}catch(_){}</script><div id="authCard"><h2 id="authTitle">MISRIYYA HEALTH CARE</h2><p class="muted" id="authIntro">Login to continue.</p><div id="authSetup" style="display:none"><label for="setupOwnerPin">Owner/Admin PIN (at least 4 digits)</label><input id="setupOwnerPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="Create owner PIN"><button class="btn primary" style="width:100%" onclick="saveInitialPins()">Save Owner PIN &amp; Continue</button></div><div id="authLogin"><label for="authRole">Login type</label><select id="authRole" onchange="toggleLoginFields()"><option value="staff">Staff Login</option><option value="owner">Owner / Admin Login</option></select><div id="staffLoginFields"><label for="authUsername">Staff username</label><input id="authUsername" autocomplete="username" placeholder="Enter your username" onkeydown="if(event.key==='Enter')loginMISRIYYA()"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')loginMISRIYYA()"></div><div id="ownerLoginFields" style="display:none"><label for="authPin">Owner/Admin PIN</label><input id="authPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter Owner PIN" onkeydown="if(event.key==='Enter')loginMISRIYYA()"></div><button class="btn primary" style="width:100%" onclick="loginMISRIYYA()">Login</button></div><div id="authError" aria-live="polite"></div><p class="muted" style="font-size:12px;margin-bottom:0">This login restricts the interface on this browser. It is not a secure server-side account system.</p></div></div><div aria-labelledby="paymentModalTitle" aria-modal="true" class="modal-overlay" id="paymentModal" role="dialog" style="display:none"><div class="modal-card"><div class="modal-head"><h2 id="paymentModalTitle">Record Payment</h2><button class="btn" onclick="closePaymentModal()">Close</button></div><p class="muted" id="paymentModalBillInfo"></p><label for="paymentModalAmount">Amount received / total paid so far (₹)</label><input id="paymentModalAmount" inputmode="decimal" min="0" step="0.01" type="number"/><div class="row two" style="margin-top:10px"><div><label for="paymentModalMethod">Payment method</label><select id="paymentModalMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></div><div><label for="paymentModalDate">Payment date</label><input id="paymentModalDate" type="date"/></div></div><p class="muted" id="paymentModalHelp"></p><div class="actions"><button class="btn primary" onclick="applyPayment()">Save Payment</button><button class="btn" onclick="closePaymentModal()">Cancel</button></div></div></div>
 <header class="top"><div class="bar"><button type="button" class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="navMore"><span></span><span></span><span></span></button><img class="logo" id="logoTop"/><div class="brand"><b>MISRIYYA HEALTH CARE</b><span>Billing • Prescription • Attendance</span></div><div class="nav"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="reports">Collection Reports</button><button data-tab="bill">Billing</button><button data-tab="dispenser">Dispenser</button><button data-tab="online">Online</button><button data-tab="packaging">Packaging</button><button data-tab="msale">Medicine Sale</button><span class="scheduler-nav-wrap"><span id="schedulerTimeNeededBadge" class="scheduler-badge time-needed" aria-label="Appointments needing time"></span><button class="nav-scheduler" data-tab="scheduler">Appointments</button><span id="schedulerTodayPendingBadge" class="scheduler-badge today-pending" aria-label="Pending appointments today"></span></span><div class="nav-more" id="navMore"><button data-tab="patients">Patients</button><button data-tab="rx">Prescription</button><button data-tab="meds">Medicines</button><button class="owner-only" data-tab="sikusage">Sikanjabeen</button><button data-tab="backup">Backup</button><button data-tab="attendance">Attendance</button><button class="owner-only" data-tab="staffaccounts">Staff Management</button><div id="authTools"><span id="authStatus"></span><div class="btn" role="button" tabindex="0" id="logoutBtn" onclick="logoutMISRIYYA()" onkeydown="if(event.key==='Enter')logoutMISRIYYA()" style="display:none">Logout</div></div></div></div></header><div aria-label="Today case count" class="today-cases-corner" id="todayCasesCorner" style="display:none"><div class="tc-title">TODAY</div><div class="tc-line"><span class="tc-online-dot"></span> Online <b id="cornerOnlineCases">0</b></div><div class="tc-line"><span class="tc-offline-dot"></span> Offline <b id="cornerOfflineCases">0</b></div><div class="tc-total">Total cases <b id="cornerTotalCases">0</b></div></div>
 <main class="wrap">
 <section class="tab active" id="dashboard"><div id="staffWelcomeCard" class="staff-welcome staff-hidden"><div class="staff-welcome-top"><div class="staff-avatar" id="staffWelcomeInitial">S</div><div class="staff-welcome-text"><div class="staff-eyebrow">MISRIYYA HEALTH CARE · STAFF PORTAL</div><h2 id="staffWelcomeName">Welcome, Staff</h2><p id="staffWelcomeMeta">Your work dashboard</p></div><div class="staff-live-pill"><span></span> Staff Login</div></div><div class="staff-summary-grid"><div class="staff-summary"><span>Today's Punch In</span><strong id="staffDashPunchIn">—</strong></div><div class="staff-summary"><span>Today's Punch Out</span><strong id="staffDashPunchOut">—</strong></div></div><div class="staff-welcome-note" id="staffDashNote">Your attendance for today.</div></div><div class="card staff-hidden" id="v142MyNC" style="margin-top:12px"><h3 style="margin:0 0 8px">എന്റെ New cases</h3><div id="v142MyNCBody"></div></div><div class="kpi dashboard-kpis owner-dashboard-kpis"><div class="card owner-only"><div class="muted">Offline Cases Today</div><div class="big" id="dashOfflineCases">0</div></div><div class="card owner-only"><div class="muted">Online Cases Today</div><div class="big" id="dashOnlineCases">0</div></div><div class="card owner-only"><div class="muted">Patients Today</div><div class="big" id="dashTotalPatients">0</div></div><div class="card owner-only"><div class="muted">Patients This Month</div><div class="big" id="dashMonthPatientsVisible">0</div></div><div class="card owner-only"><div class="muted">Today’s Billed Amount</div><div class="big" id="dashTodayBilled">₹0.00</div></div><div class="card owner-only"><div class="muted">Today’s Collection</div><div class="big" id="dashTodayCollection">₹0.00</div></div></div><div class="card owner-only" id="v141DashReport" style="margin-top:16px"><h2>Today's Report</h2><div id="v141DashBreak"></div></div><div class="card owner-only" id="v141DashStaffCard" style="margin-top:16px"><h2>Medicine sale by staff</h2><div id="v141DashStaff"></div></div><div class="card" style="margin-top:16px"><h2>Quick workflow</h2><p class="muted">Paste the complete case notes and prescription. The extractor separates patient details, clinical notes, medicines, dosage, instructions, course duration and the source-stated total for verification.</p><div class="actions"><button class="btn primary" onclick="showTab('rx')">Create Prescription</button><button class="btn" onclick="showTab('bill')">Create Bill</button><button class="btn" onclick="showTab('msale')">💊 Medicine Sale</button><button class="btn" onclick="showTab('meds')">Medicine Master</button><button class="btn owner-only" onclick="showTab('sikusage')">📊 Sikanjabeen</button><button class="btn owner-only" onclick="showTab('reports')">Daily Reports</button></div></div><div class="card" id="dashboardExtras" style="margin-top:16px"><h2>Today's Operations</h2><div class="kpi"><div class="card"><div class="muted">Follow-ups today</div><div class="big" id="dashFollowups">0</div></div><div class="card"><div class="muted">Low stock / expiry alerts</div><div class="big" id="dashStockAlerts">0</div></div></div><div id="dashUpcomingList" style="margin-top:10px"></div><div class="actions"><button class="btn owner-only" onclick="showTab('reports')">Payment &amp; Collection Reports</button><button class="btn" onclick="showTab('scheduler')">Open Appointments</button><button class="btn" onclick="showTab('meds')">Check Stock</button></div></div></section>
@@ -1956,6 +1956,7 @@ updateDash();
   const SCHED_URL = SB_URL + '/functions/v1/clinic-scheduler-cloud';
   const ACCESS_KEY = 'misriyya_cloud_access_token_v47';
   const REFRESH_KEY = 'misriyya_cloud_refresh_token_v47';
+  const PROFILE_KEY = 'misriyya_cloud_profile_v261';
   let cloudStaffCache = [];
   // These helpers must live in this IIFE: the legacy attendance helpers are private to another IIFE.
   function localDay(d){const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
@@ -1979,7 +1980,7 @@ updateDash();
     let token=localStorage.getItem(ACCESS_KEY); if(!token) throw new Error('Please sign in to the cloud first.');
     let {resp,json}=await apiRaw(body,token);
     if(resp.status===401 && await refreshToken()) { token=localStorage.getItem(ACCESS_KEY); ({resp,json}=await apiRaw(body,token)); }
-    if(!resp.ok || json.ok===false) throw new Error(json.error || json.message || ('Cloud request failed ('+resp.status+')'));
+    if(!resp.ok || json.ok===false) throw Object.assign(new Error(json.error || json.message || ('Cloud request failed ('+resp.status+')')),{status:resp.status});
     return json;
   }
   window.misriyyaAttendanceApi=cloudApi;
@@ -2316,6 +2317,8 @@ updateDash();
     sharedSchedulerTimer=setTimeout(()=>{publishSharedScheduler();},900);
   };
   function activateProfile(profile){
+    try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(_){}
+    document.getElementById('authOverlay')?.classList.remove('v261-boot');
     window.misriyyaRole=profile.role;
     window.misriyyaDoctor=(profile.role==='staff'&&profile.is_doctor)?{id:profile.user_id,name:profile.display_name||profile.username,code:String(profile.doctor_code||String(profile.display_name||'D').replace(/^dr\.?\s*/i,'').charAt(0)).toUpperCase(),degree:String(profile.doctor_degree||'').trim()}:null;
     setTimeout(()=>{try{window.v155Init&&window.v155Init();}catch(_){}},400);
@@ -2364,6 +2367,7 @@ updateDash();
     const resp=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({email,password})});
     let j={};try{j=await resp.json()}catch(_){ }
     if(!resp.ok || !j.access_token) throw new Error(j.msg||j.message||'Username അല്ലെങ്കിൽ password ശരിയല്ല.');
+    localStorage.removeItem(PROFILE_KEY);
     localStorage.setItem(ACCESS_KEY,j.access_token); if(j.refresh_token)localStorage.setItem(REFRESH_KEY,j.refresh_token);
     try{
       const me=await cloudApi({action:'me'}); const p=me.profile;
@@ -2401,7 +2405,7 @@ updateDash();
     finally{if(b){b.disabled=false;b.textContent='Create Owner Cloud Account';}}
   };
   window.logoutMISRIYYA=function(){
-    localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);
+    localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);localStorage.removeItem(PROFILE_KEY);
     window.misriyyaRole=null;window.misriyyaStaff=null;window.misriyyaDoctor=null;document.body.classList.remove('doctor-mode');
     const overlay=document.getElementById('authOverlay');if(overlay)overlay.style.display='flex';
     const p=document.getElementById('cloudLoginPassword');if(p)p.value='';
@@ -2437,21 +2441,47 @@ updateDash();
     const err=document.getElementById('authError'); if(err){err.style.minHeight='22px';err.style.color='#b42318';}
     const legacyFoot=card.querySelector('p.muted[style*="font-size:12px"]'); if(legacyFoot)legacyFoot.style.display='none';
   }
+  // V261: stay signed in — open with the saved profile, confirm with the Cloud afterwards. Only Logout (or a disabled / revoked account) brings the login window back.
+  function savedProfile(){
+    try{if(!localStorage.getItem(ACCESS_KEY))return null;const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return p&&p.role&&p.user_id?p:null;}catch(_){return null;}
+  }
+  function tokenExpired(){
+    try{const x=localStorage.getItem(ACCESS_KEY).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(x)).exp*1000<Date.now()+30000;}catch(_){return false;}
+  }
+  // Ends the session only when the Cloud really refuses it; network or server trouble keeps it.
+  function endedSession(e){
+    if(e&&e.status!==403&&localStorage.getItem(REFRESH_KEY))return false;
+    localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);localStorage.removeItem(PROFILE_KEY);return true;
+  }
+  async function verifySaved(saved){
+    try{
+      const p=(await cloudApi({action:'me'})).profile;
+      if(window.misriyyaRole!==saved.role)return; // logged out meanwhile
+      try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch(_){}
+      if(p.user_id!==saved.user_id||p.role!==saved.role||!!p.is_doctor!==!!saved.is_doctor)location.reload();
+    }catch(e){if(endedSession(e))location.reload();}
+  }
   async function cloudInit(){
     addCloudLoginUI();
     const oldSetup=document.getElementById('authSetup'), oldLogin=document.getElementById('authLogin');
     if(oldSetup)oldSetup.style.display='none'; if(oldLogin)oldLogin.style.display='none';
     const overlay=document.getElementById('authOverlay'); if(overlay)overlay.style.display='flex';
+    let saved=savedProfile();
+    if(saved){
+      await new Promise(r=>setTimeout(r,0)); // let the rest of the app finish its start-up first
+      if(tokenExpired())await refreshToken();
+      if(localStorage.getItem(ACCESS_KEY)){activateProfile(saved);setCloudError('');verifySaved(saved);return;}
+    }
+    overlay?.classList.remove('v261-boot');
     try{
       const status=await bootstrapCall({action:'status'});
       const setup=document.getElementById('cloudSetup'); if(setup)setup.style.display=status.setup_available?'block':'none';
       if(status.setup_available){setCloudError('First-time setup: use the one-time code provided with this version to create the Owner account.');}
       else setCloudError('Sign in with your cloud username and password.');
     }catch(e){setCloudError('Cloud service not reachable: '+(e.message||'check internet connection'));}
-    const token=localStorage.getItem(ACCESS_KEY);
-    if(token){
+    if(localStorage.getItem(ACCESS_KEY)){
       try{const me=await cloudApi({action:'me'});activateProfile(me.profile);setCloudError('');}
-      catch(e){if(!(e instanceof TypeError)&&!/Failed to fetch|NetworkError|Load failed|network/i.test(String(e&&e.message||''))){localStorage.removeItem(ACCESS_KEY);localStorage.removeItem(REFRESH_KEY);}}
+      catch(e){if(e&&e.status)endedSession(e);}
     }
   }
 
@@ -5744,7 +5774,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='260';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='261';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
