@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V259</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V260</title>
 <style>
 .nav-burger{flex-shrink:0;width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .nav-burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
@@ -3417,6 +3417,28 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
     }catch(e){pkgSt('ഡിലീറ്റ് ആയില്ല: '+(e.message||'വീണ്ടും ശ്രമിക്കുക'),true);}
     finally{onlineBusy=false;window.renderPackaging();}
   }
+  // V260: staff delete a returned medicine sale (reason required); the Owner keeps a copy under Deleted bills
+  window.msaleStaffDelete=async function(id){
+    const safe=onlyId(id);if(window.__msDel)return;
+    const b=[...(data.bills||[]),...(window.__sideBills||[])].find(x=>x&&onlyId(x.id)===safe);
+    const nm=(b&&b.name)||safe;
+    if(!confirm('Return ആയ ഈ ബിൽ ഡിലീറ്റ് ചെയ്യണോ?\n\n'+nm+(b?' · ₹'+Math.round(savedBillTotal(b)):'')+'\n\nOwner-ന്റെ "Deleted bills" ലിസ്റ്റിൽ ഇത് കാണും.'))return;
+    const reason=String(prompt('ഡിലീറ്റ് ചെയ്യാനുള്ള കാരണം:','Return')||'').trim();
+    if(!reason)return;
+    window.__msDel=true;
+    try{
+      await rawRequest({action:'update',operation:'delete_bill',billId:safe,reason});
+      data.bills=(data.bills||[]).filter(x=>onlyId(x.id)!==safe);
+      window.__sideBills=(window.__sideBills||[]).filter(x=>x&&onlyId(x.id)!==safe);
+      data.deletedBillIds=Array.from(new Set([...(Array.isArray(data.deletedBillIds)?data.deletedBillIds:[]),safe]));
+      if(typeof save==='function')save();
+      remoteBills=remoteBills.filter(x=>onlyId(x.id)!==safe);
+      window.msaleRender&&window.msaleRender();
+      alert('✓ ബിൽ ഡിലീറ്റ് ചെയ്തു.');
+      await window.refreshDispenserQueue();
+    }catch(e){alert('ഡിലീറ്റ് ആയില്ല: '+((e&&e.message)||'വീണ്ടും ശ്രമിക്കുക'));}
+    finally{window.__msDel=false;window.msaleRender&&window.msaleRender();}
+  };
   async function pkgSaveAddress(id,text){
     const safe=onlyId(id);if(onlineBusy)return;
     const address=String(text||'').trim().slice(0,600);
@@ -3889,7 +3911,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   const hit=b=>{const t=[b.name,b.reg,b.id,...(b.items||[]).map(i=>i.name)].join(' ').toLowerCase();return fq.split(/\s+/).every(w=>t.includes(w))||(fd.length>2&&String(b.phone||'').replace(/\D/g,'').includes(fd))||(fd===fq&&Math.round(savedBillTotal(b))===Number(fq));};
   const arr=[...all.values()].filter(b=>b.saleOnly&&!gone.has(String(b.id))&&(find?b.kind!=='fee'&&!b.newCase&&hit(b):localDateKey(b.date)===day)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,find?40:1000);
   if($('msHead'))$('msHead').textContent=find?'Search: '+arr.length+(arr.length===40?'+':''):'ഇന്നത്തെ medicine sales';
-  tb.innerHTML=arr.map(b=>'<tr><td style="width:1%">'+esc(find?new Date(b.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):new Date(b.date).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td><td>'+esc(b.name||'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</td><td style="min-width:88px">'+esc((b.items||[]).map(r=>r.name+' × '+r.qty).join(', '))+'</td><td style="white-space:nowrap;text-align:right;font-weight:700">'+money(savedBillTotal(b)).replace(/\.00$/,'')+(Math.abs(totalPaid(b)-savedBillTotal(b))<0.01?'':'<div style="font-size:11px;font-weight:700;color:#b42318">കിട്ടിയത് '+money(totalPaid(b)).replace(/\.00$/,'')+'</div>')+'</td><td style="white-space:nowrap"><details class="kebab"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'bill\')">Bill</button><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'rx\')">Rx</button>'+((b.kind==='fee'||b.newCase)?'':'<button class="btn" type="button" onclick="msaleEditStart(\''+esc(String(b.id))+'\')">✏ Edit</button>')+(window.misriyyaRole==='owner'?'<button class="btn" type="button" onclick="ownerFullDelete(\''+esc(String(b.id))+'\');setTimeout(function(){window.msaleRender&&window.msaleRender()},400)">Delete (return)</button>':'')+'</div></details></td></tr>').join('')||'<tr><td colspan="6" class="muted">'+(find?'ഒന്നും കിട്ടിയില്ല.':'ഇന്ന് medicine sale ഒന്നും ഇല്ല.')+'</td></tr>';
+  tb.innerHTML=arr.map(b=>'<tr><td style="width:1%">'+esc(find?new Date(b.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):new Date(b.date).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))+'</td><td>'+esc(b.name||'')+(window.v140EditBadge?window.v140EditBadge(b):'')+'</td><td style="min-width:88px">'+esc((b.items||[]).map(r=>r.name+' × '+r.qty).join(', '))+'</td><td style="white-space:nowrap;text-align:right;font-weight:700">'+money(savedBillTotal(b)).replace(/\.00$/,'')+(Math.abs(totalPaid(b)-savedBillTotal(b))<0.01?'':'<div style="font-size:11px;font-weight:700;color:#b42318">കിട്ടിയത് '+money(totalPaid(b)).replace(/\.00$/,'')+'</div>')+'</td><td style="white-space:nowrap"><details class="kebab"><summary aria-label="More">⋮</summary><div class="kmenu"><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'bill\')">Bill</button><button class="btn" type="button" onclick="msalePrintId(\''+esc(String(b.id))+'\',\'rx\')">Rx</button>'+((b.kind==='fee'||b.newCase)?'':'<button class="btn" type="button" onclick="msaleEditStart(\''+esc(String(b.id))+'\')">✏ Edit</button>')+(window.misriyyaRole==='owner'?'<button class="btn" type="button" onclick="ownerFullDelete(\''+esc(String(b.id))+'\');setTimeout(function(){window.msaleRender&&window.msaleRender()},400)">Delete (return)</button>':'<button class="btn" type="button" onclick="msaleStaffDelete(\''+esc(String(b.id))+'\')">Delete (return)</button>')+'</div></details></td></tr>').join('')||'<tr><td colspan="6" class="muted">'+(find?'ഒന്നും കിട്ടിയില്ല.':'ഇന്ന് medicine sale ഒന്നും ഇല്ല.')+'</td></tr>';
   const sum=arr.reduce((a,b)=>a+savedBillTotal(b),0);
  }
 
@@ -5722,7 +5744,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='259';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='260';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
