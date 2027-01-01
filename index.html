@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V262</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V263</title>
 <script>/* V262: every date reads Day/Month/Year */
 (function(){
 window.dmy=function(v){return String(v==null?'':v).replace(/\b(\d{4})-(\d{2})-(\d{2})(?!\d)/g,'$3/$2/$1');};
@@ -448,28 +448,54 @@ document.addEventListener('DOMContentLoaded',()=>all(document));
 <div class="actions" style="margin-top:12px"><button class="btn primary" onclick="skuPrint()">🖨 Print</button><button class="btn" onclick="skuToggleEdit()">✏ മെഡിസിൻ ലിസ്റ്റ് മാറ്റുക</button></div>
 <div id="skuEdit" style="display:none;margin-top:12px"><p class="muted">ഓരോ വരിയിലും ഒരു മെഡിസിൻ. ബില്ലിൽ വേറെ രൂപത്തിൽ എഴുതാറുണ്ടെങ്കിൽ ആ പേരുകൾ <b>|</b> ഇട്ട് ചേർക്കുക. ഉദാ: <i>Orthogen Pain Free | Orthogen</i><br>ബോട്ടിൽ കണക്കിന്: വരിയുടെ അവസാനം <b>| =ബോട്ടിൽ റേറ്റ്/ടാബ് എണ്ണം@ഒരു ടാബിന്റെ റേറ്റ്</b> ചേർക്കുക. ഉദാ: <i>Infinity | =650/10@65</i></p><textarea id="skuText" rows="16" style="width:100%"></textarea><div class="actions" style="margin-top:8px"><button class="btn primary" onclick="skuSaveList()">Save list</button><button class="btn" onclick="skuResetList()">Reset to original</button></div></div>
 </div></section>
+<style>
+/* V263 Medicine Sale */
+#msale .ms-box{border:1px solid var(--line);border-radius:14px;padding:10px;background:#f9fcfa}
+#msale .ms-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msale .ms-qb{position:relative;min-height:56px;border:1.5px solid #bcd3c7;border-radius:12px;background:#fff;color:#0b3d27;font:inherit;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;-webkit-user-select:none;user-select:none}
+#msale .ms-qb small{font-weight:600;color:#667a70}
+#msale .ms-qb.on{border-color:#0b5d3b;background:#e7f4ec}
+#msale .ms-qb:active{transform:scale(.97)}
+#msale .ms-qb:disabled{opacity:.45}
+#msale .ms-qb i{position:absolute;top:-6px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:#0b5d3b;color:#fff;font-style:normal;font-size:13px;line-height:24px}
+#msale .ms-plus{font-size:28px;border-style:dashed}
+#msale .ms-keep{display:flex;gap:8px;align-items:center;margin-top:8px}
+#msale .ms-keep input{width:auto}
+#msale .ms-sel{margin:0 0 4px}
+#msale .ms-line{padding:8px 0;border-bottom:1px solid var(--line)}
+#msale .ms-l1{display:flex;justify-content:space-between;gap:10px}
+#msale .ms-l2{display:flex;align-items:center;gap:6px;margin-top:6px}
+#msale .ms-l2 input{width:58px;padding:6px;text-align:center;margin:0}
+#msale .ms-l2 input[aria-label=Rate]{width:78px}
+#msale .ms-step,#msale .ms-x{width:34px;height:34px;border:1px solid #cfdcd5;border-radius:9px;background:#fff;font:inherit;font-weight:900;cursor:pointer;padding:0}
+#msale .ms-x{margin-left:auto;color:#b42318}
+#msale .ms-more{margin:6px 0 12px}
+#msale .ms-more summary{cursor:pointer;font-weight:800;color:#0b5d3b;padding:6px 2px}
+#msale .ms-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+#msale .ms-btns .btn{min-height:48px;padding:6px 2px;font-size:14px}
+</style>
 <section class="tab" id="msale"><div class="card"><h2 style="margin:0 0 12px">💊 Medicine Sale</h2>
-<div id="msEditBanner" style="display:none;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin-bottom:10px">✏ ഒരു sale തിരുത്തുകയാണ് — മാറ്റം വരുത്തി "Update medicine sale" അമർത്തുക. <button class="btn" type="button" onclick="msaleEditCancel()">Cancel edit</button></div><div style="margin-bottom:10px"><label>Customer name (വേണമെങ്കിൽ മാത്രം)</label><input id="msCust" placeholder="Medicine sale" autocomplete="off"><label style="margin-top:8px">Mobile number (GPay റിപ്പോർട്ടിന്)</label><input id="msPhone" inputmode="tel" placeholder="ഉദാ: 9446…" autocomplete="off"></div>
-<div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#f9fcfa">
+<div id="msEditBanner" style="display:none;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin-bottom:10px">✏ ഒരു sale തിരുത്തുകയാണ് — മാറ്റം വരുത്തി "Update" അമർത്തുക. <button class="btn" type="button" onclick="msaleEditCancel()">Cancel edit</button></div><div style="margin-bottom:10px"><label>Customer Name</label><input id="msCust" autocomplete="off"><label style="margin-top:8px">Mobile Number</label><input id="msPhone" inputmode="tel" autocomplete="off"></div>
+<div class="ms-box"><div id="msQuick" class="ms-quick"></div>
+<div id="msOther" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
 <label>Medicine</label><input id="msName" list="msMeds" placeholder="മരുന്നിന്റെ പേര്" autocomplete="off" oninput="msalePick()" onchange="msalePick()"><datalist id="msMeds"></datalist>
 <div id="msInfo" style="display:none"></div><div style="height:8px"></div>
 <div style="display:none"><input id="msDose" autocomplete="off"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label id="msQtyL">എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div style="flex:1;min-width:110px"><label id="msRateL">Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div></div>
-<div class="tablewrap" id="msTableWrap" style="margin-top:12px;display:none"><table><thead><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="msRows"></tbody></table></div>
-<div id="msDiscRow" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 2px 0"><div style="flex:0 0 auto"><label>Discount</label><select id="msDiscType" onchange="msaleDisc()"><option value="amount">₹ തുക</option><option value="percent">% ശതമാനം</option></select></div><div style="flex:1;min-width:100px"><label>&nbsp;</label><input id="msDiscVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="msaleDisc()"></div><div id="msDiscShow" style="flex:1 1 100%;font-size:14px;color:#475467"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px;font-size:18px"><b>Total</b><b id="msTotal">₹0.00</b></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:120px"><label>വാങ്ങിയ തുക (₹)</label><input id="msRecv" type="number" min="0" step="0.01" inputmode="decimal" oninput="window.__msRecvTouched=true"></div><div style="flex:1;min-width:120px"><label>Payment</label><select id="msMode"><option value="cash">Cash</option><option value="googlepay">Google Pay</option></select></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:90px"><label id="msQtyL">എത്ര എണ്ണം</label><input id="msQty" type="number" min="1" step="1" inputmode="decimal" placeholder="1"></div><div style="flex:1;min-width:110px"><label id="msRateL">Rate (₹, ഒന്നിന്)</label><input id="msRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><button class="btn primary" type="button" onclick="msaleAdd()" style="min-width:90px">＋ Add</button></div><label class="ms-keep"><input type="checkbox" id="msQuickKeep"> ഇത് മുകളിലെ ബട്ടണുകളിൽ വെക്കുക</label></div></div>
+<div id="msTableWrap" style="margin-top:14px;display:none"><h3 class="ms-sel">Medicine Selected</h3><div id="msRows"></div></div>
+<div id="msOmegaShow" style="margin:10px 2px 0"></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px;font-size:18px"><b>Total</b><b id="msTotal">₹0.00</b></div>
+<details id="msMore" class="ms-more"><summary>More</summary><div id="msDiscRow" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 2px 0"><div style="flex:0 0 auto"><label>Discount</label><select id="msDiscType" onchange="msaleDisc()"><option value="amount">₹ തുക</option><option value="percent">% ശതമാനം</option></select></div><div style="flex:1;min-width:100px"><label>&nbsp;</label><input id="msDiscVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="msaleDisc()"></div><div id="msDiscShow" style="flex:1 1 100%;font-size:14px;color:#475467"></div></div><div class="actions" style="margin:10px 0"><button class="btn" type="button" onclick="msaleClear()">Clear</button></div></details>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:120px"><label>വാങ്ങിയ തുക (₹)</label><input id="msRecv" type="number" min="0" step="0.01" inputmode="decimal" oninput="window.__msRecvTouched=true"></div><div style="flex:1;min-width:120px"><label>Payment</label><select id="msMode"><option value="googlepay" selected>Google Pay</option><option value="cash">Cash</option></select></div></div>
 <div style="margin-top:8px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="msSplitOn" style="width:auto"> Cash + Google Pay രണ്ടായി വാങ്ങി</label></div>
 <div id="msSplitBox" style="display:none;gap:10px;flex-wrap:wrap;margin-top:6px"><div style="flex:1;min-width:120px"><label>Cash (₹)</label><input id="msSplitCash" type="number" min="0" step="0.01" inputmode="decimal"></div><div style="flex:1;min-width:120px"><label>Google Pay (₹)</label><input id="msSplitG" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
-<div class="actions" style="margin-top:12px"><button class="btn primary" id="msSaveBtn" type="button" onclick="msaleSave()">✔ Save medicine sale</button><button class="btn" type="button" onclick="msaleClear()">Clear</button></div>
-<div class="actions" style="margin-top:8px"><button class="btn" type="button" onclick="msalePrint('bill')">🖨 Print bill</button><button class="btn" type="button" onclick="msalePrint('rx')">🖨 Print prescription</button></div>
-<div class="actions" style="margin-top:8px"><button class="btn" type="button" id="msCourierBtn" onclick="msCourierToggle()">🚚 Send courier</button></div>
+<div class="ms-btns"><button class="btn primary" id="msSaveBtn" type="button" onclick="msaleSave()">Save</button><button class="btn" type="button" id="msCourierBtn" onclick="msCourierToggle()">Courier</button><button class="btn" type="button" onclick="msalePrint('rx')">Print Rx</button><button class="btn" type="button" onclick="msalePrint('bill')">Print Bill</button></div>
 <div id="msCourierPanel" style="display:none;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f9fcfa">
 
 <label>Address (customer അയച്ച മുഴുവൻ അഡ്രസ്സും ഇവിടെ paste ചെയ്യുക)</label><textarea id="msCAddr" rows="5" style="width:100%" placeholder="Name, house, post, pin, district, phone…"></textarea>
 <div id="msCAuto" class="muted" style="font-size:12px;margin-top:3px"></div>
 <label style="margin-top:8px">Patient name</label><input id="msCName" autocomplete="off">
 <label style="margin-top:8px">Mobile number</label><input id="msCPhone" inputmode="tel" autocomplete="off">
-<label style="margin-top:8px">Courier charge (₹)</label><input id="msCCharge" type="number" min="0" step="1" inputmode="decimal" placeholder="ഉദാ: 90"><div id="msCServiceBox"></div>
+<label style="margin-top:8px">Courier charge (₹)</label><input id="msCCharge" type="number" min="0" step="1" inputmode="decimal" value="90"><div id="msCServiceBox"></div>
 <div class="actions" style="margin-top:10px"><button class="btn primary" type="button" onclick="msCourierSubmit()">✔ Save sale &amp; send to Packaging</button><button class="btn" type="button" onclick="msCourierToggle(false)">Cancel</button></div>
 <div id="msCMsg" style="margin-top:6px;font-weight:700"></div></div>
 
@@ -3824,10 +3850,14 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  const gross=()=>rows.reduce((a,r)=>a+r.qty*r.price,0);
  // V174: discount (fixed ₹ or %) on medicine sale
  const dType=()=>(($('msDiscType')||{}).value==='percent'?'percent':'amount'),dVal=()=>Math.max(0,n(($('msDiscVal')||{}).value));
- const discAmt=()=>{const g=gross(),v=dVal();const a=dType()==='percent'?g*Math.min(v,100)/100:Math.min(v,g);return Math.round(a*100)/100;};
- const total=()=>Math.max(0,gross()-discAmt());
- const discFields=()=>({discountType:dType(),discountValue:dVal(),discountAmount:discAmt()});
- const discReset=()=>{if($('msDiscVal'))$('msDiscVal').value='';if($('msDiscType'))$('msDiscType').value='amount';};
+ // V263: Omega 3 bottles (500 mg + 1000 mg counted together): first bottle full rate, every extra bottle ₹10 less
+ const OMEGA_OFF=10;let omegaOn=true;
+ const omegaAmt=()=>{if(!omegaOn)return 0;const q=rows.reduce((a,r)=>a+(/^omega 3 fa (500|1000) mg$/i.test(String(r.name).trim())?n(r.qty):0),0);return Math.max(0,Math.floor(q)-1)*OMEGA_OFF;};
+ const discAmt=()=>{const g=gross()-omegaAmt(),v=dVal();const a=dType()==='percent'?g*Math.min(v,100)/100:Math.min(v,g);return Math.round(a*100)/100;};
+ const allDisc=()=>Math.round((omegaAmt()+discAmt())*100)/100;
+ const total=()=>Math.max(0,gross()-allDisc());
+ const discFields=()=>{const o=omegaAmt();return {discountType:o?'amount':dType(),discountValue:o?allDisc():dVal(),discountAmount:allDisc(),omegaDiscount:o};};
+ const discReset=()=>{omegaOn=true;if($('msMode'))$('msMode').value='googlepay';if($('msMore'))$('msMore').open=false;if($('msDiscVal'))$('msDiscVal').value='';if($('msDiscType'))$('msDiscType').value='amount';};
  window.msaleDisc=function(){render();};
  const msg=(t,bad)=>{const e=$('msMsg');if(e){e.textContent=t||'';e.style.color=bad?'#b42318':'#166534';}};
  function fillList(){const dl=$('msMeds');if(!dl)return;dl.innerHTML=(data.meds||[]).map(m=>'<option value="'+esc(m.name||'')+'"></option>').join('');}
@@ -3846,11 +3876,37 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
  };
  function render(){
   const tb=$('msRows');const tw=$('msTableWrap');if(tw)tw.style.display=rows.length?'':'none';
-  tb.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+(r.dose?'<div class="muted" style="font-size:11px">'+esc(r.dose)+'</div>':'')+'</td><td><input type="number" min="1" step="1" value="'+r.qty+'" style="width:70px" onchange="msaleEdit('+i+',\'qty\',this.value)"></td><td><input type="number" min="0" step="0.01" value="'+r.price+'" style="width:84px" onchange="msaleEdit('+i+',\'price\',this.value)"></td><td>'+money(r.qty*r.price)+'</td><td><button class="btn" type="button" onclick="msaleDel('+i+')">✕</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">ഇതുവരെ മരുന്ന് ചേർത്തിട്ടില്ല.</td></tr>';
+  tb.innerHTML=rows.map((r,i)=>{const m=medByName(r.name),u=bottleRateOf(m)||String((m&&m.unit)||'').toLowerCase()==='bottle'?'bottle':'';
+   return '<div class="ms-line"><div class="ms-l1"><b>'+(i+1)+'. '+esc(r.name)+'</b><b>'+money(r.qty*r.price)+'</b></div><div class="ms-l2"><button type="button" class="ms-step" aria-label="Less" onclick="msaleStep('+i+',-1)">−</button><input type="number" min="1" step="1" inputmode="decimal" aria-label="Quantity" value="'+r.qty+'" onchange="msaleEdit('+i+',\'qty\',this.value)"><button type="button" class="ms-step" aria-label="More quantity" onclick="msaleStep('+i+',1)">＋</button><span>'+(u?(r.qty>1?'bottles':'bottle'):'')+' × ₹</span><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="Rate" value="'+r.price+'" onchange="msaleEdit('+i+',\'price\',this.value)"><button type="button" class="ms-x" aria-label="Remove" onclick="msaleDel('+i+')">✕</button></div></div>';}).join('');
+  drawQuick();
   $('msTotal').textContent=money(total());
-  {const sh=$('msDiscShow'),d=discAmt();if(sh)sh.innerHTML=d>0?'Subtotal '+money(gross())+' − Discount'+(dType()==='percent'?' ('+dVal()+'%)':'')+' <b style="color:#b42318">'+money(d)+'</b>':'';}
+  {const o=omegaAmt(),box=$('msOmegaShow');if(box)box.innerHTML=o?'<div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>'+money(gross())+'</span></div><div style="display:flex;justify-content:space-between;color:#b42318;font-weight:800"><span>Omega discount</span><span>− '+money(o)+'</span></div>':'';}
+  {const sh=$('msDiscShow'),d=discAmt();if(sh)sh.innerHTML=d>0?'Subtotal '+money(gross()-omegaAmt())+' − Discount'+(dType()==='percent'?' ('+dVal()+'%)':'')+' <b style="color:#b42318">'+money(d)+'</b>':'';}
   if(!window.__msRecvTouched)$('msRecv').value=rows.length?total():'';
  }
+ // V263: one-tap buttons for the fast-moving medicines (list kept on this phone, no Cloud use)
+ const QKEY='msQuickV1',QDEF=['OMEGA 3 FA 1000 MG','OMEGA 3 FA 500 MG','DIGEST PRO','SLIM FIT'];
+ const QLABEL={'OMEGA 3 FA 1000 MG':'Omega 1000','OMEGA 3 FA 500 MG':'Omega 500','DIGEST PRO':'Digest Pro','SLIM FIT':'Slim Fit'};
+ const qList=()=>{try{const a=JSON.parse(localStorage.getItem(QKEY)||'null');if(Array.isArray(a))return a;}catch(_){}return QDEF.slice();};
+ const qSave=a=>{try{localStorage.setItem(QKEY,JSON.stringify(a));}catch(_){}};
+ const qRate=m=>bottleRateOf(m)||n(m&&m.price);
+ function drawQuick(){
+  const box=$('msQuick');if(!box)return;
+  box.innerHTML=qList().map(name=>{const m=medByName(name),q=rows.filter(r=>r.name.toLowerCase()===name.toLowerCase()).reduce((a,r)=>a+r.qty,0);
+   return '<button type="button" class="ms-qb'+(q?' on':'')+'" data-msq="'+esc(name)+'"'+(m?'':' disabled')+'><span>'+esc(QLABEL[name]||name)+'</span><small>'+(m?'₹'+qRate(m):'—')+'</small>'+(q?'<i>'+q+'</i>':'')+'</button>';}).join('')+'<button type="button" class="ms-qb ms-plus" data-msq="+" aria-label="Other medicine">＋</button>';
+ }
+ function quickAdd(name){
+  const m=medByName(name);if(!m)return;const price=qRate(m);
+  if(!(price>0)){$('msOther').style.display='';$('msName').value=m.name;window.msalePick();$('msRate').focus();return}
+  msg('');const same=rows.find(r=>r.name.toLowerCase()===String(m.name).toLowerCase()&&r.price===price&&!r.dose);
+  if(same)same.qty+=1;else rows.push({name:m.name,qty:1,price,dose:'',medId:m.id,unit:m.unit||''});
+  render();
+ }
+ $('msQuick').addEventListener('click',e=>{const b=e.target.closest('[data-msq]');if(!b)return;const k=b.dataset.msq;
+  if(k==='+'){const p=$('msOther'),open=p.style.display==='none';p.style.display=open?'':'none';if(open){fillList();$('msName').focus();}}else quickAdd(k);});
+ // long-press (or right-click) an added button to remove it
+ $('msQuick').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-msq]');if(!b||b.dataset.msq==='+')return;e.preventDefault();const k=b.dataset.msq;if(confirm(k+' ബട്ടൺ ഒഴിവാക്കണോ?')){qSave(qList().filter(x=>x!==k));drawQuick();}});
+ window.msaleStep=function(i,d){const r=rows[i];if(!r)return;if(r.qty+d<=0)rows.splice(i,1);else r.qty+=d;render();};
  window.msaleEdit=function(i,k,v){const x=n(v);if(k==='qty'&&x<=0){alert('എണ്ണം 0-ൽ കൂടുതൽ ആയിരിക്കണം.');render();return}if(k==='price'&&x<0){render();return}rows[i][k]=x;render();};
  window.msaleDel=function(i){rows.splice(i,1);render();};
  window.msaleAdd=function(){
@@ -3864,24 +3920,28 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(m.price!==null&&m.price!==undefined&&m.price!==''&&Math.abs(n(m.price)-price)>0.009&&!(bottleRateOf(m)&&Math.abs(bottleRateOf(m)-price)<0.01)&&!confirm(m.name+': Medicine Master rate '+money(n(m.price))+' ആണ്, നിങ്ങൾ '+money(price)+' കൊടുത്തു. ഈ rate ശരിയാണോ? (stock എണ്ണം തെറ്റാതിരിക്കാൻ ശരിയായ unit/മരുന്ന് തിരഞ്ഞെടുക്കുക)'))return;
   const same=rows.find(r=>r.name.toLowerCase()===name.toLowerCase()&&r.price===price&&(r.dose||'')===dose);
   if(same)same.qty+=qty;else rows.push({name:m?m.name:name,qty,price,dose,medId:m?m.id:undefined,unit:m&&m.unit?m.unit:''});
+  if($('msQuickKeep').checked){const a=qList();if(!a.some(x=>x.toLowerCase()===m.name.toLowerCase())){a.push(m.name);qSave(a);}$('msQuickKeep').checked=false;}
+  $('msOther').style.display='none';
   $('msName').value='';$('msQty').value='';$('msRate').value='';$('msDose').value='';$('msInfo').textContent='';
   {const ql=$('msQtyL'),rl=$('msRateL');if(ql)ql.textContent='എത്ര എണ്ണം';if(rl)rl.textContent='Rate (₹, ഒന്നിന്)';}
-  render();$('msName').focus();
+  render();
  };
  window.msaleClear=function(){if(rows.length&&!confirm('ഈ ലിസ്റ്റ് മായ്ക്കട്ടെ?'))return;editId=null;editBanner();rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msName').value='';$('msQty').value='';$('msRate').value='';$('msInfo').textContent='';msg('');render();};
- function editBanner(){const b=document.getElementById('msEditBanner');if(b)b.style.display=editId?'':'none';const bt=document.getElementById('msSaveBtn');if(bt)bt.textContent=editId?'✔ Update medicine sale':'✔ Save medicine sale';}
+ function editBanner(){const b=document.getElementById('msEditBanner');if(b)b.style.display=editId?'':'none';const bt=document.getElementById('msSaveBtn');if(bt)bt.textContent=editId?'Update':'Save';}
  window.msaleEditStart=function(id){
   const b=(data.bills||[]).find(x=>String(x.id)===String(id));
   if(!b||!b.saleOnly||b.kind==='fee'||b.newCase){alert('ഈ എൻട്രി ഇവിടെ തിരുത്താൻ പറ്റില്ല.');return}
   if(rows.length&&!confirm('ഇപ്പോഴത്തെ ലിസ്റ്റ് മാറ്റി ഈ sale തിരുത്തണോ?'))return;
   rows=(b.items||[]).map(r=>({...r}));editId=b.id;
-  if($('msDiscType'))$('msDiscType').value=b.discountType==='percent'&&n(b.discountAmount)>0?'percent':'amount';if($('msDiscVal'))$('msDiscVal').value=n(b.discountAmount)>0?n(b.discountValue):'';
+  omegaOn=b.omegaDiscount!==undefined;
+  if(n(b.omegaDiscount)>0){const m=Math.max(0,Math.round((n(b.discountAmount)-n(b.omegaDiscount))*100)/100);$('msDiscType').value='amount';$('msDiscVal').value=m||'';}
+  else{if($('msDiscType'))$('msDiscType').value=b.discountType==='percent'&&n(b.discountAmount)>0?'percent':'amount';if($('msDiscVal'))$('msDiscVal').value=n(b.discountAmount)>0?n(b.discountValue):'';}
   $('msCust').value=b.name==='Medicine sale'?'':(b.name||'');
   const ps=Array.isArray(b.payments)?b.payments.filter(p=>p&&p.source==='sale'):[];
   $('msRecv').value=ps.reduce((t,p)=>t+n(p.amount),0);window.__msRecvTouched=true;
   if(ps[0]&&$('msMode'))$('msMode').value=ps[0].method||'cash';
   try{window.v140Split&&window.v140Split.prefill(ps);}catch(_){}
-  render();editBanner();msg('');try{window.scrollTo({top:0,behavior:'smooth'});}catch(_){}
+  if($('msDiscVal').value)$('msMore').open=true;render();editBanner();msg('');try{window.scrollTo({top:0,behavior:'smooth'});}catch(_){}
  };
  window.msaleEditCancel=function(){editId=null;rows=[];discReset();window.__msRecvTouched=false;$('msCust').value='';$('msRecv').value='';render();editBanner();msg('');};
  function msaleUpdate(){
@@ -3980,7 +4040,7 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
 
  // ---- printing: bill and prescription slip
  function printData(){
-  if(rows.length)return {id:'',name:$('msCust').value.trim(),date:new Date(),rows:rows.map(r=>({...r})),disc:discAmt(),discLabel:dType()==='percent'?dVal()+'%':'',total:total(),received:(window.v140Split&&window.v140Split.on())?window.v140Split.sum():n($('msRecv').value)};
+  if(rows.length)return {id:'',name:$('msCust').value.trim(),date:new Date(),rows:rows.map(r=>({...r})),disc:allDisc(),discLabel:!omegaAmt()&&dType()==='percent'?dVal()+'%':'',total:total(),received:(window.v140Split&&window.v140Split.on())?window.v140Split.sum():n($('msRecv').value)};
   if(lastSale){const b=lastSale;return {id:b.id,name:b.name==='Medicine sale'?'':b.name,date:new Date(b.date),rows:(b.items||[]).map(r=>({...r})),disc:n(b.discountAmount),discLabel:b.discountType==='percent'?n(b.discountValue)+'%':'',courier:n(b.courier),total:savedBillTotal(b),received:totalPaid(b)};}
   return null;
  }
@@ -4483,7 +4543,7 @@ window.addFeeRecord=function(info){
     window.__msCourier={name,phone,address,charge,service:(document.getElementById('msCService')||{}).value||''};
     try{await window.msaleSave();}finally{window.__msCourier=null;}
     if($('msTableWrap').style.display==='none'){
-      $('msCName').value='';$('msCPhone').value='';$('msCAddr').value='';$('msCName').dataset.auto='';$('msCPhone').dataset.auto='';if($('msCAuto'))$('msCAuto').textContent='';$('msCCharge').value='';m.style.color='#155b34';m.textContent='✓ Packaging-ലേക്ക് അയച്ചു.';
+      $('msCName').value='';$('msCPhone').value='';$('msCAddr').value='';$('msCName').dataset.auto='';$('msCPhone').dataset.auto='';if($('msCAuto'))$('msCAuto').textContent='';$('msCCharge').value='90';m.style.color='#155b34';m.textContent='✓ Packaging-ലേക്ക് അയച്ചു.';
       setTimeout(()=>window.msCourierToggle(false),1500);
     }
   };
@@ -4830,7 +4890,7 @@ details.v140-hist li{margin-bottom:6px}
       if($('msSplitOn'))$('msSplitOn').checked=!!on;
       if($('msSplitBox'))$('msSplitBox').style.display=on?'flex':'none';
       const row=$('msRecv')&&$('msRecv').parentElement&&$('msRecv').parentElement.parentElement;
-      if(row)row.style.display=on?'none':'';
+      if(row)row.style.display=on?'none':'flex';
     },
     reset:()=>{if($('msSplitCash'))$('msSplitCash').value='';if($('msSplitG'))$('msSplitG').value='';sp.show(false);},
     prefill:ps=>{
@@ -5807,7 +5867,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='262';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='263';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
