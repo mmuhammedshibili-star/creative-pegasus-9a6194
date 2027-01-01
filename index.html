@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V263</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3d2b"><title>MISRIYYA HEALTH CARE — V264</title>
 <script>/* V262: every date reads Day/Month/Year */
 (function(){
 window.dmy=function(v){return String(v==null?'':v).replace(/\b(\d{4})-(\d{2})-(\d{2})(?!\d)/g,'$3/$2/$1');};
@@ -3885,9 +3885,9 @@ details.kebab .kmenu{position:absolute;right:0;top:100%;z-index:50;background:#f
   if(!window.__msRecvTouched)$('msRecv').value=rows.length?total():'';
  }
  // V263: one-tap buttons for the fast-moving medicines (list kept on this phone, no Cloud use)
- const QKEY='msQuickV1',QDEF=['OMEGA 3 FA 1000 MG','OMEGA 3 FA 500 MG','DIGEST PRO','SLIM FIT'];
- const QLABEL={'OMEGA 3 FA 1000 MG':'Omega 1000','OMEGA 3 FA 500 MG':'Omega 500','DIGEST PRO':'Digest Pro','SLIM FIT':'Slim Fit'};
- const qList=()=>{try{const a=JSON.parse(localStorage.getItem(QKEY)||'null');if(Array.isArray(a))return a;}catch(_){}return QDEF.slice();};
+ const QKEY='msQuickV1',QDEF=['OMEGA 3 FA 1000 MG','OMEGA 3 FA 500 MG','DIGEST PRO','SLIM FIT','INFINITY DRIVE'];
+ const QLABEL={'OMEGA 3 FA 1000 MG':'Omega 1000','OMEGA 3 FA 500 MG':'Omega 500','DIGEST PRO':'Digest Pro','SLIM FIT':'Slim Fit','INFINITY DRIVE':'Infinity'};
+ const qList=()=>{try{const a=JSON.parse(localStorage.getItem(QKEY)||'null');if(Array.isArray(a)){if(!localStorage.getItem(QKEY+'inf')){localStorage.setItem(QKEY+'inf','1');if(!a.includes('INFINITY DRIVE'))qSave(a.concat('INFINITY DRIVE'));return a.includes('INFINITY DRIVE')?a:a.concat('INFINITY DRIVE');}return a;}}catch(_){}return QDEF.slice();};
  const qSave=a=>{try{localStorage.setItem(QKEY,JSON.stringify(a));}catch(_){}};
  const qRate=m=>bottleRateOf(m)||n(m&&m.price);
  function drawQuick(){
@@ -5867,7 +5867,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='263';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='264';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9015,7 +9015,8 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
 function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
   const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
   return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+'</div>':'')+medHtml(meds,g.flatMap(v=>v.items||[]))+'</div></div>';}
- function histHtml(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
+ function histHtml(h,k,p,newestFirst){const r=histHtmlV(h,k,p,newestFirst);return window.v264Mark?window.v264Mark(r):r;}
+ function histHtmlV(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
  function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+'</div>':'')+medHtml(lines(b),b.items)+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
@@ -10418,4 +10419,38 @@ body.doctor-mode #dashboard > .card.v246:not(#zz1):not(#zz2){display:none!import
  #rx .p5-mini .tt{padding:3px 10px}#rx .p5-mini .tt small{font-size:10px}#rx .p5-mini .tt b{font-size:17px}#rx .p5-mini .sv{padding:0 20px;min-height:0}
 }
 </style>
+<script>/* V264: Ctrl+H highlights the selected words on the Prescription page (again to remove). The mark is two invisible characters kept inside the text, so no new storage or Cloud use. */
+(function(){
+ const A='\u2063',Z='\u2064',ALL=/[\u2063\u2064]/g,PAIR=/\u2063([^\u2063\u2064<>"]*)\u2064/g;
+ const st=document.createElement('style');st.textContent='mark.hl,.hl-back mark{background:#ffe45c;border-radius:3px}mark.hl{color:inherit;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hl-back{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;border-style:solid;border-color:transparent;box-sizing:border-box;z-index:0}#rx textarea.hl-on{background:transparent!important;position:relative;z-index:1}';document.head.appendChild(st);
+ const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ function paint(t){
+  let b=t.__hl;const has=t.value.indexOf(A)>=0&&t.offsetParent;
+  if(!has){if(b){b.remove();t.__hl=null;t.classList.remove('hl-on');}return;}
+  if(!b){b=t.__hl=document.createElement('div');b.className='hl-back';b.setAttribute('aria-hidden','true');t.parentNode.insertBefore(b,t);t.classList.add('hl-on');}
+  const c=getComputedStyle(t);for(const k of ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','textAlign','textIndent','wordSpacing','tabSize'])b.style[k]=c[k];
+  const bar=t.offsetWidth-t.clientWidth-parseFloat(c.borderLeftWidth)-parseFloat(c.borderRightWidth);if(bar>0)b.style.paddingRight=(parseFloat(c.paddingRight)+bar)+'px';
+  Object.assign(b.style,{left:t.offsetLeft+'px',top:t.offsetTop+'px',width:t.offsetWidth+'px',height:t.offsetHeight+'px',background:'#fff'});
+  const h=esc(t.value).replace(/\u2063([^\u2063\u2064]*)\u2064/g,A+'<mark>$1</mark>'+Z)+'\n';if(b.__h!==h){b.__h=h;b.innerHTML=h;}
+  b.scrollTop=t.scrollTop;
+ }
+ const all=()=>document.querySelectorAll('#rx textarea').forEach(paint);
+ document.addEventListener('keydown',e=>{
+  if(!e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.code!=='KeyH')return;
+  const t=e.target;if(!t||t.tagName!=='TEXTAREA'||!t.closest('#rx'))return;
+  e.preventDefault();let a=t.selectionStart,z=t.selectionEnd;if(a===z)return;const v=t.value;
+  while(a<z&&/\s/.test(v[a]))a++;while(z>a&&/\s/.test(v[z-1]))z--;
+  // touching an existing highlight removes it (the whole of it)
+  let hit=false,m;const re=/\u2063[^\u2063\u2064]*\u2064/g;
+  while((m=re.exec(v))){const s=m.index,f=s+m[0].length;if(s<z&&f>a){hit=true;a=Math.min(a,s);z=Math.max(z,f);}}
+  const plain=v.slice(a,z).replace(ALL,''),out=hit?plain:A+plain+Z;
+  t.setSelectionRange(a,z);if(!document.execCommand('insertText',false,out)){t.setRangeText(out,a,z,'end');}
+  t.dispatchEvent(new Event('input',{bubbles:true}));paint(t);
+ },true);
+ document.addEventListener('input',e=>{if(e.target&&e.target.tagName==='TEXTAREA'&&e.target.closest('#rx'))setTimeout(()=>paint(e.target),0);},true);
+ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.__hl)t.__hl.scrollTop=t.scrollTop;},true);
+ setInterval(()=>{if(!document.hidden&&document.querySelector('#rx.active'))all();},300);
+ window.v264Mark=h=>String(h).replace(PAIR,'<mark class="hl">$1</mark>');
+})();
+</script>
 </body></html>
