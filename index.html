@@ -5867,7 +5867,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='265';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='266';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -5965,8 +5965,20 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   if(window.misriyyaRole==='owner')c=data&&data.settings&&data.settings.incentives;
   else{try{c=window.dispenserClinicSettings&&window.dispenserClinicSettings().incentives;}catch(_){}}
   c=(c&&typeof c==='object')?c:{};
-  return {products:Array.isArray(c.products)?c.products.filter(p=>p&&p.name).map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:(Array.isArray(p.slabs)?p.slabs:[]).map(x=>({above:N(x&&x.above),rate:N(x&&x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)})):[],targets:(c.targets&&typeof c.targets==='object')?c.targets:{},off:Array.isArray(c.off)?c.off.map(x=>String(x).toLowerCase()):[],fu:(()=>{const f=(c.fu&&typeof c.fu==='object')?c.fu:{};const rates={},ratesMed={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);for(const [k,v] of Object.entries(f.ratesMed||{}))if(N(v)>0)ratesMed[String(k).toLowerCase()]=N(v);return {def:String(f.def==null?'ajila06':f.def).toLowerCase(),rates,ratesMed,names:(f.names&&typeof f.names==='object')?f.names:{}};})(),nc:(()=>{const f=(c.nc&&typeof c.nc==='object')?c.nc:{};const rates={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);return {rates};})()};
+  return {products:Array.isArray(c.products)?c.products.filter(p=>p&&p.name).map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:(Array.isArray(p.slabs)?p.slabs:[]).map(x=>({above:N(x&&x.above),rate:N(x&&x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)})):[],targets:(c.targets&&typeof c.targets==='object')?c.targets:{},off:Array.isArray(c.off)?c.off.map(x=>String(x).toLowerCase()):[],fu:(()=>{const f=(c.fu&&typeof c.fu==='object')?c.fu:{};const rates={},ratesMed={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);for(const [k,v] of Object.entries(f.ratesMed||{}))if(N(v)>0)ratesMed[String(k).toLowerCase()]=N(v);return {def:String(f.def==null?'ajila06':f.def).toLowerCase(),rates,ratesMed,names:(f.names&&typeof f.names==='object')?f.names:{}};})(),nc:(()=>{const f=(c.nc&&typeof c.nc==='object')?c.nc:{};const rates={};for(const [k,v] of Object.entries(f.rates||{}))if(N(v)>0)rates[String(k).toLowerCase()]=N(v);return {rates};})(),cases:cleanCases(c.cases)};
  }
+ // V266: incentive per case type (counselling / other doctors' online / offline) — one fixed staff per type
+ const CT=[['couns','💬 Counselling'],['on','🌐 Other doctors · Online'],['off','🏥 Other doctors · Offline']];
+ function cleanCases(x){x=(x&&typeof x==='object')?x:{};const o={from:String(x.from||'')};for(const [k] of CT){const r=x[k]||{};o[k]={staff:String(r.staff||'').toLowerCase(),fee:N(r.fee),med:N(r.med)};}return o;}
+ const ruleOn=(C,k)=>!!(k&&C[k].staff&&(C[k].fee>0||C[k].med>0));
+ const typeOf=b=>{let ct='';try{ct=caseTypeOf(b);}catch(_){ct=String(b.caseType||'').toLowerCase();}return ct==='counselling'?'couns':(b.doctorId&&ct==='online')?'on':(b.doctorId&&ct==='offline')?'off':'';};
+ const inRange=(C,b)=>!C.from||new Date(b.date)>=new Date(C.from+'T00:00:00');
+ // 'med' = fee/medicine bill fully paid, 'fee' = at least the fee paid, '' = not paid yet
+ function paidKind(b){const paid=(Array.isArray(b.payments)?b.payments:[]).reduce((s,p)=>s+Math.max(0,N(p&&p.amount)),0)||N(b.paymentReceived);
+  const tot=(()=>{try{return savedBillTotal(b);}catch(_){return N(b.total);}})();
+  const hasMed=(Array.isArray(b.items)?b.items:[]).some(it=>N(it&&it.qty)>0&&N(it&&it.price)>0),fee=N(b.consult);
+  return (hasMed&&paid>=tot-1)?'med':(paid>0&&paid>=Math.min(fee||1,tot)-1)?'fee':'';}
+ // -- end V266
  // staff: Medicine Sale bills are kept apart from case bills in window.__sideBills (see keepCases)
  function bills(){if(window.misriyyaRole==='owner')return data.bills||[];const seen=new Set(),out=[];for(const b of [...((window.dispenserRemoteBills&&window.dispenserRemoteBills())||[]),...(Array.isArray(window.__sideBills)?window.__sideBills:[])]){const k=String(b&&b.id);if(!b||seen.has(k))continue;seen.add(k);out.push(b);}return out;}
  const monthKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1);};
@@ -5999,21 +6011,24 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   if(u||who)for(const b of bills()){
    if(!b||b.saleOnly||monthKey(b.date)!==mk)continue;
    let ct='';try{ct=caseTypeOf(b);}catch(_){ct=String(b.caseType||'').toLowerCase();}if(ct!=='online')continue;
+   if(ruleOn(c.cases,typeOf(b))&&inRange(c.cases,b))continue;
    const f=b.followUpBy||{username:c.fu.def,name:(c.fu.names||{})[c.fu.def]||''},fu=String(f.username||'').toLowerCase();
    if(!((u&&fu===u)||(!fu&&key(f.name)===who)||(u===''&&key(f.name)===who)))continue;
-   const paid=(Array.isArray(b.payments)?b.payments:[]).reduce((s,p)=>s+Math.max(0,N(p&&p.amount)),0)||N(b.paymentReceived);
-   const tot=(()=>{try{return savedBillTotal(b);}catch(_){return N(b.total);}})();
-   const hasMed=(Array.isArray(b.items)?b.items:[]).some(it=>N(it&&it.qty)>0&&N(it&&it.price)>0);
-   const fee=N(b.consult);
-   if(hasMed&&paid>=tot-1)fuMed++;else if(paid>0&&(paid>=Math.min(fee||1,tot)-1))fuFee++;else{fuPend++;continue;}
+   const pk=paidKind(b);if(pk==='med')fuMed++;else if(pk==='fee')fuFee++;else{fuPend++;continue;}
    fuCount++;
   }
   const fuRate=N(c.fu.rates[u]||0),fuRateMed=N((c.fu.ratesMed||{})[u]||0)||fuRate;
   // V153: new (online) cases booked by this staff — "New case" fee bills (bookedBy = staff name)
   let ncCount=0;{const seen=new Set();for(const b of [...bills(),...((typeof data!=='undefined'&&data.bills)||[])]){if(!b||!b.newCase||seen.has(String(b.id)))continue;seen.add(String(b.id));if(monthKey(b.date)!==mk)continue;if(key(b.bookedBy||b.createdBy)===who)ncCount++;}}
   const ncRate=N(c.nc.rates[u]||0);
-  return {matchName:match,units:rows.reduce((s,r)=>s+r.qty,0),incentive:rows.reduce((s,r)=>s+r.amt,0),rows,cfg:c,fuCount,fuFee,fuMed,fuPend,fuRate,fuRateMed,fuAmt:fuFee*fuRate+fuMed*fuRateMed,ncCount,ncRate,ncAmt:ncCount*ncRate};
+  // V266: case-type incentives for this staff
+  const caseRows=[];if(u)for(const [k,label] of CT){const r=c.cases[k];if(!ruleOn(c.cases,k)||r.staff!==u)continue;const row={k,label,fee:0,med:0,pend:0,feeRate:r.fee,medRate:r.med};
+   for(const b of bills()){if(!b||b.saleOnly||monthKey(b.date)!==mk||!inRange(c.cases,b)||typeOf(b)!==k)continue;const pk=paidKind(b);if(pk==='med')row.med++;else if(pk==='fee')row.fee++;else row.pend++;}
+   row.n=row.fee+row.med;row.amt=row.fee*r.fee+row.med*r.med;caseRows.push(row);}
+  const caseAmt=caseRows.reduce((s,r)=>s+r.amt,0),caseCount=caseRows.reduce((s,r)=>s+r.n,0);
+  return {matchName:match,units:rows.reduce((s,r)=>s+r.qty,0),incentive:rows.reduce((s,r)=>s+r.amt,0),rows,cfg:c,fuCount,fuFee,fuMed,fuPend,fuRate,fuRateMed,fuAmt:fuFee*fuRate+fuMed*fuRateMed,ncCount,ncRate,ncAmt:ncCount*ncRate,caseRows,caseAmt,caseCount};
  };
+ window.v266Rows=(r,cls)=>((r&&r.caseRows)||[]).map(x=>'<div class="'+cls+'"><span>'+x.label+': fee '+x.fee+' × ₹'+x.feeRate+' · fee+medicine '+x.med+' × ₹'+x.medRate+'</span><b>'+rs(x.amt)+'</b></div>').join('');
 
  // ---------- Staff dashboard ----------
  function staffCard(){
@@ -6028,15 +6043,15 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   // V149: progress is always visible; ₹ amounts only inside the tap-to-open "Salary & Incentive" box
   const month=new Date().toLocaleDateString('en-IN',{month:'long'});
   const isOff=cfg().off.includes(uname);
-  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt,lc=window.v154Cut?window.v154Cut():{n:0,cut:0};
+  const prodInc=isOff?0:r.incentive,inc=prodInc+r.fuAmt+r.ncAmt+r.caseAmt,lc=window.v154Cut?window.v154Cut():{n:0,cut:0};
   try{window.v197Earn&&window.v197Earn(inc,isOff?[]:r.rows,uname);}catch(_){}
-  const fuPlain=((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+r.fuCount+'</b></div>':'')+((r.ncRate>0)?'<div class="v123-row"><span>🆕 New cases</span><b>'+r.ncCount+'</b></div>':'');
+  const fuPlain=((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Online follow-ups (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+r.fuCount+'</b></div>':'')+((r.ncRate>0)?'<div class="v123-row"><span>🆕 New cases</span><b>'+r.ncCount+'</b></div>':'')+r.caseRows.map(x=>'<div class="v123-row"><span>'+x.label+'</span><b>'+x.n+'</b></div>').join('');
   const bar=x=>x.next?'<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px"><div class="v123-bar" style="height:12px;margin:0;flex:1"><span style="width:'+Math.min(100,Math.round(x.qty/x.next.goal*100))+'%"></span></div><b style="color:#b45309;font-size:14px;white-space:nowrap">₹'+x.next.rate+'</b></div><div class="v123-sub" style="display:flex;justify-content:space-between;font-size:12px;padding-bottom:6px"><span>'+x.qty+' / '+x.next.goal+'</span><b style="color:#b45309">'+x.next.need+' more</b></div>':(x.top?'<div class="v123-bar done" style="height:12px;margin:6px 0 2px"><span style="width:100%"></span></div><div class="v123-sub" style="font-size:12px;padding-bottom:6px;color:#b45309;font-weight:700">🏆 ഏറ്റവും ഉയർന്ന rate ₹'+x.top+' ആയി</div>':'');
   const progress=isOff?'':((r.cfg.products.length?'<div class="v123-big">'+r.units+' <span style="font-size:15px;color:#5b6b64">Sales</span></div>':'')+
    (r.rows.length?'<div style="margin-top:10px">'+r.rows.map(x=>'<div class="v123-row"><span>'+E(x.name)+'</span><b>'+x.qty+'</b></div>'+bar(x)).join('')+'</div>':''));
   const money=(isOff?'':r.rows.filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(x.amt)+'</b></div>').join(''))+
    ((r.fuRate>0||r.fuCount>0)?'<div class="v123-row"><span>🔁 Follow-up: fee മാത്രം × '+r.fuFee+' <span class="v123-sub">@ ₹'+r.fuRate+'</span> · fee+മരുന്ന് × '+r.fuMed+' <span class="v123-sub">@ ₹'+r.fuRateMed+'</span></span><b>'+rs(r.fuAmt)+'</b></div>':'')+
-   (r.ncRate>0?'<div class="v123-row"><span>🆕 New cases × '+r.ncCount+' <span class="v123-sub">@ ₹'+r.ncRate+'</span></span><b>'+rs(r.ncAmt)+'</b></div>':'')+
+   (r.ncRate>0?'<div class="v123-row"><span>🆕 New cases × '+r.ncCount+' <span class="v123-sub">@ ₹'+r.ncRate+'</span></span><b>'+rs(r.ncAmt)+'</b></div>':'')+window.v266Rows(r,'v123-row')+
    (lc.n?'<div class="v123-row" style="color:#b42318"><span>⏰ Late × '+lc.n+' <span class="v123-sub">(3 late = −₹100)</span></span><b>−'+rs(lc.cut)+'</b></div>':'')+'<div class="v123-earn"><div class="v123-sub">Your earnings this month</div><div class="v123-big">'+rs(salary+inc-lc.cut)+'</div><div class="v123-sub" style="margin-top:4px">Salary '+rs(salary)+(inc||!isOff?' + Incentive '+rs(inc):'')+(lc.cut?' − Late '+rs(lc.cut):'')+'</div></div>';
   const open=!!window.__v149open;
   el.innerHTML=(progress||fuPlain?'<h3>🎯 '+E(month)+' Progress</h3>'+progress+(fuPlain?'<div style="margin-top:6px">'+fuPlain+'</div>':''):'')+
@@ -6051,7 +6066,7 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
   const sec=$('staffaccounts');if(!sec)return;
   let el=$('v123Owner');
   if(!el){el=document.createElement('div');el.id='v123Owner';el.className='card';el.style.marginTop='16px';(sec.querySelector('.grid')||sec).appendChild(el);}
-  if(!draft){const c=cfg();draft={products:c.products.map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:p.slabs.map(x=>({...x}))})),targets:{...c.targets},off:[...c.off],fu:{def:c.fu.def,rates:{...c.fu.rates},ratesMed:{...(c.fu.ratesMed||{})}},nc:{rates:{...c.nc.rates}}};}
+  if(!draft){const c=cfg();draft={products:c.products.map(p=>({name:p.name,perUnit:N(p.perUnit),slabs:p.slabs.map(x=>({...x}))})),targets:{...c.targets},off:[...c.off],fu:{def:c.fu.def,rates:{...c.fu.rates},ratesMed:{...(c.fu.ratesMed||{})}},nc:{rates:{...c.nc.rates}},cases:cleanCases(c.cases)};if(!draft.cases.couns.staff)draft.cases.couns.staff=String(((((data.settings||{}).incentives||{}).fu)||{}).couns||'').toLowerCase();}
   const meds=[...new Set((data.meds||[]).map(m=>String(m&&m.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const opt=sel=>'<option value="">— product —</option>'+meds.map(n=>'<option'+(key(n)===key(sel)?' selected':'')+'>'+E(n)+'</option>').join('')+(sel&&!meds.some(n=>key(n)===key(sel))?'<option selected>'+E(sel)+'</option>':'');
   const staff=(window.v123StaffList||[]).filter(s=>s&&s.is_active!==false&&s.role!=='owner'&&!s.is_doctor&&N(s.monthly_salary)>0);
@@ -6063,13 +6078,22 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" id="v123Add">+ Product ചേർക്കുക</button><button type="button" class="btn primary" id="v167SaveP">💾 Products &amp; Slabs Save</button></div>'+
    '<h3 style="margin:16px 0 4px;font-size:15px">ഈ മാസം ഓരോ സ്റ്റാഫും</h3><div class="v123-sub" style="margin-bottom:8px">☑ ടിക്ക് ഉള്ള സ്റ്റാഫിന് മാത്രം incentive. ടിക്ക് മാറ്റി Save ചെയ്യുക.</div>'+
    (staff.length?'<div class="tablewrap"><table class="tbl"><thead><tr><th>Staff</th><th>Sold</th><th>Online follow-up<div style="font-size:10px;font-weight:600;color:#5b6b64">Fee മാത്രം / Fee + മരുന്ന് paid · ₹ ഒന്നിന്</div></th><th>New case<div style="font-size:10px;font-weight:600;color:#5b6b64">എണ്ണം · ₹ ഒന്നിന്</div></th><th style="text-align:right">Incentive</th><th style="text-align:right">Salary + Incentive</th></tr></thead><tbody>'+
-    staff.map(s=>{const u=key(s.username),r=window.v123Calc(s.display_name,null,u),on=!draft.off.includes(u),fr=N(draft.fu.rates[u]||0),frm=N((draft.fu.ratesMed||{})[u]||0),fa=r.fuFee*fr+r.fuMed*(frm||fr),nr=N(draft.nc.rates[u]||0),na=r.ncCount*nr,inc=(on?r.incentive:0)+fa+na;return '<tr'+(on?'':' style="opacity:.6"')+'><td><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-v132on="'+E(u)+'"'+(on?' checked':'')+' style="width:20px;height:20px;margin-top:2px;flex:none"><span><b>'+E(s.display_name)+'</b><div class="muted" style="font-size:11px">@'+E(s.username)+(on?'':' · incentive ഇല്ല')+'</div></span></label></td><td>'+r.units+'</td><td style="white-space:nowrap;font-size:12px"><div>Fee മാത്രം: <b>'+r.fuFee+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v141rate="'+E(u)+'" value="'+(fr||'')+'" placeholder="₹" style="width:62px"></div><div style="margin-top:3px">Fee+മരുന്ന്: <b>'+r.fuMed+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v165med="'+E(u)+'" value="'+(frm||'')+'" placeholder="₹" style="width:62px"></div>'+(r.fuPend?'<div class="muted">Pay ചെയ്യാത്തത്: '+r.fuPend+'</div>':'')+'</td><td style="white-space:nowrap"><b>'+r.ncCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v153nc="'+E(u)+'" value="'+(nr||'')+'" placeholder="₹" style="width:70px"></td><td style="text-align:right;white-space:nowrap">'+(on||fa||na?rs(inc):'—')+'</td><td style="text-align:right;white-space:nowrap"><b>'+rs(N(s.monthly_salary)+inc)+'</b></td></tr>';}).join('')+'</tbody></table></div>'
+    staff.map(s=>{const u=key(s.username),r=window.v123Calc(s.display_name,null,u),on=!draft.off.includes(u),fr=N(draft.fu.rates[u]||0),frm=N((draft.fu.ratesMed||{})[u]||0),fa=r.fuFee*fr+r.fuMed*(frm||fr),nr=N(draft.nc.rates[u]||0),na=r.ncCount*nr,inc=(on?r.incentive:0)+fa+na+r.caseAmt;return '<tr'+(on?'':' style="opacity:.6"')+'><td><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-v132on="'+E(u)+'"'+(on?' checked':'')+' style="width:20px;height:20px;margin-top:2px;flex:none"><span><b>'+E(s.display_name)+'</b><div class="muted" style="font-size:11px">@'+E(s.username)+(on?'':' · incentive ഇല്ല')+'</div></span></label></td><td>'+r.units+'</td><td style="white-space:nowrap;font-size:12px"><div>Fee മാത്രം: <b>'+r.fuFee+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v141rate="'+E(u)+'" value="'+(fr||'')+'" placeholder="₹" style="width:62px"></div><div style="margin-top:3px">Fee+മരുന്ന്: <b>'+r.fuMed+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v165med="'+E(u)+'" value="'+(frm||'')+'" placeholder="₹" style="width:62px"></div>'+(r.fuPend?'<div class="muted">Pay ചെയ്യാത്തത്: '+r.fuPend+'</div>':'')+'</td><td style="white-space:nowrap"><b>'+r.ncCount+'</b> × <input type="number" min="0" step="1" inputmode="decimal" data-v153nc="'+E(u)+'" value="'+(nr||'')+'" placeholder="₹" style="width:70px"></td><td style="text-align:right;white-space:nowrap">'+(on||fa||na||r.caseAmt?rs(inc):'—')+'</td><td style="text-align:right;white-space:nowrap"><b>'+rs(N(s.monthly_salary)+inc)+'</b></td></tr>';}).join('')+'</tbody></table></div>'
     :'<div class="muted">Staff ലിസ്റ്റ് ലോഡ് ആകുന്നു…</div>')+
-   
+   caseBox()+
    '<div class="actions" style="margin-top:12px"><button type="button" class="btn primary" id="v123Save">Save</button><span id="v123Msg" style="font-weight:700;margin-left:8px"></span></div>';
+ }
+ function caseBox(){
+  const people=(window.v123StaffList||[]).filter(s=>s&&s.is_active!==false&&s.role!=='owner'&&!s.is_doctor);
+  const inp=(a,k,v)=>'<input type="number" min="0" step="1" inputmode="decimal" '+a+'="'+k+'" value="'+(v||'')+'" placeholder="₹" style="width:100%;margin:0">';
+  return '<h3 style="margin:16px 0 4px;font-size:15px">Case incentive (Counselling · മറ്റ് ഡോക്ടേഴ്സ്)</h3><div class="v123-sub" style="margin-bottom:8px">ഓരോ തരം കേസിനും ഒരു സ്റ്റാഫ്. രോഗി പണം അടച്ച കേസ് മാത്രം എണ്ണും. Save ചെയ്യുന്ന മാസം മുതൽ.</div>'+
+   CT.map(([k,l])=>{const r=draft.cases[k];return '<div class="v123-pbox"><b>'+l+'</b><select data-v266s="'+k+'" style="margin:6px 0"><option value="">— staff —</option>'+people.map(s=>'<option value="'+E(key(s.username))+'"'+(key(s.username)===r.staff?' selected':'')+'>'+E(s.display_name)+'</option>').join('')+'</select><div class="row two"><div><label>Fee മാത്രം · ₹</label>'+inp('data-v266f',k,r.fee)+'</div><div><label>Fee + മരുന്ന് · ₹</label>'+inp('data-v266m',k,r.med)+'</div></div></div>';}).join('');
  }
  function readInputs(){
   if(!draft)return;
+  document.querySelectorAll('[data-v266s]').forEach(i=>{draft.cases[i.dataset.v266s].staff=i.value;});
+  document.querySelectorAll('[data-v266f]').forEach(i=>{draft.cases[i.dataset.v266f].fee=N(i.value);});
+  document.querySelectorAll('[data-v266m]').forEach(i=>{draft.cases[i.dataset.v266m].med=N(i.value);});
   document.querySelectorAll('[data-v123p]').forEach(i=>{const p=draft.products[Number(i.dataset.v123p)];if(p)p.name=i.value;});
   document.querySelectorAll('[data-v123r]').forEach(i=>{const p=draft.products[Number(i.dataset.v123r)];if(p)p.perUnit=N(i.value);});
   document.querySelectorAll('[data-v141rate]').forEach(i=>{const v=N(i.value);if(v>0)draft.fu.rates[i.dataset.v141rate]=v;else delete draft.fu.rates[i.dataset.v141rate];});
@@ -6101,7 +6125,9 @@ body.staff-dashboard-minimal #dashboard > #v123StaffTarget.card:not(#zz1):not(#z
    const products=draft.products.filter(p=>p.name&&(N(p.perUnit)>0||(p.slabs||[]).some(x=>N(x.rate)>0))).map(p=>({name:String(p.name).trim(),perUnit:N(p.perUnit),slabs:(p.slabs||[]).map(x=>({above:Math.round(N(x.above)),rate:N(x.rate)})).filter(x=>x.above>=0&&x.rate>0).sort((a,b)=>a.above-b.above)}));
    const seen=new Set();for(const p of products){if(seen.has(key(p.name))){alert(p.name+' രണ്ടുതവണ ചേർത്തിട്ടുണ്ട്.');return;}seen.add(key(p.name));}
    data.settings=data.settings||{};const names={};for(const s of (window.v123StaffList||[]))if(s&&s.username)names[key(s.username)]=s.display_name||s.username;
-   data.settings.incentives={products,targets:{...draft.targets},off:[...draft.off],fu:{...((data.settings.incentives||{}).fu||{}),def:cfg().fu.def,rates:{...draft.fu.rates},ratesMed:{...(draft.fu.ratesMed||{})},names},nc:{rates:{...draft.nc.rates}},updatedAt:new Date().toISOString()};
+   {const half=CT.find(([k])=>{const r=draft.cases[k];return (r.fee>0||r.med>0)&&!r.staff;});if(half){alert('സേവ് ചെയ്തില്ല — '+half[1]+': staff-നെ തിരഞ്ഞെടുക്കുക.');return;}}
+   if(!draft.cases.from&&CT.some(([k])=>ruleOn(draft.cases,k)))draft.cases.from=localDateKey(new Date()).slice(0,8)+'01';
+   data.settings.incentives={cases:{...draft.cases},products,targets:{...draft.targets},off:[...draft.off],fu:{...((data.settings.incentives||{}).fu||{}),def:cfg().fu.def,rates:{...draft.fu.rates},ratesMed:{...(draft.fu.ratesMed||{})},names},nc:{rates:{...draft.nc.rates}},updatedAt:new Date().toISOString()};
    draft=null;ownerCard();const msg=t=>{const m=$('v123Msg');if(m)m.textContent=t;};msg('Saving…');
    try{if(typeof save==='function')save();const r=window.pushClinicNow?await window.pushClinicNow():{ok:true};if(r&&r.ok===false){msg('⚠ Cloud-ൽ എത്തിയില്ല: '+(r.reason||''));alert('⚠ Slabs ഈ ഫോണിൽ മാത്രം സേവ് ആയി, Cloud-ൽ എത്തിയില്ല ('+(r.reason||'')+'). Internet നോക്കി വീണ്ടും Save അമർത്തുക.');}else{msg('✓ Saved · staff ഫോണുകളിൽ ഉടനെ കാണാം');alert('✅ Products & Slabs സേവ് ചെയ്തു:\n\n'+products.map(p=>p.name+': ₹'+p.perUnit+(p.slabs.length?' · '+p.slabs.map(x=>x.above+' കടന്നാൽ ₹'+x.rate).join(', '):'')).join('\n'));}}catch(err){msg('Cloud sync പിന്നീട്: '+(err.message||''));}
   }
@@ -6830,6 +6856,7 @@ body.doctor-mode .doc-only{display:inline-flex!important}
 body.doctor-mode .nav button[data-tab]:not(.doc-only):not([data-tab="rx"]):not([data-tab="dashboard"]):not([data-tab="dispenser"]):not([data-tab="online"]):not([data-tab="attendance"]){display:none!important}
 body.doctor-mode .nav .scheduler-nav-wrap{display:none!important}
 body.doctor-mode .nav-more>button:not([data-tab="attendance"]):not([data-tab="rx"]){display:none!important}
+@media(max-width:760px){body.doctor-mode .top .nav .dispenser-nav-wrap{display:contents!important}body.doctor-mode .top .nav button[data-tab]{flex:1 1 auto!important;width:auto;min-width:0!important;margin:0!important;height:32px;min-height:0;padding:0 2px!important;font-size:10.5px!important;line-height:1.1;border-radius:8px;white-space:nowrap}}
 body.doctor-mode #v142MyNC,body.doctor-mode #v123StaffTarget,body.doctor-mode #msDash,body.doctor-mode #msDashCard{display:none!important}
 body.doctor-mode #dispenser .dispenser-card :is(input,button,select,textarea,label),body.doctor-mode #online article[data-online-card] :is(input,button,select,textarea,label,details){pointer-events:none}
 body.doctor-mode #dispenser .dispenser-simple-payment,body.doctor-mode #online article[data-online-card] .kmenu{display:none!important}
@@ -7433,11 +7460,11 @@ function nextReg(type){
    let T={sal:0,pr:0,fu:0,nc:0,cut:0,tot:0};
    const rows=staff.map(s=>{const full=list.find(x=>x.user_id===s.user_id)||s;const u=String(full.username||s.username||'').toLowerCase();
     let c={incentive:0,fuAmt:0,ncAmt:0,units:0,fuCount:0,ncCount:0};try{c=window.v123Calc(s.display_name,when,u)||c;}catch(_){}
-    const pr=off.includes(u)?0:N(c.incentive),fu=N(c.fuAmt),nc=N(c.ncAmt),L=lateBy[s.user_id]||0,cut=Math.floor(L/3)*100,sal=N(s.monthly_salary),tot=sal+pr+fu+nc-cut;
+    const pr=off.includes(u)?0:N(c.incentive),fu=N(c.fuAmt)+N(c.caseAmt),nc=N(c.ncAmt),L=lateBy[s.user_id]||0,cut=Math.floor(L/3)*100,sal=N(s.monthly_salary),tot=sal+pr+fu+nc-cut;
     T.sal+=sal;T.pr+=pr;T.fu+=fu;T.nc+=nc;T.cut+=cut;T.tot+=tot;
     const det=window.v166Detail?window.v166Detail(s.display_name,m,c):'';
-    return '<tr class="v166-r" data-v166="'+E(s.user_id)+'" style="cursor:pointer"><td><b>▸ '+E(s.display_name)+'</b>'+(s.is_active===false?' <small class="muted">(Disabled)</small>':'')+'</td><td>'+rs(sal)+'</td><td>'+rs(pr)+(c.units?'<div class="muted" style="font-size:11px">'+c.units+' units</div>':'')+'</td><td>'+rs(fu)+(c.fuCount?'<div class="muted" style="font-size:11px">'+c.fuCount+' follow-up</div>':'')+'</td><td>'+rs(nc)+(c.ncCount?'<div class="muted" style="font-size:11px">'+c.ncCount+' new case</div>':'')+'</td><td style="color:#b42318">'+(cut?'−'+rs(cut):'—')+'<div class="muted" style="font-size:11px">'+L+' late</div></td><td><b style="font-size:16px">'+rs(tot)+'</b></td></tr><tr class="v166-d" data-v166d="'+E(s.user_id)+'" style="display:none"><td colspan="7" style="background:#f8fbf9;padding:10px 14px">'+det+'</td></tr>';}).join('');
-   out.innerHTML='<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Salary</th><th>Product incentive</th><th>Follow-up</th><th>New case</th><th>Late cut</th><th>ആകെ കൊടുക്കേണ്ടത്</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">Staff ഇല്ല</td></tr>')+
+    return '<tr class="v166-r" data-v166="'+E(s.user_id)+'" style="cursor:pointer"><td><b>▸ '+E(s.display_name)+'</b>'+(s.is_active===false?' <small class="muted">(Disabled)</small>':'')+'</td><td>'+rs(sal)+'</td><td>'+rs(pr)+(c.units?'<div class="muted" style="font-size:11px">'+c.units+' units</div>':'')+'</td><td>'+rs(fu)+(c.fuCount?'<div class="muted" style="font-size:11px">'+c.fuCount+' follow-up</div>':'')+(c.caseCount?'<div class="muted" style="font-size:11px">'+c.caseCount+' case</div>':'')+'</td><td>'+rs(nc)+(c.ncCount?'<div class="muted" style="font-size:11px">'+c.ncCount+' new case</div>':'')+'</td><td style="color:#b42318">'+(cut?'−'+rs(cut):'—')+'<div class="muted" style="font-size:11px">'+L+' late</div></td><td><b style="font-size:16px">'+rs(tot)+'</b></td></tr><tr class="v166-d" data-v166d="'+E(s.user_id)+'" style="display:none"><td colspan="7" style="background:#f8fbf9;padding:10px 14px">'+det+'</td></tr>';}).join('');
+   out.innerHTML='<div class="tablewrap"><table><thead><tr><th>Staff</th><th>Salary</th><th>Product incentive</th><th>Follow-up / Case</th><th>New case</th><th>Late cut</th><th>ആകെ കൊടുക്കേണ്ടത്</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">Staff ഇല്ല</td></tr>')+
     '</tbody><tfoot><tr style="font-weight:900;background:#f4f8f6"><td>ആകെ</td><td>'+rs(T.sal)+'</td><td>'+rs(T.pr)+'</td><td>'+rs(T.fu)+'</td><td>'+rs(T.nc)+'</td><td style="color:#b42318">'+(T.cut?'−'+rs(T.cut):'—')+'</td><td style="font-size:17px">'+rs(T.tot)+'</td></tr></tfoot></table></div>'+
     '<div class="muted" style="font-size:12px;margin-top:6px">Incentive ഈ ഫോണിലെ ബില്ലുകളിൽ നിന്ന് കണക്കാക്കുന്നു. Late cut: ഓരോ 3 Late-നും ₹100. Doctors ഈ ലിസ്റ്റിൽ ഇല്ല (Attendance-ൽ മണിക്കൂർ കാണാം).</div>';
   }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
@@ -7541,7 +7568,7 @@ function nextReg(type){
   const inc=(data.settings&&data.settings.incentives)||{},off=Array.isArray(inc.off)?inc.off.map(x=>String(x).toLowerCase()):[];
   const openSet=window.__v165open||(window.__v165open=new Set());
   const html=A.staff.map(s=>{const u=String(s.username||'').toLowerCase();let r={rows:[],incentive:0,fuAmt:0,ncAmt:0,fuFee:0,fuMed:0,fuRate:0,fuRateMed:0,ncCount:0,ncRate:0};try{r=window.v123Calc(s.display_name,new Date(),u)||r;}catch(_){}
-   const pr=off.includes(u)?0:N(r.incentive),L=A.late[s.user_id]||0,cut=Math.floor(L/3)*100,sal=N(s.monthly_salary),tot=sal+pr+N(r.fuAmt)+N(r.ncAmt)-cut;
+   const pr=off.includes(u)?0:N(r.incentive),L=A.late[s.user_id]||0,cut=Math.floor(L/3)*100,sal=N(s.monthly_salary),tot=sal+pr+N(r.fuAmt)+N(r.ncAmt)+N(r.caseAmt)-cut;
    const prod=(r.rows||[]).map(x=>{const goal=x.next?x.next.goal:Math.max(x.qty,1);const pct=Math.min(100,Math.round(x.qty/goal*100));
     return '<div class="v165-row"><span>'+E(x.name)+' — <b>'+x.qty+'</b> @ ₹'+x.rate+'</span><b>'+rs(x.amt)+'</b></div><div class="v165-bar"><i style="width:'+pct+'%"></i></div>'+(x.next?'<div class="muted" style="font-size:11.5px;margin:-3px 0 6px">ഇനി '+x.next.need+' കൂടി → ₹'+x.next.rate+'</div>':'');}).join('');
    return '<details class="v165-st" data-u="'+E(u)+'"'+(openSet.has(u)?' open':'')+'><summary><span>'+E(s.display_name)+'</span><span style="color:#0b5d3b">'+rs(tot)+'</span></summary><div class="in">'+
@@ -7549,7 +7576,7 @@ function nextReg(type){
     (prod?'<div style="font-weight:800;margin:6px 0 2px">🎯 Products</div>'+prod:'')+
     '<div class="v165-row"><span>Product incentive'+(off.includes(u)?' (off)':'')+'</span><b>'+rs(pr)+'</b></div>'+
     ((r.fuFee||r.fuMed||r.fuRate)?'<div class="v165-row"><span>🔁 Follow-up: fee '+r.fuFee+' × ₹'+N(r.fuRate)+' · fee+മരുന്ന് '+r.fuMed+' × ₹'+N(r.fuRateMed)+'</span><b>'+rs(r.fuAmt)+'</b></div>':'')+
-    ((r.ncCount||r.ncRate)?'<div class="v165-row"><span>🆕 New case '+r.ncCount+' × ₹'+N(r.ncRate)+'</span><b>'+rs(r.ncAmt)+'</b></div>':'')+
+    ((r.ncCount||r.ncRate)?'<div class="v165-row"><span>🆕 New case '+r.ncCount+' × ₹'+N(r.ncRate)+'</span><b>'+rs(r.ncAmt)+'</b></div>':'')+(window.v266Rows?window.v266Rows(r,'v165-row'):'')+
     '<div class="v165-row" style="color:#b42318"><span>⏰ Late × '+L+' (3 = ₹100)</span><b>'+(cut?'−'+rs(cut):'—')+'</b></div>'+
     '<div class="v165-row" style="border-top:1px solid #e3ece7;margin-top:4px;padding-top:6px;font-size:15px"><span><b>ഇതുവരെ ആകെ</b></span><b>'+rs(tot)+'</b></div></div></details>';}).join('');
   const el=document.getElementById('v165SL');el.className='';el.innerHTML=html||'<div class="muted">Staff ഇല്ല</div>';
@@ -7724,9 +7751,9 @@ function nextReg(type){
    const st=window.misriyyaStaff||{},u=String(st.username||(window.v127Me||{}).username||'').toLowerCase();
    const r=window.v123Calc(st.name,new Date(m+'-15T12:00:00'),u);
    let late=0;try{const a=await window.misriyyaAttendanceApi({action:'my_month',month:m});late=(a.records||[]).filter(x=>x.is_late).length;}catch(_){}
-   const off=(r.cfg&&r.cfg.off||[]).includes(u),pr=off?0:N(r.incentive),cut=Math.floor(late/3)*100,sal=N(st.salary),tot=sal+pr+N(r.fuAmt)+N(r.ncAmt)-cut;
+   const off=(r.cfg&&r.cfg.off||[]).includes(u),pr=off?0:N(r.incentive),cut=Math.floor(late/3)*100,sal=N(st.salary),tot=sal+pr+N(r.fuAmt)+N(r.ncAmt)+N(r.caseAmt)-cut;
    out.innerHTML='<div class="v123-row"><span>Salary</span><b>'+rs(sal)+'</b></div>'+(r.rows||[]).filter(x=>x.qty>0).map(x=>'<div class="v123-row"><span>'+E(x.name)+' × '+x.qty+' <span class="v123-sub">@ ₹'+x.rate+'</span></span><b>'+rs(off?0:x.amt)+'</b></div>').join('')+
-    ((r.fuFee||r.fuMed)?'<div class="v123-row"><span>🔁 Follow-up (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+rs(r.fuAmt)+'</b></div>':'')+(r.ncCount?'<div class="v123-row"><span>🆕 New case × '+r.ncCount+'</span><b>'+rs(r.ncAmt)+'</b></div>':'')+
+    ((r.fuFee||r.fuMed)?'<div class="v123-row"><span>🔁 Follow-up (fee '+r.fuFee+' · fee+മരുന്ന് '+r.fuMed+')</span><b>'+rs(r.fuAmt)+'</b></div>':'')+window.v266Rows(r,'v123-row')+(r.ncCount?'<div class="v123-row"><span>🆕 New case × '+r.ncCount+'</span><b>'+rs(r.ncAmt)+'</b></div>':'')+
     '<div class="v123-row" style="color:#b42318"><span>⏰ Late × '+late+'</span><b>'+(cut?'−'+rs(cut):'—')+'</b></div><div class="v123-row" style="border-top:1px solid #e3ece7;padding-top:6px;font-size:16px"><span><b>ആകെ</b></span><b>'+rs(tot)+'</b></div>'+
     '<div class="muted" style="font-size:11.5px">Salary ഇപ്പോഴത്തെ മാസ ശമ്പളം വെച്ചാണ്.</div>';
   }catch(err){out.innerHTML='<span style="color:#b42318">'+E(err.message||err)+'</span>';}
@@ -10201,7 +10228,10 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
    return paid>0&&t>=lo&&localDateKey(b.date)<=day&&!vis.some(v=>{const x=new Date(v.date).getTime();return x>t&&x<=ref.getTime();});});
   if(!L.length)return null;L.sort((a,b)=>new Date(b.date)-new Date(a.date));const ps=L[0].payments||[];
   return {amt:L.reduce((s,b)=>s+b.payments.reduce((q,p)=>q+N(p.amount),0),0),date:L[0].date,how:ps.some(p=>p.method==='googlepay')?'Google Pay':'Cash'};};
- window.v237Bar=function(after,S){let el=$('p5Fp');if(!el){el=document.createElement('div');el.id='p5Fp';after.insertAdjacentElement('afterend',el);}
+ window.v237Add=p=>{window.v155Go('docappt');open=true;pend=null;F=Object.assign(blank(),{kind:'follow',ex:p.reg||p.name,name:p.name||'',reg:p.reg||'',age:p.age||'',place:p.place||'',phone:p.phone||'',call:p.callPhone||'',type:p.type==='online'?'online':'offline'});drawAppt();window.scrollTo({top:0});};
+ function apBtn(after,S){let el=$('v266Ap');if(!el){el=document.createElement('div');el.id='v266Ap';el.style.margin='8px 0';after.insertAdjacentElement('afterend',el);el.addEventListener('click',e=>{if(e.target.closest('button')&&el._p)window.v237Add(el._p);});}
+  const show=!!(doc()&&S.pt&&S.pt.name&&!S.isNew&&!S.ed);el._p=show?S.pt:null;if(el.dataset.on!==String(show)){el.dataset.on=String(show);el.innerHTML=show?'<button type="button" class="btn">📅 Follow-up appointment</button>':'';}}
+ window.v237Bar=function(after,S){apBtn(after,S);let el=$('p5Fp');if(!el){el=document.createElement('div');el.id='p5Fp';after.insertAdjacentElement('afterend',el);}
   const f=S.pt&&!S.ed?window.v237Fee(S.pt,S.editId):null,dbl=f&&N(S.fee)>0,h=f?'<div class="v237-fee'+(dbl?' bad':'')+'">✅ Fee already paid: '+R(f.amt)+' · '+E(fd(localDateKey(f.date)))+' · '+f.how+'<br><small>'+(dbl?'Consultation in this bill is '+R(S.fee)+'. Remove it unless you are charging again.':'Leave Consultation empty.')+'</small></div>':'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}};
  window.v237Ok=function(S){const f=N(S.fee)>0&&!S.editId?window.v237Fee(S.pt,''):null;return !f||confirm('Fee '+R(f.amt)+' was already paid on '+fd(localDateKey(f.date))+'.\nThis bill also has a Consultation fee of '+R(S.fee)+'.\n\nCharge it again?');};
 
@@ -10218,14 +10248,14 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
 
  // ---------- doctors add an appointment ----------
  let F=null,pend=null,busy=false,open=false;
- const blank=()=>({q:'',ex:null,ed:null,call:'',name:'',age:'',place:'',phone:'',type:'offline',date:dk(),time:'',fee:'',mode:'googlepay'});
+ const blank=()=>({kind:'new',reg:'',q:'',ex:null,ed:null,call:'',name:'',age:'',place:'',phone:'',type:'offline',date:dk(),time:'',fee:'',mode:'googlepay'});
  const mineNc=()=>{const me=doc(),m=new Map();if(!me)return [];for(const b of V().bills())if(b&&b.newCase&&String(b.doctorId||b.apptDoctorId||'')===String(me.id))m.set(String(b.id),b);return [...m.values()];};
  window.v237Local=()=>mineNc().map(b=>({src:'nc',id:b.id,date:String(b.apptDate||''),time:String(b.apptTime||''),name:b.name||'',reg:b.reg||'',phone:b.phone||'',place:b.place||'',age:b.age||'',sex:b.sex||'',kind:b.apptKind||'New case',caseType:b.apptType||'offline',status:b.apptDone?'completed':'pending'}));
  function drawAppt(msg,bad){const sec=$('docappt');if(!sec||!doc())return;let el=$('v237Ap');if(!el){el=document.createElement('div');el.id='v237Ap';el.className='v155-card';el.innerHTML='<div id="v237F"></div><div id="v237U"></div>';wire(el);}
   const w=$('v155Appt'),host=w?w.closest('.v155-wrap'):sec;if(el.parentNode!==host)host.insertBefore(el,host.firstChild);
   F=F||blank();const seg=(k,o)=>'<div class="v155-seg" data-k="'+k+'">'+o.map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(F[k]===v?'on':'')+'">'+l+'</button>').join('')+'</div>',inp=(k,l,x)=>'<div><label for="v237_'+k+'">'+l+'</label><input id="v237_'+k+'" data-i="'+k+'" value="'+E(F[k])+'" autocomplete="off" '+(x||'')+'></div>';
   $('v237F').innerHTML=!open?'<button type="button" class="v155-save" data-a="open" style="margin:0">＋ Add appointment</button>'+(msg?'<div class="v155-msg" style="color:'+(bad?'#b42318':'#0b6b3a')+'">'+E(msg)+'</div>':''):
-   (F.ed?'<h2>✎ Edit appointment</h2><div class="v155-g2">'+inp('name','Name *')+inp('age','Age','inputmode="numeric"')+'</div>':'<h2>＋ Add appointment</h2>')+(F.ed?'':F.ex?'<div class="v155-pthead"><b>'+E(F.name)+'</b><span>'+E(F.ex)+'</span><button type="button" class="btn" data-a="clr">Change</button></div>':'<label for="v237_q">Earlier patient? Search here</label><input id="v237_q" data-i="q" value="'+E(F.q)+'" placeholder="Name / Reg No. / phone" autocomplete="off"><div class="v237-res" id="v237R"></div><div class="v155-g2">'+inp('name','Name *')+inp('age','Age *','inputmode="numeric"')+'</div>')+
+   (F.ed?'<h2>✎ Edit appointment</h2>'+'<label>Visit</label>'+seg('kind',[['new','New case'],['follow','Follow-up']])+'<div class="v155-g2">'+inp('name','Name *')+inp('age','Age','inputmode="numeric"')+'</div>':'<h2>＋ Add appointment</h2>'+'<label>Visit</label>'+seg('kind',[['new','New case'],['follow','Follow-up']])+'')+(F.ed?'':F.ex?'<div class="v155-pthead"><b>'+E(F.name)+'</b><span>'+E(F.ex)+'</span><button type="button" class="btn" data-a="clr">Change</button></div>':'<label for="v237_q">Earlier patient? Search here</label><input id="v237_q" data-i="q" value="'+E(F.q)+'" placeholder="Name / Reg No. / phone" autocomplete="off"><div class="v237-res" id="v237R"></div><div class="v155-g2">'+inp('name','Name *')+inp('age',F.kind==='follow'?'Age':'Age *','inputmode="numeric"')+'</div>'+(F.kind==='follow'?inp('reg','Reg No. (if known)'):''))+
    '<div class="v155-g2">'+inp('place','Place')+inp('phone','WhatsApp number','type="tel" inputmode="tel"')+'</div>'+inp('call','Calling number (if different)','type="tel" inputmode="tel"')+'<label>Type</label>'+seg('type',[['offline','Offline'],['online','Online']])+
    '<div class="v155-g2">'+inp('date','Date *','type="date" min="'+dk()+'"')+inp('time','Time','type="time"')+'</div>'+(F.ed?'':'<div class="v155-g2">'+inp('fee','Fee received now (₹)','type="number" min="0" inputmode="decimal" placeholder="0"')+'<div><label>Paid by</label>'+seg('mode',[['googlepay','Google Pay'],['cash','Cash']])+'</div></div>')+
    '<button type="button" class="v155-save" data-a="save">Save appointment</button><div class="v155-msg" id="v237Msg" style="color:'+(bad?'#b42318':'#0b6b3a')+'">'+E(msg||'')+'</div><button type="button" class="btn" data-a="shut" style="margin-top:8px">Close</button>';
@@ -10237,25 +10267,25 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  function wire(el){
   el.addEventListener('input',e=>{const k=e.target.dataset.i;if(!k)return;F[k]=e.target.value;if(k==='q')res();});
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;
-   if(b.dataset.pick){const p=window.v205().plist().find(x=>x.k===b.dataset.pick);if(!p)return;Object.assign(F,{ex:p.reg||p.name,name:p.name||'',age:p.age||'',place:p.place||'',phone:p.phone||'',call:p.callPhone||'',reg:p.reg||'',type:p.type==='online'?'online':'offline',q:''});drawAppt();}
-   else if(b.dataset.v){F[b.parentNode.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}
+   if(b.dataset.pick){const p=window.v205().plist().find(x=>x.k===b.dataset.pick);if(!p)return;Object.assign(F,{ex:p.reg||p.name,name:p.name||'',age:p.age||'',place:p.place||'',phone:p.phone||'',call:p.callPhone||'',reg:p.reg||'',kind:'follow',type:p.type==='online'?'online':'offline',q:''});drawAppt();}
+   else if(b.dataset.v){F[b.parentNode.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(b.parentNode.dataset.k==='kind')drawAppt();}
    else if(b.dataset.a==='open'){open=true;F=blank();pend=null;drawAppt();}
    else if(b.dataset.a==='shut'){open=false;F=blank();drawAppt();}
-   else if(b.dataset.a==='edit'){const x=mineNc().find(z=>String(z.id)===b.dataset.id);if(!x)return;open=true;F=Object.assign(blank(),{ed:String(x.id),name:x.name||'',age:x.age||'',place:x.place||'',phone:x.phone||'',call:x.callPhone||'',type:x.apptType==='online'?'online':'offline',date:x.apptDate||dk(),time:x.apptTime||''});drawAppt();window.scrollTo({top:0});}
+   else if(b.dataset.a==='edit'){const x=mineNc().find(z=>String(z.id)===b.dataset.id);if(!x)return;open=true;F=Object.assign(blank(),{kind:x.apptKind==='Follow-up'?'follow':'new',ed:String(x.id),name:x.name||'',age:x.age||'',place:x.place||'',phone:x.phone||'',call:x.callPhone||'',type:x.apptType==='online'?'online':'offline',date:x.apptDate||dk(),time:x.apptTime||''});drawAppt();window.scrollTo({top:0});}
    else if(b.dataset.a==='clr'){F=Object.assign(blank(),{date:F.date,time:F.time,fee:F.fee,mode:F.mode});drawAppt();}
    else if(b.dataset.a==='save')save_(b);});}
  async function save_(btn){const me=doc(),say=(t,bad)=>{const m=$('v237Msg');if(m){m.textContent=t;m.style.color=bad?'#b42318':'#0b6b3a';}},name=F.name.trim();if(!me)return;
-  if(!name)return say('Enter the name.',true);if(!F.ex&&!F.ed&&!String(F.age).trim())return say('Enter the age.',true);if(!/^\d{4}-\d{2}-\d{2}$/.test(F.date))return say('Choose the date.',true);if(F.date<dk())return say('The date is already over.',true);
+  if(!name)return say('Enter the name.',true);if(F.kind!=='follow'&&!F.ex&&!F.ed&&!String(F.age).trim())return say('Enter the age.',true);if(!/^\d{4}-\d{2}-\d{2}$/.test(F.date))return say('Choose the date.',true);if(F.date<dk())return say('The date is already over.',true);
   if(F.ed){const b0=mineNc().find(b=>String(b.id)===F.ed);if(!b0)return say('Not found. Refresh and try again.',true);
-   const up2=Object.assign({},b0,{items:b0.items||[],name:name.toUpperCase(),age:String(F.age).trim(),place:F.place.trim(),phone:F.phone.trim(),callPhone:F.call.trim(),apptType:F.type,apptDate:F.date,apptTime:F.time,apptDisplayTime:F.time?formatAppointmentTime(F.time):''});
+   const up2=Object.assign({},b0,{items:b0.items||[],name:name.toUpperCase(),age:String(F.age).trim(),place:F.place.trim(),phone:F.phone.trim(),callPhone:F.call.trim(),apptKind:F.kind==='follow'?'Follow-up':'New case',apptType:F.type,apptDate:F.date,apptTime:F.time,apptDisplayTime:F.time?formatAppointmentTime(F.time):''});
    busy=true;btn.disabled=true;say('Saving…');let r2;try{r2=await window.dispenserSendRecord(up2,'Appointment');}catch(e){r2={ok:false};}busy=false;btn.disabled=false;
    if(!r2||r2.ok===false)return say('Not saved. Check internet and press Save again.',true);
    for(const L2 of [data.bills||[],window.__sideBills||[]])for(const b of L2)if(String(b.id)===F.ed)Object.assign(b,up2);save();open=false;F=blank();drawAppt('✓ '+up2.name+' updated');if(window.v226)try{window.v226.redraw();}catch(_){}return;}
   const fee=Math.max(0,Math.round(N(F.fee)*100)/100);if(!(fee>0)&&!confirm('No fee entered. Save the appointment without a fee?'))return;
   const sig=JSON.stringify([F,me.id]);let bill=pend&&pend.sig===sig?pend.bill:null;
   if(!bill){if(fee>0&&F.mode==='googlepay'&&window.gpayGate&&!(await window.gpayGate(fee)))return;
-   const now=new Date().toISOString(),reg=F.ex&&F.reg?F.reg:window.v155NextReg(F.type),pay={date:now,amount:fee,method:F.mode,receivedBy:me.name,source:'fee'};if(F.mode==='googlepay'&&window.v203Gp&&window.v203Gp())pay.gp=window.v203Gp();
-   bill={id:'B'+Date.now()+String(Math.floor(Math.random()*90)+10),date:now,caseType:'sale',saleOnly:true,kind:'fee',newCase:true,...(F.ex?{apptKind:'Follow-up'}:{}),name:name.toUpperCase(),age:String(F.age).trim(),place:F.place.trim(),reg,phone:F.phone.trim(),callPhone:F.call.trim(),apptType:F.type,apptDoctorId:String(me.id),apptDoctorName:me.name,doctorId:String(me.id),doctorName:me.name,
+   const now=new Date().toISOString(),reg=F.kind==='follow'?String(F.reg||'').trim().toUpperCase():(F.ex&&F.reg?F.reg:window.v155NextReg(F.type)),pay={date:now,amount:fee,method:F.mode,receivedBy:me.name,source:'fee'};if(F.mode==='googlepay'&&window.v203Gp&&window.v203Gp())pay.gp=window.v203Gp();
+   bill={id:'B'+Date.now()+String(Math.floor(Math.random()*90)+10),date:now,caseType:'sale',saleOnly:true,kind:'fee',newCase:true,...(F.kind==='follow'?{apptKind:'Follow-up'}:{}),name:name.toUpperCase(),age:String(F.age).trim(),place:F.place.trim(),reg,phone:F.phone.trim(),callPhone:F.call.trim(),apptType:F.type,apptDoctorId:String(me.id),apptDoctorName:me.name,doctorId:String(me.id),doctorName:me.name,
     followupDate:'',consult:fee,courier:0,subtotal:fee,discountType:'percent',discountValue:0,discountAmount:0,total:fee,items:[],prescriptionText:'',prescriptionSnapshot:null,feeNote:'Appointment by '+me.name,bookedBy:me.name,apptDate:F.date,apptTime:F.time,apptDisplayTime:F.time?formatAppointmentTime(F.time):'',apptSetBy:me.name,apptSetAt:now,payments:fee>0?[pay]:[]};pend={sig,bill};}
   busy=true;btn.disabled=true;say('Saving…');let r;try{r=await window.dispenserSendRecord(bill,'Appointment');}catch(e){r={ok:false};}busy=false;btn.disabled=false;
   if(!r||r.ok===false)return say('Not saved. Check internet and press Save again.',true);
