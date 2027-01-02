@@ -5867,7 +5867,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='267';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='268';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7497,6 +7497,12 @@ function nextReg(type){
 .v175-sb .ln{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;padding:2px 0}.v175-sb .ln span{color:#5b6b64}
 .v175-sb .tt{border-top:1px dashed #cfdcd5;margin-top:4px;padding-top:5px;font-size:14px}.v175-sb .tt b{color:#0b5d3b}
 .v175-sb.all{background:#fef9c3}
+.v175-sb[data-v268]{cursor:pointer}.v175-sb.on{outline:3px solid #facc15;outline-offset:-1px}
+.v268-d{background:#fff;color:#13241b;border-radius:12px;padding:12px;margin-top:10px}
+.v268-d h4{margin:14px 0 6px}.v268-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:16px}
+.v268-w{overflow-x:auto}.v268-t{width:100%;border-collapse:collapse;font-size:13px}
+.v268-t th,.v268-t td{padding:6px 8px!important;border-bottom:1px solid #eef3f0;text-align:left;vertical-align:top}
+.v268-t .md{font-size:12px;line-height:1.5}.v268-t small{color:#5b6b64}.v268-t small.old{color:#b45309;font-weight:700}.v268-t em{background:#e0f2fe;border-radius:6px;padding:0 5px;font-style:normal;font-size:11px}
 </style>
 <script>
 /* V165:
@@ -7536,19 +7542,52 @@ function nextReg(type){
    x.grace_override=v===''?null:Number(v);m.textContent='✓ സേവ് ചെയ്തു';}catch(err){m.textContent=err.message||String(err);}});
  // ---- 2) cash by staff in Collection Reports ----
  const dk=d=>{const x=new Date(d);if(isNaN(x))return '';return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ // V268: "Ajila" and "AJILA" are one person
+ const whoKey=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase()||'OWNER';
+ const payWho=p=>String(p.receivedBy||p.recordedBy||'Owner').trim()||'Owner';
+ const typeOf=(b,p)=>b.kind==='fee'||p.source==='fee'?'Consultation fee':b.saleOnly?'Medicine sale':String(b.caseType||'').toLowerCase()==='online'?'Online':'Offline';
+ const inPeriod=(v,day)=>window.__v166cm==='month'?dk(v).slice(0,7)===day.slice(0,7):dk(v)===day;
+ const dm=v=>{const k=dk(v);return k?k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4):'';};
+ const hm=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true});};
+ const meds=b=>(Array.isArray(b.items)?b.items:[]).filter(i=>i&&String(i.name||'').trim());
+ const m2=v=>'₹'+(Math.round(N(v)*100)/100).toLocaleString('en-IN');
+ const table=(head,rows)=>'<div class="v268-w"><table class="v268-t"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+ const buyer=b=>E(b.name||'—')+(b.reg?' <small>'+E(b.reg)+'</small>':'');
+ function detail(sel,label,day){
+  const all=sel==='*',map=new Map(),types=new Map();
+  for(const b of (data.bills||[]))for(const p of (Array.isArray(b&&b.payments)?b.payments:[])){
+   if(!p||!inPeriod(p.date,day))continue;const a=Math.max(0,N(p.amount));if(!a||(!all&&whoKey(payWho(p))!==sel))continue;
+   const t=typeOf(b,p),cash=String(p.method||'cash')==='cash';
+   let r=map.get(b);if(!r)map.set(b,r={b,t,at:p.date,cash:0,gp:0,who:new Set()});
+   r[cash?'cash':'gp']+=a;r.who.add(payWho(p));if(new Date(p.date)<new Date(r.at))r.at=p.date;
+   const x=types.get(t)||{n:new Set(),cash:0,gp:0};x.n.add(b);x[cash?'cash':'gp']+=a;types.set(t,x);}
+  const L=[...map.values()].sort((a,b)=>new Date(a.at)-new Date(b.at)),month=window.__v166cm==='month';
+  const sum=table(['Type','Bills','Cash','GPay','Total'],[...types].map(([t,x])=>'<tr><td>'+t+'</td><td>'+x.n.size+'</td><td>'+m2(x.cash)+'</td><td>'+m2(x.gp)+'</td><td><b>'+m2(x.cash+x.gp)+'</b></td></tr>'));
+  const list=table([month?'Date':'Time','Patient / Buyer','Type','Cash','GPay','Medicines'].concat(all?['Received by']:[]),L.map(r=>'<tr><td>'+(month?dm(r.at)+'<br>':'')+hm(r.at)+'</td><td>'+buyer(r.b)+(dk(r.b.date)!==dk(r.at)?'<br><small class="old">bill of '+dm(r.b.date)+'</small>':'')+'</td><td>'+r.t+'</td><td>'+(r.cash?m2(r.cash):'—')+'</td><td>'+(r.gp?m2(r.gp):'—')+'</td><td class="md">'+(meds(r.b).map(i=>E(i.name)+' × '+N(i.qty)).join('<br>')||'—')+'</td>'+(all?'<td>'+E([...r.who].join(', '))+'</td>':'')+'</tr>'));
+  const prod=new Map();
+  for(const r of L)for(const i of meds(r.b)){const k=String(i.name).trim().toUpperCase(),o=prod.get(k)||{q:0,by:[]};o.q+=N(i.qty);o.by.push(buyer(r.b)+' × '+N(i.qty)+(r.t==='Online'?' <em>Online</em>':''));prod.set(k,o);}
+  const pt=table(['Medicine','Qty','Bought by'],[...prod].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,o])=>'<tr><td><b>'+E(k)+'</b></td><td>'+Math.round(o.q*100)/100+'</td><td class="md">'+o.by.join('<br>')+'</td></tr>'));
+  let due='';
+  if(all){const U=(data.bills||[]).filter(b=>b&&inPeriod(b.date,day)&&typeof dueForBill==='function'&&N(dueForBill(b))>0.5);
+   if(U.length)due='<h4>Billed, but not fully paid yet</h4>'+table(['Patient / Buyer','Type','Bill','Balance'],U.map(b=>'<tr><td>'+buyer(b)+'</td><td>'+typeOf(b,{})+'</td><td>'+m2(savedBillTotal(b))+'</td><td><b>'+m2(dueForBill(b))+'</b></td></tr>'));}
+  return '<div class="v268-d"><div class="v268-h"><b>'+E(label)+' — full account</b><button type="button" class="btn" data-v268x>✕ Close</button></div>'+(L.length?sum+'<h4>Payments received</h4>'+list+(prod.size?'<h4>Medicines on these bills</h4>'+pt:''):'<div class="muted">No payments.</div>')+due+'</div>';
+ }
+ document.addEventListener('click',e=>{if(!e.target.closest)return;const c=e.target.closest('[data-v268]');
+  if(c){window.__v268=window.__v268===c.dataset.v268?'':c.dataset.v268;cashCard();}else if(e.target.closest('[data-v268x]')){window.__v268='';cashCard();}});
  function cashCard(){
   if(!isOwner())return;const sec=document.getElementById('reports');if(!sec)return;
   let c=document.getElementById('v165Cash');if(!c){c=document.createElement('div');c.className='v165-card';c.id='v165Cash';sec.insertBefore(c,sec.firstChild);}
   const day=(document.getElementById('reportDate')||{}).value||dk(new Date());
-  const by={},gp={};let tot=0,gtot=0;
+  const by={},gp={},disp={};let tot=0,gtot=0;
   for(const b of (data.bills||[]))for(const p of (Array.isArray(b&&b.payments)?b.payments:[])){
    if(!p)continue;const pd=dk(p.date);if(window.__v166cm==='month'?pd.slice(0,7)!==day.slice(0,7):pd!==day)continue;const a=Math.max(0,N(p.amount));if(!a)continue;
-   const who=String(p.receivedBy||p.recordedBy||'Owner').trim()||'Owner';
+   const raw=payWho(p),who=whoKey(raw);if(!disp[who]||disp[who]===disp[who].toUpperCase())disp[who]=raw;
    if(String(p.method||'cash')==='cash'){by[who]=(by[who]||0)+a;tot+=a;}else{gp[who]=(gp[who]||0)+a;gtot+=a;}}
   const names=[...new Set([...Object.keys(by),...Object.keys(gp)])].sort((a,b)=>((by[b]||0)+(gp[b]||0))-((by[a]||0)+(gp[a]||0)));
   const mon=window.__v166cm==='month';
   c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">💵 ഓരോ സ്റ്റാഫും വാങ്ങിയ Cash <span class="muted" style="font-weight:600;font-size:13px">('+E(mon?new Date(day+'T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}):new Date(day+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))+')</span></h3><div style="display:flex;gap:6px"><button type="button" class="btn'+(mon?'':' primary')+'" data-v166cm="day">ആ ദിവസം</button><button type="button" class="btn'+(mon?' primary':'')+'" data-v166cm="month">ആ മാസം മുഴുവൻ</button></div></div>'+
-   (names.length?'<div class="v175-cb">'+names.map(n=>'<div class="v175-sb"><div class="nm">'+E(n)+'</div><div class="ln"><span>💵 Cash</span><b>'+rs(by[n]||0)+'</b></div><div class="ln"><span>📱 GPay</span><b>'+rs(gp[n]||0)+'</b></div><div class="ln tt"><span>ആകെ</span><b>'+rs((by[n]||0)+(gp[n]||0))+'</b></div></div>').join('')+'<div class="v175-sb all"><div class="nm">എല്ലാവരും</div><div class="ln"><span>💵 Cash</span><b>'+rs(tot)+'</b></div><div class="ln"><span>📱 GPay</span><b>'+rs(gtot)+'</b></div><div class="ln tt"><span>ആകെ</span><b>'+rs(tot+gtot)+'</b></div></div></div>':'<div class="muted" style="color:#d7f0e2">ഈ '+(mon?'മാസം':'ദിവസം')+' ആരും പണം വാങ്ങിയിട്ടില്ല.</div>');
+   (names.length?'<div class="v175-cb">'+names.map(n=>'<div class="v175-sb'+(window.__v268===n?' on':'')+'" role="button" tabindex="0" data-v268="'+E(n)+'"><div class="nm">'+E(disp[n])+' ›</div><div class="ln"><span>💵 Cash</span><b>'+rs(by[n]||0)+'</b></div><div class="ln"><span>📱 GPay</span><b>'+rs(gp[n]||0)+'</b></div><div class="ln tt"><span>ആകെ</span><b>'+rs((by[n]||0)+(gp[n]||0))+'</b></div></div>').join('')+'<div class="v175-sb all'+(window.__v268==='*'?' on':'')+'" role="button" tabindex="0" data-v268="*"><div class="nm">എല്ലാവരും ›</div><div class="ln"><span>💵 Cash</span><b>'+rs(tot)+'</b></div><div class="ln"><span>📱 GPay</span><b>'+rs(gtot)+'</b></div><div class="ln tt"><span>ആകെ</span><b>'+rs(tot+gtot)+'</b></div></div></div>':'<div class="muted" style="color:#d7f0e2">ഈ '+(mon?'മാസം':'ദിവസം')+' ആരും പണം വാങ്ങിയിട്ടില്ല.</div>');
+  const sel=window.__v268;if(sel&&names.length&&(sel==='*'||names.includes(sel)))c.insertAdjacentHTML('beforeend',detail(sel,sel==='*'?'Everyone':disp[sel],day));
  }
  document.addEventListener('change',e=>{if(e.target&&e.target.id==='reportDate')setTimeout(cashCard,50);});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v166cm]');if(!b)return;window.__v166cm=b.dataset.v166cm;cashCard();});
@@ -8722,7 +8761,7 @@ window.v194Stk=function(m){const q=Number(m&&m.stockQty)||0,u=String(m&&m.unit||
   if(!rows.length){out.innerHTML='<p class="muted">ഈ കാലയളവിൽ GPay പേയ്മെന്റ് ഒന്നുമില്ല.</p>';return;}
   const accTot={owner:[0,0],nida:[0,0],none:[0,0]};rows.forEach(r=>{const a=(r.p.gp&&r.p.gp.acct)||'none';accTot[a][0]+=r.amt;if(r.p.gp&&r.p.gp.ok)accTot[a][1]+=r.amt;});
   const total=rows.reduce((t,r)=>t+r.amt,0),ticked=rows.filter(r=>r.p.gp&&r.p.gp.ok).reduce((t,r)=>t+r.amt,0);
-  const by={};rows.forEach(r=>{(by[r.staff]=by[r.staff]||[]).push(r);});
+  const by={},nm={};rows.forEach(r=>{const k=String(r.staff).trim().toUpperCase(),n=nm[k]=nm[k]&&nm[k]!==k?nm[k]:String(r.staff).trim();r.k2=k;});rows.forEach(r=>{(by[nm[r.k2]]=by[nm[r.k2]]||[]).push(r);});
   let h='<div class="v203-sum"><b>ആകെ GPay '+inr(total)+'</b> · '+rows.length+' എണ്ണം · ✔ കിട്ടിയത് '+inr(ticked)+' · ബാക്കി '+inr(total-ticked)+'</div>';
   h+='<div class="tablewrap"><table><thead><tr><th>Account</th><th style="text-align:right">ആകെ</th><th style="text-align:right">✔ കിട്ടി</th></tr></thead><tbody>'+['owner','nida','none'].filter(k=>accTot[k][0]>0).map(k=>'<tr><td>'+E(k==='none'?'QR രേഖപ്പെടുത്തിയിട്ടില്ല (പഴയത്)':ACCT[k])+'</td><td style="text-align:right">'+inr(accTot[k][0])+'</td><td style="text-align:right">'+inr(accTot[k][1])+'</td></tr>').join('')+'</tbody></table></div>';
   h+='<h4 style="margin:14px 0 6px">സ്റ്റാഫ് തിരിച്ച്</h4><div class="tablewrap"><table><thead><tr><th>Staff</th><th style="text-align:right">എണ്ണം</th><th style="text-align:right">GPay തുക</th></tr></thead><tbody>'+Object.keys(by).map(s=>'<tr><td>'+E(s)+'</td><td style="text-align:right">'+by[s].length+'</td><td style="text-align:right">'+inr(by[s].reduce((t,r)=>t+r.amt,0))+'</td></tr>').join('')+'</tbody></table></div>';
