@@ -4276,6 +4276,9 @@ window.addFeeRecord=function(info){
   if(!(fee>0)&&!confirm('Fee ₹0 ആണ്. Fee ഇല്ലാതെ തന്നെ സേവ് ചെയ്യണോ?'))return;
   const val=i=>String((document.getElementById(i)||{}).value||'').trim();
   const ctype=val('ncType')==='offline'?'offline':'online';let reg=val('ncReg').toUpperCase();
+  // V270: staff fetch what is new (changes only) before a number is given, so the Owner's latest numbers are counted
+  const sb=document.getElementById('ncSaveBtn');
+  if(window.misriyyaRole==='staff'&&window.dispenserLoadRemote){if(sb){if(sb.disabled)return;sb.disabled=true;}try{await window.dispenserLoadRemote();}catch(_){}if(sb)sb.disabled=false;}
   if(reg){const o=window.v226RegOwner(reg);if(o&&o.toUpperCase()!==name.toUpperCase()){msg(reg+' is already used by '+o+'.',true);return;}}else reg=(ctype==='online'?'B':'A')+window.v226NextNo();
   const aDate=val('ncDate')||localDateKey(new Date()),aTime=val('ncTime'),dr=window.v226Doctor(val('ncDoctor'));
   const btn=document.getElementById('ncSaveBtn');if(btn)btn.disabled=true;
@@ -5867,7 +5870,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='269';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='270';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
