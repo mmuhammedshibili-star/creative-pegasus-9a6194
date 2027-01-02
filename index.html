@@ -5867,7 +5867,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='266';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='267';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -9041,10 +9041,10 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
   return window.v230Rx(L.map((l,j)=>(j+1)+'. '+l).join('\n'),items).split('\n').map((h,j)=>j<L.length&&xl(L[j])?'<s>'+h+'</s>':h).join('<br>');}
 function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((t,v)=>t+savedBillTotal(v),0),dd=Math.max(0,...g.map(v=>days(v)||0));
   const note=[...new Set(g.map(noteOf).filter(Boolean))].join('\n'),meds=g.flatMap(medsOf);
-  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+'</div>':'')+medHtml(meds,g.flatMap(v=>v.items||[]))+'</div></div>';}
+  return '<div class="p5-v'+(i===n-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(g[0].date))+'</b><small>'+[dd?dd+' ദിവസം':'',bills.length?R(sum):g.some(v=>v._o)?'Hompath':'ബില്ല് ഇല്ല'].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+E(note||'—')+'</div><div>'+(meds.length?'<div class="p5-mh">Medicines'+(dd?' ('+dd+' days)':'')+(bills.length?'<span class="p5-amt"> - '+R(sum)+'</span>':'')+'</div>':'')+medHtml(meds,g.flatMap(v=>v.items||[]))+'</div></div>';}
  function histHtml(h,k,p,newestFirst){const r=histHtmlV(h,k,p,newestFirst);return window.v264Mark?window.v264Mark(r):r;}
  function histHtmlV(h,k,p,newestFirst){const G=byDay(h),one=histHtml0(h);let at=0;const L=G.map((g,i)=>{const x=g.length>1?dayCard(g,i,G.length):one[at].replace(/(<b>)F\d+( · )/,'$1F'+(i+1)+'$2').replace(/^<div class="p5-v( last)?/,'<div class="p5-v'+(i===G.length-1?' last':''));at+=g.length;return x;}).map((x,i)=>x.replace(/^<div class="p5-v[^"]*">/,m=>m+'<button type="button" class="p5-more" data-more="'+i+'" aria-label="Options">⋮</button>')),out=!window.v210Slab||!k?L:L.map((x,i)=>{const d=phDay(G[i][0]);return x.replace(/<\/div>$/,()=>window.v210Slab(k,p,d,true)+'</div>');});return (newestFirst?out.slice().reverse():out).join('');}
- function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+'</div>':'')+medHtml(lines(b),b.items)+'</div></div>');}
+ function histHtml0(h){return h.map((b,i)=>b._o?oCard(b,i,h.length,false):'<div class="p5-v'+(i===h.length-1?' last':'')+'"><div class="d"><b>'+(i?'F'+(i+1):'ആദ്യം')+' · '+E(fd(b.date))+'</b><small>'+[days(b)?days(b)+' ദിവസം':'',b._c?'ബില്ല് ഇല്ല':R(savedBillTotal(b))].filter(Boolean).join(' · ')+'</small></div><div class="cc">'+(b.complaints||b.diagnosis||(b.prescriptionSnapshot&&(b.prescriptionSnapshot.clinicalNotes||b.prescriptionSnapshot.diagnosis))?E([b.complaints||(b.prescriptionSnapshot&&b.prescriptionSnapshot.clinicalNotes)||'',b.diagnosis?'Dx: '+b.diagnosis:''].filter(Boolean).join('\n')):'<span class="muted">—</span>')+'</div><div>'+(lines(b).length?'<div class="p5-mh">Medicines'+(days(b)?' ('+days(b)+' days)':'')+(b._c?'':'<span class="p5-amt"> - '+R(savedBillTotal(b))+'</span>')+'</div>':'')+medHtml(lines(b),b.items)+'</div></div>');}
 
  // ---------- medicine logic (same rules as Billing) ----------
  const TABS=['BT 3G','BT OVAL','BT 1G','1D','2D','3D','4D','7D','MP 6X','CF 6X','FP 6X','KM 6X','KS 6X','NM 6X','FIVE PHOS 6X','DISKETS','Q'];
@@ -9113,7 +9113,7 @@ function dayCard(g,i,n){const bills=g.filter(v=>!v._o&&!v._c),sum=bills.reduce((
 
  // ---------- layout ----------
  const root=document.createElement('div');root.className='p5';sec.appendChild(root);sec.classList.add('v205');
- root.innerHTML='<div class="p5-bar"><h2>Prescription</h2><button type="button" class="p5-b" data-a="new">＋ New<kbd>Alt+N</kbd></button><button type="button" class="p5-b" data-a="fu">Follow-up<kbd>Ctrl+F</kbd></button><button type="button" class="p5-b" data-a="today">Today<span class="w">\'s Cases</span></button><button type="button" class="p5-b" data-a="search" aria-label="Search patients" title="Search patients (Ctrl+S)">🔍<kbd>Ctrl+S</kbd></button><button type="button" class="p5-b" data-a="paste">Paste</button><button type="button" class="p5-b" data-a="cam" aria-label="Photo" title="Photo">📷</button><button type="button" class="p5-b" data-a="lab" aria-label="Lab tests" title="Lab tests">🧪</button></div><div id="p5Old"></div><div id="p5M"></div><div id="p5P"></div><div class="p5-g"><div><div id="p5Pt"></div><div id="p5Sv"></div><div id="p5H"></div><div id="p5Ph"></div><div class="p5-c"><label for="p5CC">Complaints</label><textarea id="p5CC" rows="3" placeholder="രോഗി പറയുന്ന ബുദ്ധിമുട്ടുകൾ…"></textarea></div><div class="p5-c"><div id="p5R"></div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px"><button type="button" class="p5-b sm" data-a="add">＋ Medicine<kbd>Enter</kbd></button><button type="button" class="p5-b sm" data-a="rep" id="p5Rep">↻ കഴിഞ്ഞ മരുന്ന് ആവർത്തിക്കുക</button></div></div><div class="p5-c" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">അടുത്ത Follow-up</b><input type="date" id="p5Fu" style="width:150px">'+[7,15,21,30].map(d=>'<button type="button" class="p5-b sm" data-fu="'+d+'">'+d+' ദിവസം</button>').join('')+'</div></div><div class="p5-c p5-s" id="p5S"></div></div><div class="p5-mini"><div><label for="p5Fee">Consultation</label><input id="p5Fee" data-s="fee" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" class="tt" data-a="bo" title="Bill"><small>‹ Bill</small><b id="p5Tot">₹0</b></button><button type="button" class="sv" data-a="save" title="Shift+Enter">Save</button></div>';
+ root.innerHTML='<div class="p5-bar"><h2>Prescription</h2><button type="button" class="p5-b" data-a="new">＋ New<kbd>Alt+N</kbd></button><button type="button" class="p5-b" data-a="fu">Follow-up<kbd>Ctrl+F</kbd></button><button type="button" class="p5-b" data-a="today">Today<span class="w">\'s Cases</span></button><button type="button" class="p5-b" data-a="search" aria-label="Search patients" title="Search patients (Ctrl+S)">🔍<kbd>Ctrl+S</kbd></button><button type="button" class="p5-b" data-a="paste">Paste</button><button type="button" class="p5-b" data-a="cam" aria-label="Photo" title="Photo">📷</button><button type="button" class="p5-b" data-a="lab" aria-label="Lab tests" title="Lab tests">🧪</button><button type="button" class="p5-b" data-a="xray" aria-label="X-ray viewer" title="X-ray viewer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><rect x="3" y="2" width="18" height="20" rx="2.5" fill="#16242c"/><path d="M12 5v14M12 8C9.5 6.8 7 7.800 6.500 10M12 8c2.500-1.200 5-.2 5.500 2M12 11.500c-2.500-1.200-5-.2-5.500 2M12 11.500c2.500-1.200 5-.2 5.500 2M12 15c-2-1-3.800-.2-4.300 1.500M12 15c2-1 3.800-.2 4.300 1.500" fill="none" stroke="#dff3ff" stroke-width="1.500" stroke-linecap="round"/></svg></button></div><div id="p5Old"></div><div id="p5M"></div><div id="p5P"></div><div class="p5-g"><div><div id="p5Pt"></div><div id="p5Sv"></div><div id="p5H"></div><div id="p5Ph"></div><div class="p5-c"><label for="p5CC">Complaints</label><textarea id="p5CC" rows="3" placeholder="രോഗി പറയുന്ന ബുദ്ധിമുട്ടുകൾ…"></textarea></div><div class="p5-c"><div id="p5R"></div><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px"><button type="button" class="p5-b sm" data-a="add">＋ Medicine<kbd>Enter</kbd></button><button type="button" class="p5-b sm" data-a="rep" id="p5Rep">↻ കഴിഞ്ഞ മരുന്ന് ആവർത്തിക്കുക</button></div></div><div class="p5-c" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">അടുത്ത Follow-up</b><input type="date" id="p5Fu" style="width:150px">'+[7,15,21,30].map(d=>'<button type="button" class="p5-b sm" data-fu="'+d+'">'+d+' ദിവസം</button>').join('')+'</div></div><div class="p5-c p5-s" id="p5S"></div></div><div class="p5-mini"><div><label for="p5Fee">Consultation</label><input id="p5Fee" data-s="fee" inputmode="decimal" autocomplete="off" placeholder="0"></div><button type="button" class="tt" data-a="bo" title="Bill"><small>‹ Bill</small><b id="p5Tot">₹0</b></button><button type="button" class="sv" data-a="save" title="Shift+Enter">Save</button></div>';
  // V208: in the installed app window Ctrl+N works and is easier than Alt+N (next to the Windows key)
  try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay)').matches)root.querySelector('[data-a="new"] kbd').textContent='Ctrl+N';}catch(_){}
  const drawer=v=>{root.classList.toggle('bo',v);if(v)drawS();};
@@ -10169,7 +10169,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   if(a&&window.misriyyaRole&&a.id===(doc()?'docappt':'scheduler'))card();}catch(x){console.warn('v226',x);}},1000);
 })();
 </script>
-<style>.p5-mh{margin:10px 0 3px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.v230q{color:#d11a1a;font-weight:800;white-space:nowrap}</style>
+<style>.p5-mh{margin:10px 0 3px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.v230q{color:#d11a1a;font-weight:800;white-space:nowrap}.p5-amt{display:inline-block;white-space:pre;opacity:.5}</style>
 <script>
 // V230: Dispenser shows how many of each medicine to give, in red, from the saved bill rows (display only)
 (function(){
@@ -10483,6 +10483,26 @@ body.doctor-mode #dashboard > .card.v246:not(#zz1):not(#zz2){display:none!import
  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.__hl)t.__hl.scrollTop=t.scrollTop;},true);
  setInterval(()=>{if(!document.hidden&&document.querySelector('#rx.active'))all();},300);
  window.v264Mark=h=>String(h).replace(PAIR,'<mark class="hl">$1</mark>');
+})();
+</script>
+<style>#v267xr{position:fixed;inset:0;z-index:2147483647;background:#fff;outline:0;touch-action:none}
+#v267xr button{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#c4c4c4;font-size:22px;cursor:pointer}
+@media print{#v267xr{display:none!important}}</style>
+<script>
+/* V267: X-ray viewer. A plain white full screen to hold a film against. Nothing is sent to Supabase. */
+(function(){
+ let box=null,lock=null;
+ function close(){if(!box)return;const b=box;box=null;if(document.fullscreenElement===b)document.exitFullscreen().catch(()=>{});b.remove();if(lock){lock.release().catch(()=>{});lock=null;}}
+ function open(){if(box)return;const b=box=document.createElement('div');b.id='v267xr';b.tabIndex=-1;
+  b.innerHTML='<button type="button" aria-label="Close" title="Close (Esc)">✕</button>';
+  b.querySelector('button').addEventListener('click',close);
+  document.body.appendChild(b);if(document.activeElement)document.activeElement.blur();b.focus();
+  if(b.requestFullscreen)b.requestFullscreen().catch(()=>{});
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(box===b)lock=l;else l.release();}).catch(()=>{});}
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rx [data-a="xray"]'))open();});
+ // while the white screen is up, no app shortcut (Save, New ...) may run
+ window.addEventListener('keydown',e=>{if(!box)return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')close();},true);
+ document.addEventListener('fullscreenchange',()=>{if(box&&!document.fullscreenElement)close();});
 })();
 </script>
 </body></html>
