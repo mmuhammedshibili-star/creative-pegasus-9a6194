@@ -887,7 +887,7 @@ function sendRxToBill(){document.getElementById('bName').value=document.getEleme
 function clearBill(){document.getElementById('pasteBill').value='';['bName','bAge','bReg','bPhone'].forEach(id=>document.getElementById(id).value='');updateRegCaseType();document.getElementById('consult').value=0;if(document.getElementById('courier'))document.getElementById('courier').value=0;if(document.getElementById('fixedBillAmount'))document.getElementById('fixedBillAmount').value='';window.__autoCourier=false;window.billItems=[];window.billSourceText='';window.billPrescriptionSnapshot=null;renderBill()}
 let patientRowsCache=[];
 function patientCleanPhone(v){return String(v||'').replace(/\D/g,'')}
-function patientKeyOf(x){const reg=String(x?.reg||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(reg)return 'reg:'+reg;const phone=patientCleanPhone(x?.phone);if(phone)return 'phone:'+phone;const name=String(x?.name||'').trim().toLowerCase().replace(/\s+/g,' ');return name?'name:'+name:'id:'+String(x?.id||Math.random())}
+function patientKeyOf(x){const reg=String(x?.reg||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(reg){const k=window.v205Key?String(window.v205Key(x)):'',i=k.indexOf('~');return 'reg:'+reg+(i<0?'':k.slice(i));}const phone=patientCleanPhone(x?.phone);if(phone)return 'phone:'+phone;const name=String(x?.name||'').trim().toLowerCase().replace(/\s+/g,' ');return name?'name:'+name:'id:'+String(x?.id||Math.random())}
 function buildPatientList(){
  const map=new Map();
  const bills=[...(data.bills||[])].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
@@ -5600,8 +5600,8 @@ details.v140-hist li{margin-bottom:6px}
   if(!q){box.innerHTML='';return;}
   const latest=new Map();
   const src=[...(data.bills||[]),...(window.misriyyaRole==='staff'&&window.dispenserRemoteBills?window.dispenserRemoteBills():[])].filter(b=>b&&!b.saleOnly).sort((a,b)=>new Date(b.date)-new Date(a.date));
-  src.forEach(b=>{const key=String(regKey(b.reg)||b.phone||b.name||b.id).trim().toLowerCase();if(!latest.has(key))latest.set(key,{name:b.name||'',reg:b.reg||'',phone:b.phone||'',age:b.age||'',place:b.place||'',date:b.date||'',caseType:caseTypeOf(b)});});
-  (data.appointments||[]).forEach(a=>{const p=a&&a.patient||{};const key=String(regKey(p.reg)||p.phone||p.name||a.id).trim().toLowerCase();if(!latest.has(key))latest.set(key,{name:p.name||'',reg:p.reg||'',phone:p.phone||'',age:p.age||'',place:p.place||'',date:a.date||'',caseType:p.caseType||caseTypeOf(p)});});
+  src.forEach(b=>{const key=String((regKey(b.reg)&&window.v205Key?window.v205Key(b):regKey(b.reg))||b.phone||b.name||b.id).trim().toLowerCase();if(!latest.has(key))latest.set(key,{name:b.name||'',reg:b.reg||'',phone:b.phone||'',age:b.age||'',place:b.place||'',date:b.date||'',caseType:caseTypeOf(b)});});
+  (data.appointments||[]).forEach(a=>{const p=a&&a.patient||{};const key=String((regKey(p.reg)&&window.v205Key?window.v205Key(p):regKey(p.reg))||p.phone||p.name||a.id).trim().toLowerCase();if(!latest.has(key))latest.set(key,{name:p.name||'',reg:p.reg||'',phone:p.phone||'',age:p.age||'',place:p.place||'',date:a.date||'',caseType:p.caseType||caseTypeOf(p)});});
   appointmentSearchHits=[...latest.values()].filter(p=>[p.name,p.reg,p.phone].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);
   if(!appointmentSearchHits.length){box.innerHTML='<p class="muted">App-ൽ ഈ രോഗി ഇല്ല — താഴെ വിവരങ്ങൾ ടൈപ്പ് ചെയ്ത് follow-up ചേർക്കാം.</p>';const r=String($('apptSearch').value||'').trim();if(/^[A-Za-z]{1,2}\d+/.test(r)&&$('v112FuReg')&&!$('v112FuReg').value)$('v112FuReg').value=r.toUpperCase();else if(/^\+?\d[\d\s-]{6,}$/.test(r)&&$('v112FuPhone')&&!$('v112FuPhone').value)$('v112FuPhone').value=r;else if($('v112FuName')&&!$('v112FuName').value)$('v112FuName').value=r;return;}
   box.innerHTML='<table class="tbl"><thead><tr><th>Patient</th><th>Reg. No.</th><th>Phone</th><th>Place</th><th></th></tr></thead><tbody>'+appointmentSearchHits.map((p,i)=>'<tr><td>'+E(p.name||'—')+'</td><td>'+E(p.reg||'—')+'</td><td>'+E(p.phone||'—')+'</td><td>'+E(p.place||'—')+'</td><td><button type="button" class="btn" onclick="selectAppointmentPatientByIndex('+i+')">Select</button></td></tr>').join('')+'</tbody></table>';
@@ -5870,7 +5870,7 @@ details.v140-hist li{margin-bottom:6px}
 <script>
 /* V116: tells the user when a newer version is published (checks a tiny version.json on GitHub Pages — not Supabase). */
 (function(){
- const APP_VER='270';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
+ const APP_VER='271';try{window.misriyyaAppVer=APP_VER;const st=document.getElementById('v127Stamp');if(st)st.textContent='V'+APP_VER;}catch(_){}
  let latest=null;
  async function check(){
   try{
@@ -7007,7 +7007,7 @@ function nextReg(type){
  }
  document.addEventListener('input',e=>{if(e.target&&e.target.id==='v155FuQ')renderFu();});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-v155pt]');if(!b)return;const id=b.getAttribute('data-v155id');const p=myBills().find(x=>String(x.id)===id);if(!p)return;
-  if(window.v205){const up=v=>String(v||'').toUpperCase(),x=window.v205().plist().find(o=>p.reg?up(o.reg)===up(p.reg):up(o.name)===up(p.name));if(x){window.v205Follow(x.k);return;}}
+  if(window.v205){const up=v=>String(v||'').toUpperCase(),x=window.v205().plist().find(o=>p.reg?o.k===window.v205Key(p):up(o.name)===up(p.name));if(x){window.v205Follow(x.k);return;}}
   openRx({name:p.name,age:p.age,sex:p.sex||'',phone:p.phone||'',place:p.place||'',caseType:isOnline(p)?'online':p.caseType==='counselling'?'counselling':'offline',reg:p.reg||''},false,p);});
 
  // ---------- Prescription & Billing ----------
@@ -9047,13 +9047,32 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const pCur=()=>!pOther&&S.pt&&String(S.pt.name||'').trim()?S.pt:null;
  function pWho(){const el=$('p5Who');if(!el)return;const p=S.pt&&String(S.pt.name||'').trim()?S.pt:null;if(!p){el.innerHTML='';return;}
   const t=($('p5Pa')||{}).value||'',r=pCur()?oWhoIs(t).reg:'';
-  el.innerHTML='<div class="p5-who"><span>ആരുടേത്:</span><span class="p5-seg">'+[['0',E(p.name+' '+(p.reg||''))],['1','മറ്റൊരാൾ']].map(([v,l])=>'<button type="button" data-who="'+v+'" class="'+((v==='1')===pOther?'on':'')+'">'+l+'</button>').join('')+'</span></div>'+(r&&p.reg&&keyOf({reg:r})!==keyOf(p)?'<div class="p5-msg bad" style="margin:6px 0 0">പേസ്റ്റ് ചെയ്തതിൽ '+E(r)+' എന്ന് കാണുന്നു. ആളെ ഒന്ന് നോക്കുക.</div>':'');}
+  el.innerHTML='<div class="p5-who"><span>ആരുടേത്:</span><span class="p5-seg">'+[['0',E(p.name+' '+(p.reg||''))],['1','മറ്റൊരാൾ']].map(([v,l])=>'<button type="button" data-who="'+v+'" class="'+((v==='1')===pOther?'on':'')+'">'+l+'</button>').join('')+'</span></div>'+(r&&p.reg&&baseKey({reg:r})!==baseKey(p)?'<div class="p5-msg bad" style="margin:6px 0 0">പേസ്റ്റ് ചെയ്തതിൽ '+E(r)+' എന്ന് കാണുന്നു. ആളെ ഒന്ന് നോക്കുക.</div>':'');}
 
  // ---------- patients and history ----------
  const digits=v=>String(v||'').replace(/\D/g,'');
  const rg=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  // A and B share one number series, so A3806 and B3806 are the same patient
- const keyOf=x=>{const r=rg(x&&x.reg),m=/^[AB](\d+)$/.exec(r);return m?'#'+Number(m[1]):r?'r'+r:digits(x&&x.phone)?'p'+digits(x.phone).slice(-10):'n'+String(x&&x.name||'').trim().toLowerCase();};
+ const baseKey=x=>{const r=rg(x&&x.reg),m=/^[AB](\d+)$/.exec(r);return m?'#'+Number(m[1]):r?'r'+r:digits(x&&x.phone)?'p'+digits(x.phone).slice(-10):'n'+String(x&&x.name||'').trim().toLowerCase();};
+ // V271: one number given to two different people by mistake: each of them gets an own key (number + phone or name),
+ // so the list shows both and their histories never mix. A number used by one person keeps the plain key.
+ const p10=x=>{const d=digits(x&&x.phone).slice(-10);return d.length>=7?d:'';};
+ const nTok=v=>String(v||'').toUpperCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+ const near=(a,b)=>{if(a===b)return true;const x=Math.min(a.length,b.length);if(x<4||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<x&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);};
+ function onePerson(a,b){const A=nTok(a.name),B=nTok(b.name),pa=p10(a),pb=p10(b);if(!A.length||!B.length||(pa&&pa===pb))return true;
+  if(/[A-Z]/.test(A.join(''))!==/[A-Z]/.test(B.join('')))return !(pa&&pb);
+  if(near(A.join(''),B.join('')))return true;const [x,y]=A.length<=B.length?[A,B]:[B,A];return x.every(t=>y.some(u=>near(t,u)));}
+ const sfx=x=>'~'+(p10(x)?'p'+p10(x):'n'+nTok(x&&x.name).join(''));
+ let grp=null,grpS='',grpAt=0;
+ function groups(){const V=(window.dispenserRemoteBills&&window.dispenserRemoteBills())||[],sg=[(data.bills||[]).length,(data.consultations||[]).length,V.length,((window.v226Live||{}).apptHistory||[]).length,(window.misriyyaDoctor||{}).id].join();
+  if(grp&&sg===grpS&&Date.now()-grpAt<1500)return grp;const m=new Map();
+  for(const b of visits().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))){const k=baseKey(b);if(k[0]!=='#'||!String(b.name||'').trim())continue;let G=m.get(k);if(!G)m.set(k,G=[]);
+   const g=G.find(o=>o.L.some(z=>p10(z)&&p10(z)===p10(b)))||G.find(o=>o.L.some(z=>onePerson(z,b)));if(!g)G.push({s:sfx(b),L:[b]});else if(!g.L.some(z=>z.name===b.name&&p10(z)===p10(b)))g.L.push(b);}
+  grp=m;grpS=sg;grpAt=Date.now();return m;}
+ const keyOf=x=>{const k=baseKey(x);if(k[0]!=='#'||!String(x&&x.name||'').trim())return k;const G=groups().get(k);if(!G)return k;
+  const g=G.find(o=>o.L.some(z=>p10(z)&&p10(z)===p10(x)))||G.find(o=>o.L.some(z=>onePerson(z,x)));return g?(G.length>1?k+g.s:k):k+sfx(x);};
+ // the key an old-software record or photo belongs to now (they are stored under the plain number)
+ const ownKey=r=>{const k=String(r.patient_key||'');return k[0]==='#'&&!k.includes('~')&&(groups().get(k)||[]).length>1?keyOf(r):k;};
  const mineV=b=>{const d=window.misriyyaDoctor;return !d||String(b.doctorId||'')===String(d.id);};
  const nm=v=>String(v||'').toUpperCase().replace(/[\s.]/g,'');
  const same1=(a,b)=>nm(a.name)===nm(b.name)||(digits(a.phone).length>=10&&digits(a.phone).slice(-10)===digits(b.phone).slice(-10));
@@ -9067,7 +9086,7 @@ body.doctor-mode .v204-op{display:none!important}`;document.head.appendChild(css
  const visits=()=>[...given(),...cloudMine(),...(data.bills||[]).filter(b=>b&&!b.saleOnly&&b.kind!=='fee'&&!b.newCase&&mineV(b)),...(data.consultations||[]).filter(mineV).map(c=>Object.assign({},c,{_c:true,date:c.createdAt||c.date,complaints:c.clinicalNotes||''}))];
  function plist(){const m=new Map();for(const b of visits()){const k=keyOf(b);if(k==='n')continue;const o=m.get(k)||{k,n:0,at:''};o.n++;const nw=String(b.date||'')>=o.at;
    for(const f of ['name','age','sex','place','phone','reg'])if(b[f]&&(nw||!o[f]))o[f]=b[f];if(nw){o.at=String(b.date||'');o.type=caseTypeOf(b);o.fu=b.followupDate||'';}m.set(k,o);}
-  for(const r of OLD.values()){const k=r.patient_key;let o=m.get(k);if(!o&&k[0]==='p')o=[...m.values()].find(x=>same(x,r));if(o)o.n+=r.n;else m.set(k,{k,n:r.n,at:r.last_date||'',name:r.name,age:r.age,sex:r.sex,place:r.place,phone:r.phone,reg:r.reg,type:registrationInfo(r.reg).type==='online'?'online':'offline',fu:''});}
+  for(const r of OLD.values()){const k=ownKey(r);let o=m.get(k);if(!o&&k[0]==='p')o=[...m.values()].find(x=>same(x,r));if(o)o.n+=r.n;else m.set(k,{k,n:r.n,at:r.last_date||'',name:r.name,age:r.age,sex:r.sex,place:r.place,phone:r.phone,reg:r.reg,type:registrationInfo(r.reg).type==='online'?'online':'offline',fu:''});}
   return [...m.values()].sort((a,b)=>b.at.localeCompare(a.at));}
  const tm=v=>v?new Date(v).getTime()||0:0;
  const givenOld=()=>{if(!window.misriyyaDoctor)return;for(const r of ((window.v226Live||{}).apptOld||[]))OLD.set(r.patient_key,r);};
@@ -9189,7 +9208,7 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
   if(!S.ed){b.innerHTML='<div class="p5-pt"><b>'+E(p.name)+'</b>'+[E(p.place),E(p.reg),E(p.phone),p.age?E(p.age)+' വയസ്സ്':'',E(p.sex)].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'<span class="p5-seg" data-sg="type" style="margin-left:auto">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</span>'+typeSel(p)+'<button type="button" class="p5-b sm" data-a="edpt">✎</button></div>';return;}
   const f=(k,l,x)=>'<div><label for="p5_'+k+'">'+l+'</label><input id="p5_'+k+'" data-pt="'+k+'" value="'+E(p[k]||'')+'" autocomplete="off" '+(x||'')+'></div>';
   b.innerHTML='<div class="p5-c"><div class="p5-new">'+f('name','പേര്')+f('age','വയസ്സ്','inputmode="numeric"')+'<div><label>M / F</label><div class="p5-seg" data-sg="sex">'+[['Male','M'],['Female','F']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.sex===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+f('place','സ്ഥലം')+f('phone','ഫോൺ','inputmode="tel"')+'<div><label>Case</label><div class="p5-seg" data-sg="type">'+[['offline','Offline'],['online','Online'],['counselling','Counselling']].map(([v,l])=>'<button type="button" data-v="'+v+'" class="'+(p.type===v?'on':'')+'">'+l+'</button>').join('')+'</div>'+typeSel(p)+'</div>'+f('reg','Reg No.')+'<button type="button" class="p5-b pr" data-a="okpt">OK</button></div><div id="p5Du"></div></div>';dup();}
- function dup(){const el=$('p5Du'),p=S.pt;if(!el||!p||!S.isNew)return;const L=plist(),ph=digits(p.phone).slice(-10),r=rg(p.reg);const a=r&&L.find(x=>keyOf({reg:r})===x.k),b=!a&&ph.length===10?L.filter(x=>digits(x.phone).slice(-10)===ph).slice(0,3):[];
+ function dup(){const el=$('p5Du'),p=S.pt;if(!el||!p||!S.isNew)return;const L=plist(),ph=digits(p.phone).slice(-10),r=rg(p.reg);const a=r&&L.find(x=>baseKey({reg:r})===baseKey(x)),b=!a&&ph.length===10?L.filter(x=>digits(x.phone).slice(-10)===ph).slice(0,3):[];
   el.innerHTML=(a?'<div class="p5-msg bad" style="margin:8px 0 0"><span>'+E(p.reg)+' നമ്പർ '+E(a.name)+'-ന്റേതാണ്.</span></div>':'')+b.map(x=>'<div class="p5-msg" style="margin:8px 0 0"><span style="flex:1">ഈ ഫോണിൽ '+E(x.name)+' ('+E(x.reg||'')+') ഉണ്ട്.</span><button type="button" class="p5-b sm" data-fup="'+E(x.k)+'">Follow-up ആക്കുക</button></div>').join('');}
  function drawPh(){const el=$('p5Ph'),k=S.hk||(S.pt&&S.pt.name?keyOf(S.pt):''),x=k&&window.v210Rest?window.v210Rest(k,S.pt,S.hk?hist(S.hk).map(phDay):[]):'';el.innerHTML=x?'<div class="p5-c"><label>Photos</label>'+x+'</div>':'';if(window.v210Fill)window.v210Fill();}
  function drawH(){drawH0();drawPh();}
@@ -9254,7 +9273,9 @@ const cardOn=()=>{if(S.card!=null)return !!S.card;const p=S.pt;if(!p||!String(p.
  window.v205Key=keyOf;
  window.v205Start=e=>{showTab('rx');givenOld();let x=e.reg&&plist().find(o=>o.k===keyOf(e));
   // the same number on two different people: never open the other person's record
-  if(x&&rg(x.reg)!==rg(e.reg)&&!same1(x,e)){x=null;const r=freeReg(e);if(r!==rg(e.reg)){const b=(data.bills||[]).find(z=>String(z.id)===String(e.id)&&z.newCase);if(b){alert(rg(e.reg)+' നമ്പർ വേറൊരാൾക്കുമുണ്ട്. '+e.name+'-ന് പുതിയ നമ്പർ: '+r);b.reg=r;save();}e=Object.assign({},e,{reg:r});}}
+  if(!x&&e.reg&&takenBy(e)){const f=/follow/i.test(String(e.kind||'')),o=plist().find(z=>baseKey(z)===baseKey(e));
+   if(f&&o&&confirm(rg(e.reg)+' നമ്പർ '+o.name+' ('+(o.phone||'—')+')-ന്റേതാണ്.\n\n'+e.name+' ഇതേ രോഗി തന്നെയാണോ? അല്ലെങ്കിൽ Cancel അമർത്തുക.'))x=o;
+   else{const r=freeReg(e);const b=(data.bills||[]).find(z=>String(z.id)===String(e.id)&&z.newCase);if(!f||o)alert(rg(e.reg)+' നമ്പർ വേറൊരാൾക്കുമുണ്ട്. '+e.name+'-ന് പുതിയ നമ്പർ: '+r);if(b){b.reg=r;save();}e=Object.assign({},e,{reg:r});}}
   if(x)follow(x.k);else{if(!okDrop())return;S=fresh();S.isNew=true;S.pt={name:String(e.name||'').toUpperCase(),age:e.age||'',sex:e.sex||'',place:e.place||'',phone:e.phone||'',type:e.caseType==='offline'?'offline':'online',reg:e.reg||(window.misriyyaDoctor?window.v155NextReg('offline'):'A'+nextNo()),bid:e.src==='nc'?e.id:''};pan='';view=null;msg=null;drawPan();}
   if(window.misriyyaRole==='owner')S.dr=e.doctorId||'';draw();keepDraft();};
  function okPt(){const p=S.pt;if(!String(p.name).trim()){$('p5_name').focus();return say('പേര് എഴുതുക.',true);}p.name=p.name.trim().toUpperCase();p.place=String(p.place||'').trim();S.ed=false;msg=null;draw();keepDraft();$('p5CC').focus();}
@@ -9301,7 +9322,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
   if(busy)return;const p=S.pt;if(!p)return say('ആദ്യം ＋ New അല്ലെങ്കിൽ Follow-up വഴി രോഗിയെ തിരഞ്ഞെടുക്കുക.',true);
   if(S.ed){okPt();if(S.ed)return;}if(!String(p.reg).trim())return say('Reg No. കൊടുക്കുക.',true);
   if(S.isNew){const r=freeReg(p);if(r!==rg(p.reg)){alert(rg(p.reg)+' നമ്പർ '+takenBy(p).name+'-ന് കൊടുത്തതാണ്. ഈ രോഗിക്ക് പുതിയ നമ്പർ: '+r);p.reg=r;const i=$('p5_reg');if(i)i.value=r;drawPt();keepDraft();}}
-  if(S.isNew){const o=plist().find(x=>x.k===keyOf(p));if(o)return say(E(p.reg)+' നമ്പർ '+E(o.name)+'-ന്റേതാണ്. ✎ അമർത്തി മാറ്റുക.',true);}
+  if(S.isNew){const o=plist().find(x=>baseKey(x)===baseKey(p));if(o)return say(E(p.reg)+' നമ്പർ '+E(o.name)+'-ന്റേതാണ്. ✎ അമർത്തി മാറ്റുക.',true);}
   if(window.v237Ok&&!window.v237Ok(S))return;
   const t=totals(),T=text(),W=t.it.filter(z=>z.c.warn);
   const co=p.type==='counselling',doc=!!window.misriyyaDoctor;
@@ -9364,7 +9385,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
  function doPaste(){const v=$('p5Pa').value,cur=pCur();if(!v.trim())return;
   if(cur){if((S.cc.trim()||S.rows.some(r=>r.n.trim()))&&!confirm('ഇപ്പോൾ എഴുതിയത് മാറ്റി പേസ്റ്റ് ചെയ്തത് വെക്കട്ടെ?'))return;}else if(!okDrop())return;
   const a=parseText(v);let c={};try{c=v40ExtractCaseNoteData(v)||{};}catch(_){}
-  const keep=cur?{pt:S.pt,isNew:S.isNew,ed:S.ed,hk:S.hk,fee:S.fee,feeSet:S.feeSet,cour:S.cour,fu:S.fu}:null;S=fresh();const reg=rg(a.reg||c.reg),k=reg?keyOf({reg}):'',P=k&&plist().find(x=>x.k===k);S.pt={name:String(a.name||c.name||(P&&P.name)||'').toUpperCase(),age:a.age||c.age||(P&&P.age)||'',sex:(P&&P.sex)||'',place:(P&&P.place)||'',phone:a.phone||c.phone||(P&&P.phone)||'',reg,type:registrationInfo(reg).type==='online'?'online':'offline'};
+  const keep=cur?{pt:S.pt,isNew:S.isNew,ed:S.ed,hk:S.hk,fee:S.fee,feeSet:S.feeSet,cour:S.cour,fu:S.fu}:null;S=fresh();const reg=rg(a.reg||c.reg),k=reg?keyOf({reg,name:a.name||c.name,phone:a.phone||c.phone}):'',P=k&&plist().find(x=>x.k===k);S.pt={name:String(a.name||c.name||(P&&P.name)||'').toUpperCase(),age:a.age||c.age||(P&&P.age)||'',sex:(P&&P.sex)||'',place:(P&&P.place)||'',phone:a.phone||c.phone||(P&&P.phone)||'',reg,type:registrationInfo(reg).type==='online'?'online':'offline'};
   if(keep){}else if(P)S.hk=k;else S.isNew=true;S.ed=!S.pt.name||!reg;const ag=/^\s*(\d{1,3})\s*(?:years?|yrs?|vayas\w*)\s*$/im.exec(v);if(ag&&!S.pt.age)S.pt.age=ag[1];S.cc=String(c.clinicalNotes||'').split('\n').filter(l=>!/^\s*\d{1,3}\s*(?:years?|yrs?)\s*$/i.test(l)).join('\n').trim();const y=N(a.days)||N(c.durationDays);S.rows=v.split(/\r?\n/).filter(l=>/^\s*\d+\s*[.,)]\s*\S/.test(l)).map(l=>toRow(l.replace(/^\s*\d+\s*[.,)]\s*/,''),y)).filter(r=>r.n);if(!S.rows.length)S.rows=[blank()];S.fu=followupDateValue(a.followup)||'';if(keep){const f=S.fu||keep.fu;Object.assign(S,keep);S.fu=f;if(!S.pt.age&&ag)S.pt.age=ag[1];}pan='';msg=null;drawPan();draw();keepDraft();}
 
  // ---------- V209: old case records pasted from the previous software (one card per date) ----------
@@ -9384,7 +9405,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
     oOk=true;oSync.mark=m;oKeep(m);if(S.hk&&oKey(S.hk,S.pt)&&!VIS.has(oKey(S.hk,S.pt)))drawH();if($('p5L'))drawL();if(pan==='paste')oDraw();}catch(e){if(e.status===404||e.status===403)oOk=false;}finally{oBusy=null;}})();}
  const w1=s=>String(s||'').trim().toUpperCase().split(/[\s.]+/)[0];
  const same=(a,b)=>digits(a.phone).slice(-10).length===10&&digits(a.phone).slice(-10)===digits(b.phone).slice(-10)&&w1(a.name)===w1(b.name);
- const oKey=(k,p)=>{if(OLD.has(k))return k;const q=p&&'p'+digits(p.phone).slice(-10),r=q&&OLD.get(q);return r&&same(r,p)?q:'';};
+ const oKey=(k,p)=>{const own=OLD.get(k);if(own&&ownKey(own)===k)return k;const bk=String(k||'').split('~')[0],br=bk!==k&&OLD.get(bk);if(br&&ownKey(br)===k)return bk;const q=p&&'p'+digits(p.phone).slice(-10),r=q&&OLD.get(q);return r&&same(r,p)?q:'';};
  const oMed=t=>{const L=t.split('\n'),i=L.findIndex(l=>/^\s*MED[A-Z]*\s*[:=\-]*\s*$/i.test(l));return i<0?null:[L.slice(0,i).join('\n').trim(),L.slice(i+1).join('\n').replace(/^\s*[-_=]{3,}\s*$/m,'').trim()];};
  function oldV(k){const p=(S.hk===k&&S.pt)||plist().find(x=>x.k===k),o=oKey(k,p);if(!o)return [];if(!VIS.has(o)){VIS.set(o,null);
    oReq('?select=visits&patient_key=eq.'+encodeURIComponent(o)).then(r=>{VIS.set(o,(r[0]&&r[0].visits)||[]);}).catch(()=>{VIS.delete(o);oldV.err=true;}).finally(()=>{const e=oldV.err;if(!e){drawH();if(pan==='view')drawPan();}oldV.err=false;if(e)say('പഴയ കേസ് വിവരങ്ങൾ എടുക്കാനായില്ല. Internet നോക്കി രോഗിയെ വീണ്ടും തുറക്കുക.',true);});}
@@ -9410,7 +9431,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
   const cs=oP.map((v,i)=>{const bad=!!v.d&&(v.d>td||(pv&&v.d<pv));if(v.d)pv=v.d;return oCard({date:v.d?v.d+'T00:00:00':'',f:v.f,text:v.t,bad},i,oP.length);}).join('');
   b.innerHTML='<div class="p5-of">'+f('name','പേര്')+f('reg','Reg No.')+f('phone','ഫോൺ','inputmode="tel"')+f('age','വയസ്സ്','inputmode="numeric"')+f('place','സ്ഥലം')+'</div><div id="p5Ow"></div><div class="p5-h" style="margin-top:8px">'+cs+'</div><button type="button" class="p5-b pr" data-a="osave" style="margin-top:9px">പഴയ കേസ് സേവ് ചെയ്യുക ('+oP.length+' തീയതി)</button>';oNote();}
  const oReg=()=>{const r=rg(oF.reg);return /^\d+$/.test(r)?'A'+r:r;};
- function oNote(){const el=$('p5Ow');if(!el)return;const r=oReg(),p=r?plist().find(x=>x.k===keyOf({reg:r})):plist().find(x=>same(x,oF));el.innerHTML=p?'<div class="p5-msg" style="margin:8px 0 0"><span>'+E(p.name)+' '+E(p.reg||'')+' — ഈ രോഗിയുടെ പഴയ വിവരങ്ങളായി ചേർക്കും.</span></div>':'';}
+ function oNote(){const el=$('p5Ow');if(!el)return;const r=oReg(),p=r?plist().find(x=>x.k===keyOf({reg:r,name:oF.name,phone:oF.phone})):plist().find(x=>same(x,oF));el.innerHTML=p?'<div class="p5-msg" style="margin:8px 0 0"><span>'+E(p.name)+' '+E(p.reg||'')+' — ഈ രോഗിയുടെ പഴയ വിവരങ്ങളായി ചേർക്കും.</span></div>':'';}
  async function oStore(k,who,V){const D=V.map(v=>v.d).filter(Boolean).sort();const row={owner_id:oSub(),patient_key:k,name:who.name||'',reg:who.reg||'',phone:who.phone||'',age:String(who.age||''),sex:who.sex||'',place:who.place||'',n:V.length,last_date:D[D.length-1]||null,visits:V};
   const r=await oReq('?on_conflict=owner_id,patient_key&select=patient_key,name,reg,phone,age,sex,place,n,last_date,updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(row)});if(!r||!r[0])throw new Error('Cloud');oPut(r[0]);VIS.set(k,V);oKeep(oSync.mark||'');}
  async function oSave(btn){if(!oP||btn.disabled)return;const w={name:String(oF.name).trim().toUpperCase(),reg:oReg(),phone:digits(oF.phone).slice(-10),age:String(oF.age).trim(),sex:oF.sex,place:String(oF.place).trim()};
@@ -9569,7 +9590,7 @@ function text(){const p=S.pt,rs=S.rows.filter(r=>r.n.trim()),cnt={};rs.forEach(r
  // "New prescription" from the Patients tab opens the new screen
  if(typeof patientNewPrescription==='function'){patientNewPrescription=function(i){const p=patientRowsCache[i];if(p)window.v205Follow(keyOf(p));};window.patientNewPrescription=patientNewPrescription;}
  const sh=window.showTab;window.showTab=function(id){const r=sh.apply(this,arguments);if(id==='rx'){oSync();draw();}else closeS();return r;};
- window.v205=()=>({S,calc,text,totals,toRow,same,plist,drawH:()=>{drawH();if(pan==='view')drawPan();}});
+ window.v205=()=>({S,calc,text,totals,toRow,same,plist,ownKey,drawH:()=>{drawH();if(pan==='view')drawPan();}});
  draw();
 })();
 </script>
@@ -9815,8 +9836,8 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   let s=Math.min(1,2000/Math.max(w,h)),q=.82,b=null;for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('image');if(b.size<=430000)break;if(q>.66)q-=.08;else s*=.85;}
   if(im.close)im.close();if(u)URL.revokeObjectURL(u);return b;}
  const clean=s=>String(s||'').replace(/[\\/:*?"<>|.\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
- function rowFor(t,kind,size){const n=new Date(),id=n.toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,8),old=[...P.values()].find(r=>r.patient_key===t.patient_key);
-  return {owner_id:sub(),id,patient_key:t.patient_key,name:t.name||'',reg:t.reg||'',phone:t.phone||'',visit_date:t.visit_date||day(),kind:kind||'Photo',folder:(old&&old.folder)||clean((t.reg||t.phone||'')+' '+(t.name||''))||'Patient',file:clean((t.visit_date||day())+' '+(kind||'Photo')+' '+id)+'.jpg',size,state:'ok'};}
+ function rowFor(t,kind,size){const n=new Date(),id=n.toISOString().replace(/\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,8),key=String(t.patient_key||'').split('~')[0],old=[...P.values()].find(r=>r.patient_key===key&&window.v205().ownKey(r)===window.v205().ownKey({patient_key:key,name:t.name,reg:t.reg,phone:t.phone}));
+  return {owner_id:sub(),id,patient_key:key,name:t.name||'',reg:t.reg||'',phone:t.phone||'',visit_date:t.visit_date||day(),kind:kind||'Photo',folder:(old&&old.folder)||clean((t.reg||t.phone||'')+' '+(t.name||''))||'Patient',file:clean((t.visit_date||day())+' '+(kind||'Photo')+' '+id)+'.jpg',size,state:'ok'};}
  const isDup=async r=>/duplicate|already exists/i.test(await r.text().catch(()=>''));
  async function up(row,b){const r=await api('/storage/v1/object/patient-photos/'+row.owner_id+'/'+row.id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','cache-control':'max-age=31536000'},body:b});if(!r.ok&&!(await isDup(r)))throw new Error('Cloud '+r.status);
   const L=await rest('?on_conflict=owner_id,id&select=id,patient_key,name,reg,phone,visit_date,kind,folder,file,size,state,updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(row)});P.set(row.id,L[0]);store();await keep(row,b);await del('pend',row.id).catch(()=>{});ping();redraw();}
@@ -9850,7 +9871,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
    if(perm==='granted'){try{navigator.storage.persist&&navigator.storage.persist();}catch(_){}tell('✓ ഫോട്ടോ ഫോൾഡർ തയ്യാർ');for(const k of await keys('blob')){const r=P.get(k);if(r){const b=await get('blob',k);if(b)await keep(r,b);}}saveNew();}}catch(e){if(e&&e.name!=='AbortError')tell('ഫോൾഡർ തുറക്കാനായില്ല.','error');}
   const d=document.getElementById('phDir');if(d)d.innerHTML=dirTxt();redraw();}
  // ---------- on the prescription screen ----------
- const listOf=(k,p)=>{if(window.misriyyaDoctor)return [];const same=window.v205&&window.v205().same;return [...P.values()].filter(r=>r.patient_key===k||(p&&same&&same(r,p))).sort((a,b)=>String(a.visit_date).localeCompare(String(b.visit_date))||a.id.localeCompare(b.id));};
+ const listOf=(k,p)=>{if(window.misriyyaDoctor)return [];const v=window.v205&&window.v205(),same=v&&v.same,own=v?v.ownKey:r=>r.patient_key;return [...P.values()].filter(r=>own(r)===k||(p&&same&&same(r,p))).sort((a,b)=>String(a.visit_date).localeCompare(String(b.visit_date))||a.id.localeCompare(b.id));};
  const thumbs=L=>L.length?'<div class="ph-s">'+L.map(r=>'<button type="button" class="ph-t" data-phv="'+E(r.id)+'"><img data-phi="'+E(r.id)+'" alt="'+E(r.kind)+'"><em>📷</em><span>'+E(r.kind==='Photo'?'Photo':r.kind)+'</span></button>').join('')+'</div>':'';
  let queue=Promise.resolve();function fill(){const net=!phone();document.querySelectorAll('img[data-phi]:not([src])').forEach(i=>{if(i.dataset.q)return;i.dataset.q='1';const r=P.get(i.dataset.phi);if(!r)return;queue=queue.then(async()=>{if(!i.isConnected)return;await ready;const u=await url(r,net&&!(dir&&perm!=='granted'));if(u)i.src=u;}).catch(()=>{}).then(()=>{delete i.dataset.q;});});}
  function redraw(){try{const v=window.v205&&window.v205();if(v&&v.drawH)v.drawH();}catch(e){console.warn('photos draw',e);}const m=document.getElementById('phMsg');if(m&&wait&&P.size>wait.n0)m.textContent='✓ '+(P.size-wait.n0)+' ഫോട്ടോ എത്തി';}
@@ -9866,7 +9887,7 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
   (async()=>{tell('ഫോട്ടോ ചേർക്കുന്നു… '+t.name);let ok=0;for(const f of F)if(await add(f,t,''))ok++;if(ok)tell('✓ '+(ok>1?ok+' ഫോട്ടോകൾ ':'ഫോട്ടോ ')+t.name+' '+(t.reg||'')+'-ൽ ചേർത്തു');})();});
  window.v210Fill=fill;window.v210Cam=cam;window.v210=()=>({P,sync,add,local,state:()=>({on,okc,perm,dir:!!dir,have:[...have]}),capture});
  // ---------- viewer ----------
- let V=null;function view(id){const r=P.get(id);if(!r)return;const L=listOf(r.patient_key,r);V={L,a:L.findIndex(x=>x.id===id),b:-1};if(!V.el){V.el=document.createElement('div');V.el.className='ph-ov';V.el.id='phView';document.body.appendChild(V.el);}drawV();}
+ let V=null;function view(id){const r=P.get(id);if(!r)return;const L=listOf(window.v205().ownKey(r),r);V={L,a:L.findIndex(x=>x.id===id),b:-1};if(!V.el){V.el=document.createElement('div');V.el.className='ph-ov';V.el.id='phView';document.body.appendChild(V.el);}drawV();}
  function pane(n,s){const r=V.L[n];return '<div class="ph-p"><div><img alt="" data-phf="'+E(r.id)+'"></div><div class="ph-n"><button type="button" data-g="'+s+'-1"'+(n?'':' disabled')+' aria-label="Previous">‹</button><span>'+E(nice(r.visit_date))+' · '+E(r.kind)+'</span><button type="button" data-g="'+s+'1"'+(n<V.L.length-1?'':' disabled')+' aria-label="Next">›</button></div></div>';}
  function drawV(){const r=V.L[V.a];if(!r)return closeV();V.el.innerHTML='<div class="ph-vh"><b></b>'+(V.L.length>1?'<button type="button" data-cmp class="'+(V.b>=0?'on':'')+'">Compare</button>':'')+(V.b<0?'<button type="button" data-del>🗑</button>':'')+'<button type="button" data-x>✕</button></div><div class="ph-vb">'+(V.b>=0?pane(V.b,'b'):'')+pane(V.a,'a')+'</div>';V.el.querySelector('b').textContent=[r.name,r.reg].filter(Boolean).join(' · ');
   V.el.querySelectorAll('[data-phf]').forEach(async i=>{const x=P.get(i.dataset.phf);try{const u=await url(x,true);if(u){i.src=u;const t=document.querySelector('img[data-phi="'+x.id+'"]');if(t&&!t.src)t.src=u;}}catch(_){tell('ഫോട്ടോ എടുക്കാനായില്ല. Internet നോക്കി വീണ്ടും തുറക്കുക.','error');}});}
@@ -10164,10 +10185,10 @@ body.staff-dashboard-minimal #dashboard > #v208Calls.card[hidden]:not(#zz1):not(
  function fill(){if(owner()&&window.v225&&window.v225.load)window.v225.load();const L=doctors();if(!L.length)return;const sig=JSON.stringify(L.map(d=>[d.id,d.name]));
   document.querySelectorAll('select.v226dr').forEach(x=>{if(x.dataset.s===sig)return;const v=x.value;x.dataset.s=sig;x.innerHTML='<option value="">Dr. Shibili</option>'+L.map(d=>'<option value="'+E(d.id)+'">'+E(d.name)+'</option>').join('');x.value=v;});}
  // already seen today: a bill, medicine sale or consultation of today for the same patient
- function seen(){const t=localDateKey(new Date()),S=new Set();const add=b=>{if(!b||b.newCase||b.kind==='fee'||localDateKey(b.date||b.createdAt)!==t)return;if(b.reg){S.add('r|'+rg(b.reg));S.add(window.v205Key(b)+'|'+nm(b.name));}if(b.name)S.add('n|'+String(b.name).trim().toUpperCase()+'|'+String(b.phone||'').replace(/\D/g,'').slice(-10));};
+ function seen(){const t=localDateKey(new Date()),S=new Set();const add=b=>{if(!b||b.newCase||b.kind==='fee'||localDateKey(b.date||b.createdAt)!==t)return;if(b.reg)S.add(window.v205Key(b));if(b.name)S.add('n|'+String(b.name).trim().toUpperCase()+'|'+String(b.phone||'').replace(/\D/g,'').slice(-10));};
   allBills().forEach(add);(data.consultations||[]).forEach(add);return S;}
  const nm=v=>String(v||'').toUpperCase().replace(/[\s.]/g,'');
- const wasSeen=(e,S)=>e.reg?S.has('r|'+rg(e.reg))||S.has(window.v205Key(e)+'|'+nm(e.name)):S.has('n|'+String(e.name||'').trim().toUpperCase()+'|'+String(e.phone||'').replace(/\D/g,'').slice(-10));
+ const wasSeen=(e,S)=>e.reg?S.has(window.v205Key(e)):S.has('n|'+String(e.name||'').trim().toUpperCase()+'|'+String(e.phone||'').replace(/\D/g,'').slice(-10));
  const done=new Set();
  function list(){const t=localDateKey(new Date()),me=doc();
   const src=me?[...(window.v237Local?window.v237Local():[]),...((window.v226Live||{}).myAppts||[])]:(window.v113Entries?window.v113Entries():[]);
